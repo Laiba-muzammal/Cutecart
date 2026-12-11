@@ -1,0 +1,56 @@
+openapi: 3.1.0
+info:
+  title: CuteCart Inventory API (M4 — T4.4)
+  version: 1.0.0
+  description: >
+    Read-only public stock availability endpoint for CuteCart SKU variants.
+    Atomic mutations (reserveStock, releaseReservation, decrementStock) are exposed
+    as internal service functions for M5 checkout/order transactions.
+servers:
+  - url: /api/v1
+paths:
+  /inventory/{variantId}:
+    get:
+      operationId: getVariantStock
+      summary: Get live available stock for a variant
+      tags:
+        - Inventory
+      parameters:
+        - name: variantId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Variant stock availability
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      variantId:
+                        type: string
+                        format: uuid
+                      sku:
+                        type: string
+                      availableStock:
+                        type: integer
+                      inStock:
+                        type: boolean
+                      isLowStock:
+                        type: boolean
+                      updatedAt:
+                        type: string
+                        format: date-time
+                  meta:
+                    type: object
+        '400':
+          description: Invalid variantId UUID
+        '404':
+          description: Variant not found or not publicly visible
