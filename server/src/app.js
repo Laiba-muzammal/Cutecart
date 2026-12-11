@@ -1,6 +1,7 @@
 import express from 'express';
 import { checkDatabaseHealth, getAppPool } from './db/pool.js';
 import { createSearchRouter } from './modules/search/search.routes.js';
+import { createSellerProductsRouter } from './modules/sellerProducts/sellerProducts.routes.js';
 
 export function createApp({ appPool } = {}) {
   const app = express();
@@ -27,6 +28,7 @@ export function createApp({ appPool } = {}) {
   });
 
   app.use('/api/v1/products/search', createSearchRouter({ pool: appPool }));
+  app.use('/api/v1/seller/products', createSellerProductsRouter({ pool: appPool }));
 
   app.use((_req, res) => {
     res.status(404).json({

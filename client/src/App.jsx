@@ -18,6 +18,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import Customize from "./pages/Customize";
 import MoodBoard from "./pages/MoodBoard";
+import SellerDashboard from "./pages/SellerDashboard";
 import NotFound from "./pages/NotFound";
 
 // 1. Initialize global clients
@@ -45,6 +46,7 @@ const App = () => (
               <Route path="/signup" element={<Signup />} />
               <Route path="/customize" element={<Customize />} />
               <Route path="/mood-board" element={<MoodBoard />} />
+              <Route path="/seller" element={<SellerDashboard />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
