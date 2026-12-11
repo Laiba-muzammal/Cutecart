@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Bunny Ear Zipper Pencil Pouch">
+  <rect width="400" height="400" rx="24" fill="#DCFCE7"/>
+  <circle cx="200" cy="145" r="76" fill="#ffffff" fill-opacity="0.55"/>
+  <rect x="145" y="105" width="110" height="80" rx="16" fill="#ffffff" stroke="#10B981" stroke-width="4"/>
+              <line x1="145" y1="135" x2="255" y2="135" stroke="#10B981" stroke-width="3"/>
+  <rect x="125" y="218" width="150" height="24" rx="12" fill="#10B981" fill-opacity="0.16"/>
+  <text x="200" y="235" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#064E3B">PENCIL CASE</text>
+  <text x="200" y="262" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#064E3B">Bunny Ear Zipper Pencil</text>
+  <text x="200" y="288" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#064E3B">Pouch</text>
+  <text x="200" y="365" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#064E3B" fill-opacity="0.65">CuteCart Placeholder</text>
+</svg>
