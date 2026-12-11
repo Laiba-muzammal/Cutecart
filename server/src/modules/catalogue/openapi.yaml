@@ -1,0 +1,315 @@
+openapi: 3.1.0
+info:
+  title: CuteCart Catalogue API (M4 — T4.1 & T4.2)
+  version: 1.0.0
+  description: >
+    Public multi-tenant stationery catalogue, categories, and SKU variants API.
+    Returns only published products belonging to active stores.
+servers:
+  - url: /api/v1
+paths:
+  /products:
+    get:
+      operationId: listProducts
+      summary: List published products with pagination, filters, and sorting
+      tags:
+        - Catalogue
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+            example: notebooks
+        - name: store
+          in: query
+          schema:
+            type: string
+            example: paperpetal
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+            minimum: 0
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+            minimum: 0
+        - name: inStock
+          in: query
+          schema:
+            type: string
+            enum: ['true', 'false']
+        - name: featured
+          in: query
+          schema:
+            type: string
+            enum: ['true', 'false']
+        - name: bestseller
+          in: query
+          schema:
+            type: string
+            enum: ['true', 'false']
+        - name: sort
+          in: query
+          schema:
+            type: string
+            enum: [newest, price_asc, price_desc, name_asc, name_desc, bestseller]
+            default: newest
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Paginated product list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductListResponse'
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /products/{id}:
+    get:
+      operationId: getProductById
+      summary: Get a single published product with variants and stock availability
+      tags:
+        - Catalogue
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Product detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetailResponse'
+        '400':
+          description: Invalid UUID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Product not found or not publicly visible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /products/{id}/variants:
+    get:
+      operationId: listProductVariants
+      summary: List active SKU variants for a published product
+      tags:
+        - Variants
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Variant list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VariantListResponse'
+        '400':
+          description: Invalid UUID
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Product not found or not publicly visible
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+  /categories:
+    get:
+      operationId: listCategories
+      summary: List active categories with published product counts
+      tags:
+        - Categories
+      responses:
+        '200':
+          description: Category list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryListResponse'
+
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+    Variant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        sku:
+          type: string
+        title:
+          type: string
+        price:
+          type: string
+          example: '1450.00'
+        compareAtPrice:
+          type: string
+          nullable: true
+        currency:
+          type: string
+          example: PKR
+        color:
+          type: string
+          nullable: true
+        size:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+        availableStock:
+          type: integer
+        inStock:
+          type: boolean
+        isLowStock:
+          type: boolean
+    ProductSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+          example: /assets/products/notebook-dotgrid.svg
+        price:
+          type: string
+          example: '1250.00'
+        maxPrice:
+          type: string
+          example: '1350.00'
+        currency:
+          type: string
+          example: PKR
+        inStock:
+          type: boolean
+        availableStock:
+          type: integer
+        variantCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+    ProductListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductSummary'
+        meta:
+          type: object
+          properties:
+            page:
+              type: integer
+            pageSize:
+              type: integer
+            total:
+              type: integer
+            totalPages:
+              type: integer
+            currency:
+              type: string
+              example: PKR
+    ProductDetailResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          allOf:
+            - $ref: '#/components/schemas/ProductSummary'
+            - type: object
+              properties:
+                variants:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/Variant'
+        meta:
+          type: object
+    VariantListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Variant'
+        meta:
+          type: object
+    CategoryListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            type: object
+            properties:
+              id:
+                type: string
+                format: uuid
+              name:
+                type: string
+              slug:
+                type: string
+              icon:
+                type: string
+                nullable: true
+              productCount:
+                type: integer
+        meta:
+          type: object
