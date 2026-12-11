@@ -46,3 +46,11 @@ Desktop.ini
 *.njsproj
 *.sln
 *.sw?
+# Docker and local data
+docker-compose.override.yml
+*.sqlite
+pgdata/
+
+# Test reports
+playwright-report/
+test-results/
