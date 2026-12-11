@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { STARTER_PRODUCTS } from '../seedData.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -35,7 +36,7 @@ const PRIORITY_30 = [
   { imageKey: 'case-zipper', name: 'Bunny Ear Zipper Pencil Pouch', tenantIndex: 1, categorySlug: 'pencil-cases', price: 1290, colors: ['Cloud Pink', 'Sky Blue'], sizes: ['Large'] },
   { imageKey: 'case-box', name: 'Hard-Shell Stationery Case Box', tenantIndex: 2, categorySlug: 'pencil-cases', price: 1550, colors: ['Matte Black', 'Dusty Blue'], sizes: ['XL'] },
   { imageKey: 'art-watercolor', name: 'Pocket Watercolor Paint Tin (18 Colors)', tenantIndex: 2, categorySlug: 'art-supplies', price: 2750, colors: ['Pastel Metal Tin'], sizes: ['18-Color'] },
-  { imageKey: 'art-sketchbook', name: 'Cold-Pressed Art Sketchbook A4', tenantIndex: 0, categorySlug: 'art-supplies', price: 1650, colors: ['Natural White'], sizes: ['A4', 'A5'] },
+  { imageKey: 'art-sketchbook', name: 'Cold-Pressed Art Drawing Pad A4', tenantIndex: 0, categorySlug: 'art-supplies', price: 1650, colors: ['Natural White'], sizes: ['A4', 'A5'] },
   { imageKey: 'art-acrylic', name: 'Pastel Acrylic Paint Marker Set', tenantIndex: 1, categorySlug: 'art-supplies', price: 1890, colors: ['Macaron 12'], sizes: ['12-Pack'] },
   { imageKey: 'desk-organizer', name: 'Acrylic 3-Drawer Desk Organizer', tenantIndex: 3, categorySlug: 'desk-organizers', price: 2650, colors: ['Cream White', 'Clear'], sizes: ['3-Tier'] },
   { imageKey: 'desk-sticky-notes', name: 'Heart & Pastel Sticky Notes Set', tenantIndex: 3, categorySlug: 'sticky-notes', price: 480, colors: ['Morandi', 'Pink'], sizes: ['300-Sheets'] },
@@ -47,47 +48,12 @@ const PRIORITY_30 = [
  * and Unpublished Draft Sketchbook so M2's search tests remain 100% compatible).
  */
 const EXTRA_60 = [
-  // Preserve M2 search.test.js fixtures
-  {
-    id: '50000000-0000-4000-8000-000000000001',
-    tenantIndex: 0,
-    categorySlug: 'notebooks',
-    name: 'Sakura Bloom Hardcover Notebook',
-    slug: 'sakura-bloom-hardcover-notebook',
-    description: 'Beautiful cherry blossom hardcover notebook with 160gsm dotted cream pages for bullet journaling.',
-    status: 'published',
-    isBestseller: true,
-    price: 1450,
-    colors: ['Pink', 'Lavender'],
-    sizes: ['A5'],
-  },
-  {
-    id: '50000000-0000-4000-8000-000000000003',
-    tenantIndex: 0,
-    categorySlug: 'notebooks',
-    name: 'Unpublished Draft Sketchbook',
-    slug: 'unpublished-draft-sketchbook',
-    description: 'Internal seller draft sketchbook that must never appear in public search results.',
-    status: 'draft',
-    isBestseller: false,
-    price: 999,
-    colors: ['White'],
-    sizes: ['A4'],
-  },
-  {
-    id: '50000000-0000-4000-8000-000000000008',
-    tenantIndex: 2,
-    categorySlug: 'gift-sets',
-    name: 'Calligraphy Starter Gift Box',
-    slug: 'calligraphy-starter-gift-box',
-    description: 'Curated luxury stationery box containing a fountain pen, 2 ink bottles, wax seal stamp, and linen notebook.',
-    status: 'published',
-    isBestseller: true,
-    price: 4500,
-    colors: ['Rose Gold'],
-    sizes: ['Gift Box'],
-  },
-  // 57 more unique PKR stationery products across all 10 categories & 4 stores
+  // Preserve M2 ordersHook.js, concurrency.test.js, integrity.test.js, tenant-isolation.test.js & search.test.js fixtures
+  { ...STARTER_PRODUCTS[0], imageKey: STARTER_PRODUCTS[0].slug },
+  { ...STARTER_PRODUCTS[2], imageKey: STARTER_PRODUCTS[2].slug },
+  { ...STARTER_PRODUCTS[3], imageKey: STARTER_PRODUCTS[3].slug },
+  { ...STARTER_PRODUCTS[7], imageKey: STARTER_PRODUCTS[7].slug },
+  // 56 more unique PKR stationery products across all 10 categories & 4 stores
   { tenantIndex: 0, categorySlug: 'notebooks', name: 'Matcha Grid Bullet Journal', price: 1350, colors: ['Matcha', 'Cream'], sizes: ['A5'] },
   { tenantIndex: 1, categorySlug: 'notebooks', name: 'Boba Bear Ring Binder Notebook', price: 1490, colors: ['Caramel', 'Peach'], sizes: ['A5', 'B5'] },
   { tenantIndex: 2, categorySlug: 'notebooks', name: 'Fountain Pen Friendly Ivory Pad', price: 2450, colors: ['Ivory', 'White'], sizes: ['A5', 'A4'] },
@@ -144,7 +110,6 @@ const EXTRA_60 = [
   { tenantIndex: 0, categorySlug: 'gift-sets', name: 'Sakura Journaling Dream Gift Box', price: 3450, colors: ['Sakura Pink'], sizes: ['7-Piece Set'] },
   { tenantIndex: 1, categorySlug: 'gift-sets', name: 'Kawaii Back-to-School Pastel Bundle', price: 2650, colors: ['Pastel Mix', 'Mint Mix'], sizes: ['10-Piece Set'] },
   { tenantIndex: 2, categorySlug: 'gift-sets', name: 'Wax Seal & Vintage Letter Kit', price: 3950, colors: ['Burgundy', 'Emerald'], sizes: ['Deluxe Box'] },
-  { tenantIndex: 3, categorySlug: 'gift-sets', name: 'Exam Season Study Essentials Hamper', price: 2990, colors: ['Morandi', 'Lilac'], sizes: ['8-Piece Set'] },
 ];
 
 function slugify(text) {
@@ -167,8 +132,8 @@ export function buildProducts() {
   ];
 
   const products = [];
-  let prodNum = 10; // avoid colliding with preserved starter IDs 1, 3, 8
-  let varNum = 10;
+  let prodNum = 20; // avoid colliding with preserved starter IDs 1..11
+  let varNum = 20; // avoid colliding with preserved starter variant IDs 1..13
 
   for (let idx = 0; idx < allTemplates.length; idx += 1) {
     const item = allTemplates[idx];
@@ -178,23 +143,26 @@ export function buildProducts() {
     const status = item.status || 'published';
     const isBestseller = item.isBestseller ?? idx % 4 === 0;
 
-    const numVariants = Math.min(3, Math.max(1, item.colors.length));
-    const variants = [];
-    for (let v = 0; v < numVariants; v += 1) {
-      const color = item.colors[v % item.colors.length];
-      const size = item.sizes[v % item.sizes.length];
-      const price = item.price + v * 100;
-      const sku = `${TENANT_PREFIX[item.tenantIndex]}-${String(idx + 1).padStart(3, '0')}-${v + 1}`;
-      variants.push({
-        id: `60000000-0000-4000-8000-${pad12(varNum++)}`,
-        sku,
-        title: `${color} / ${size}`,
-        pricePkr: price.toFixed(2),
-        color,
-        size,
-        stock: 15 + ((idx * 7 + v * 5) % 85),
-        lowStockThreshold: 5,
-      });
+    let variants = item.variants;
+    if (!Array.isArray(variants) || variants.length === 0) {
+      const numVariants = Math.min(3, Math.max(1, item.colors.length));
+      variants = [];
+      for (let v = 0; v < numVariants; v += 1) {
+        const color = item.colors[v % item.colors.length];
+        const size = item.sizes[v % item.sizes.length];
+        const price = item.price + v * 100;
+        const sku = `${TENANT_PREFIX[item.tenantIndex]}-${String(idx + 1).padStart(3, '0')}-${v + 1}`;
+        variants.push({
+          id: `60000000-0000-4000-8000-${pad12(varNum++)}`,
+          sku,
+          title: `${color} / ${size}`,
+          pricePkr: price.toFixed(2),
+          color,
+          size,
+          stock: 15 + ((idx * 7 + v * 5) % 85),
+          lowStockThreshold: 5,
+        });
+      }
     }
 
     products.push({
