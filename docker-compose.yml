@@ -8,7 +8,7 @@ services:
       context: ./server
       dockerfile: Dockerfile
     env_file:
-      - ./server/.env.docker
+      - ./server/docker.env.example
     command: ['npm', 'run', 'db:migrate']
     depends_on:
       postgres:
@@ -21,7 +21,7 @@ services:
       context: ./server
       dockerfile: Dockerfile
     env_file:
-      - ./server/.env.docker
+      - ./server/docker.env.example
     ports:
       - '5000:5000'
     depends_on:
