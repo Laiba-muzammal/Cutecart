@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 import { withTenantContext } from '../../db/pool.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -82,18 +83,9 @@ export async function storeProductImage(
     throw err;
   }
 
-  let outputBuffer = buffer;
-  let resized = false;
-  try {
-    const sharpMod = await import('sharp');
-    const sharp = sharpMod.default;
-    outputBuffer = await sharp(buffer)
-      .resize(800, 800, { fit: 'inside', withoutEnlargement: true })
-      .toBuffer();
-    resized = true;
-  } catch {
-    // Optional native resize dependency not installed; keep validated buffer
-  }
+  const outputBuffer = await sharp(buffer)
+    .resize(800, 800, { fit: 'inside', withoutEnlargement: true })
+    .toBuffer();
 
   await fs.mkdir(uploadDir, { recursive: true });
   const filename = `${crypto.randomUUID()}${detected.ext}`;
@@ -103,7 +95,7 @@ export async function storeProductImage(
     imageUrl: `/assets/uploads/${filename}`,
     mimeType: detected.mimeType,
     sizeBytes: outputBuffer.length,
-    resized,
+    resized: true,
   };
 }
 

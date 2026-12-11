@@ -3,7 +3,7 @@ import { z } from 'zod';
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const MONEY_REGEX = /^\d+(?:\.\d{1,2})?$/;
+const MONEY_REGEX = /^\d+\.\d{2}$/;
 
 export const productIdParamSchema = z.object({
   id: z.string().regex(UUID_REGEX, 'Product ID must be a valid UUID'),
@@ -32,12 +32,11 @@ export const variantInputSchema = z.object({
   sku: z.string().trim().min(2).max(64),
   title: z.string().trim().min(1).max(120).optional().default('Default'),
   pricePkr: z
-    .union([z.string(), z.number()])
-    .transform((v) => String(v).trim())
-    .refine((v) => MONEY_REGEX.test(v) && Number(v) > 0, {
-      message: 'pricePkr must be a positive decimal string like "1450.00"',
-    })
-    .transform((v) => Number(v).toFixed(2)),
+    .string({ message: 'pricePkr must be a decimal string like "2500.00"' })
+    .regex(MONEY_REGEX, 'pricePkr must be a decimal string like "2500.00"')
+    .refine((v) => Number(v) > 0, {
+      message: 'pricePkr must be greater than 0.00',
+    }),
   color: z.string().trim().max(60).nullable().optional(),
   size: z.string().trim().max(60).nullable().optional(),
   stock: z.number().int().min(0).max(100000).optional().default(0),

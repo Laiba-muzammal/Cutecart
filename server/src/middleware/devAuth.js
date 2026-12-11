@@ -28,6 +28,15 @@ const devHeadersSchema = z.object({
 });
 
 export function devAuth(req, res, next) {
+  if (process.env.NODE_ENV === 'production') {
+    return res.status(500).json({
+      error: {
+        code: 'DEV_AUTH_DISABLED',
+        message: 'Temporary devAuth middleware cannot be used when NODE_ENV=production',
+      },
+    });
+  }
+
   const raw = {
     userId: req.header('x-user-id'),
     role: req.header('x-role'),
