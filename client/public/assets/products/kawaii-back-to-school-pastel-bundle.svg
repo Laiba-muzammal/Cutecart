@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Kawaii Back-to-School Pastel Bundle">
+  <rect width="400" height="400" rx="24" fill="#FFEDD5"/>
+  <circle cx="200" cy="145" r="76" fill="#ffffff" fill-opacity="0.55"/>
+  <rect x="145" y="105" width="110" height="80" rx="16" fill="#ffffff" stroke="#F97316" stroke-width="4"/>
+              <line x1="145" y1="135" x2="255" y2="135" stroke="#F97316" stroke-width="3"/>
+  <rect x="125" y="218" width="150" height="24" rx="12" fill="#F97316" fill-opacity="0.16"/>
+  <text x="200" y="235" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#7C2D12">GIFT SET</text>
+  <text x="200" y="262" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#7C2D12">Kawaii Back-to-School</text>
+  <text x="200" y="288" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#7C2D12">Pastel Bundle</text>
+  <text x="200" y="365" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#7C2D12" fill-opacity="0.65">CuteCart Placeholder</text>
+</svg>

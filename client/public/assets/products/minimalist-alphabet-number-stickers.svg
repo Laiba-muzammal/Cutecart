@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Minimalist Alphabet &amp; Number Stickers">
+  <rect width="400" height="400" rx="24" fill="#FEF3C7"/>
+  <circle cx="200" cy="145" r="76" fill="#ffffff" fill-opacity="0.55"/>
+  <polygon points="200,88 216,125 256,129 225,155 234,195 200,174 166,195 175,155 144,129 184,125" fill="#ffffff" stroke="#F59E0B" stroke-width="4" stroke-linejoin="round"/>
+  <rect x="125" y="218" width="150" height="24" rx="12" fill="#F59E0B" fill-opacity="0.16"/>
+  <text x="200" y="235" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#78350F">STICKERS</text>
+  <text x="200" y="262" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#78350F">Minimalist Alphabet &amp;</text>
+  <text x="200" y="288" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#78350F">Number Stickers</text>
+  <text x="200" y="365" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#78350F" fill-opacity="0.65">CuteCart Placeholder</text>
+</svg>
