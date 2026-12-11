@@ -1,19 +1,32 @@
-import { Button } from "@/components/ui/button"
-import { Heart, ShoppingCart } from "lucide-react"
-import { useCart } from "@/context/CartContext"
-import { motion } from "framer-motion"
-import { Link } from "react-router-dom"
+import { Button } from "@/components/ui/button";
+import { Heart, ShoppingCart } from "lucide-react";
+import { useCart } from "@/context/CartContext";
+import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { formatPkr, NEUTRAL_IMAGE_PLACEHOLDER } from "@/lib/api";
 
 export function ProductCard({ product, index = 0 }) {
-  const { addToCart, addToWishlist, isInWishlist, isInCart } = useCart()
-  const inWishlist = isInWishlist(product.id)
-  const inCart = isInCart(product.id)
+  const { addToCart, addToWishlist, isInWishlist, isInCart } = useCart();
+  const inWishlist = isInWishlist(product.id);
+  const inCart = isInCart(product.id);
+
+  const imageSrc = product.imageUrl || product.image || NEUTRAL_IMAGE_PLACEHOLDER;
+  const categoryName =
+    typeof product.category === "string"
+      ? product.category
+      : product.category?.name || "Stationery";
+
+  const normalizedForCart = {
+    ...product,
+    price: Number(product.price),
+    image: imageSrc,
+  };
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.1, duration: 0.4 }}
+      transition={{ delay: Math.min(index, 8) * 0.05, duration: 0.35 }}
       className="group relative rounded-2xl bg-card shadow-card overflow-hidden hover:shadow-glow transition-all duration-300"
     >
       {/* Badges */}
@@ -32,7 +45,9 @@ export function ProductCard({ product, index = 0 }) {
 
       {/* Wishlist button */}
       <button
-        onClick={() => addToWishlist(product)}
+        type="button"
+        aria-label={`Add ${product.name} to wishlist`}
+        onClick={() => addToWishlist(normalizedForCart)}
         className={`absolute top-3 right-3 z-10 p-2 rounded-full transition-all duration-300 ${
           inWishlist
             ? "bg-primary text-primary-foreground"
@@ -46,8 +61,14 @@ export function ProductCard({ product, index = 0 }) {
       <Link to={`/product/${product.id}`}>
         <div className="aspect-square overflow-hidden bg-secondary/50 max-h-64">
           <img
-            src={product.image}
+            src={imageSrc}
             alt={product.name}
+            loading="lazy"
+            onError={(e) => {
+              if (e.currentTarget.src !== NEUTRAL_IMAGE_PLACEHOLDER) {
+                e.currentTarget.src = NEUTRAL_IMAGE_PLACEHOLDER;
+              }
+            }}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
           />
         </div>
@@ -56,7 +77,7 @@ export function ProductCard({ product, index = 0 }) {
       {/* Content */}
       <div className="p-4 space-y-3">
         <div>
-          <p className="text-xs text-muted-foreground">{product.category}</p>
+          <p className="text-xs text-muted-foreground">{categoryName}</p>
           <Link to={`/product/${product.id}`}>
             <h3 className="font-semibold text-foreground hover:text-primary transition-colors line-clamp-1">
               {product.name}
@@ -66,17 +87,19 @@ export function ProductCard({ product, index = 0 }) {
 
         <div className="flex items-center justify-between">
           <span className="text-lg font-bold text-primary">
-            ${product.price.toFixed(2)}
+            {formatPkr(product.price)}
           </span>
           <Button
             variant={inCart ? "secondary" : "cart"}
             size="icon"
-            onClick={() => addToCart(product)}
+            disabled={product.inStock === false}
+            aria-label={`Add ${product.name} to cart`}
+            onClick={() => addToCart(normalizedForCart)}
           >
             <ShoppingCart className="h-4 w-4" />
           </Button>
         </div>
       </div>
     </motion.div>
-  )
+  );
 }

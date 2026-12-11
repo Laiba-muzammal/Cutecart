@@ -3,15 +3,32 @@ import { Footer } from "@/components/Footer";
 import { HeroSection } from "@/components/HeroSection";
 import { ProductCard } from "@/components/ProductCard";
 import { CategoryCard } from "@/components/CategoryCard";
-import { products, categories } from "@/data/products";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Sparkles, Heart, Truck, RefreshCw } from "lucide-react";
 import { motion } from "framer-motion";
+import { fetchCategories, fetchProducts } from "@/lib/api";
 
 const Index = () => {
-  const featuredProducts = products.filter((p) => p.isBestseller).slice(0, 4);
-  const newProducts = products.filter((p) => p.isNew).slice(0, 4);
+  const categoriesQuery = useQuery({
+    queryKey: ["categories"],
+    queryFn: fetchCategories,
+  });
+
+  const bestsellersQuery = useQuery({
+    queryKey: ["products", { bestseller: "true", pageSize: 4 }],
+    queryFn: () => fetchProducts({ bestseller: "true", pageSize: 4 }),
+  });
+
+  const newestQuery = useQuery({
+    queryKey: ["products", { sort: "newest", pageSize: 4 }],
+    queryFn: () => fetchProducts({ sort: "newest", pageSize: 4 }),
+  });
+
+  const categories = (categoriesQuery.data?.data || []).slice(0, 6);
+  const featuredProducts = bestsellersQuery.data?.data || [];
+  const newProducts = newestQuery.data?.data || [];
 
   return (
     <div className="min-h-screen flex flex-col">
