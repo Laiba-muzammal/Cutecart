@@ -18,7 +18,11 @@ import { getMigratorPool, withTransaction, closeAllPools } from '../src/db/pool.
  */
 
 const FALLBACK_LEGACY_TEST_USERS = [
-  { username: 'legacy_demo_buyer', fullName: 'Legacy Demo Buyer', plainPassword: 'LegacyUser#2026!' },
+  {
+    username: 'legacy_demo_buyer',
+    fullName: 'Legacy Demo Buyer',
+    plainPassword: 'LegacyUser#2026!',
+  },
   { username: 'legacy_test_user', fullName: 'Legacy Test User', plainPassword: 'LegacyUser#2026!' },
 ];
 
@@ -46,9 +50,7 @@ export async function normalizeLegacyUser(record, { testMode = false } = {}) {
   } else {
     const cost = testMode ? 4 : 12;
     passwordHash = await bcrypt.hash(record.plainPassword || 'TempResetRequired#2026!', cost);
-    needsPasswordRehash = false;
   }
-
   return {
     email,
     username,
@@ -66,7 +68,17 @@ export async function migrateLegacyUsers(pool, records, { dryRun = false, testMo
   }
 
   if (dryRun) {
-    return { dryRun: true, total: normalized.length, inserted: 0, skipped: 0, preview: normalized.map((u) => ({ username: u.username, email: u.email, needsPasswordRehash: u.needsPasswordRehash })) };
+    return {
+      dryRun: true,
+      total: normalized.length,
+      inserted: 0,
+      skipped: 0,
+      preview: normalized.map((u) => ({
+        username: u.username,
+        email: u.email,
+        needsPasswordRehash: u.needsPasswordRehash,
+      })),
+    };
   }
 
   let inserted = 0;
@@ -88,7 +100,7 @@ export async function migrateLegacyUsers(pool, records, { dryRun = false, testMo
           user.needsPasswordRehash,
           user.fullName,
           user.createdAt,
-        ]
+        ],
       );
 
       if (rowCount > 0) inserted += 1;
@@ -122,7 +134,7 @@ async function loadRecordsFromSource(filePathArg) {
     } catch (err) {
       throw new Error(
         `LEGACY_MONGODB_URL is set, but reading MongoDB failed (${err.message}). Export users to JSON and pass --file <path> instead.`,
-        { cause: err }
+        { cause: err },
       );
     }
   }
@@ -130,8 +142,7 @@ async function loadRecordsFromSource(filePathArg) {
   return { source: 'fallback-recreation', records: FALLBACK_LEGACY_TEST_USERS };
 }
 
-const isDirectRun =
-  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const isDirectRun = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isDirectRun) {
   const dryRun = process.argv.includes('--dry-run');
