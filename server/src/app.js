@@ -2,6 +2,7 @@ import express from 'express';
 import { checkDatabaseHealth, getAppPool } from './db/pool.js';
 import { createSearchRouter } from './modules/search/search.routes.js';
 import { createCatalogueRouter } from './modules/catalogue/catalogue.routes.js';
+import { createInventoryRouter } from './modules/inventory/inventory.routes.js';
 
 export function createApp({ appPool } = {}) {
   const app = express();
@@ -30,6 +31,7 @@ export function createApp({ appPool } = {}) {
   // Mount search before /api/v1 catalogue so /products/search is never treated as /products/:id
   app.use('/api/v1/products/search', createSearchRouter({ pool: appPool }));
   app.use('/api/v1', createCatalogueRouter({ pool: appPool }));
+  app.use('/api/v1/inventory', createInventoryRouter({ pool: appPool }));
 
   app.use((_req, res) => {
     res.status(404).json({
