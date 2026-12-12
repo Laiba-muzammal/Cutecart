@@ -12,6 +12,7 @@ import {
   formatPkr,
   NEUTRAL_IMAGE_PLACEHOLDER,
   removeWishlistItem,
+  toCartItem,
 } from "@/lib/api";
 import { usePageMeta } from "@/lib/usePageMeta";
 
@@ -128,14 +129,7 @@ const Wishlist = () => {
                         size="sm"
                         className="flex-1"
                         disabled={!item.inStock}
-                        onClick={() =>
-                          addToCart({
-                            id: item.productId,
-                            name: item.name,
-                            price: Number(item.price),
-                            image: item.imageUrl || NEUTRAL_IMAGE_PLACEHOLDER,
-                          })
-                        }
+                        onClick={() => addToCart(toCartItem(item))}
                       >
                         <ShoppingCart className="h-4 w-4 mr-1" />
                         {item.inStock ? "Add to Cart" : "Out of Stock"}

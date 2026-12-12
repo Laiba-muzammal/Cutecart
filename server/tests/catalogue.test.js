@@ -122,4 +122,45 @@ describe('T4.1 & T4.2 — Catalogue, Categories & Variants API', () => {
     expect(healthRes.status).toBe(200);
     expect(healthRes.body.data.status).toBe('ok');
   });
+
+  it('orders real photos before .svg placeholders on sort=featured with stable pagination and rejects invalid sort', async () => {
+    const badSort = await request(app).get('/api/v1/products?sort=nonsense');
+    expect(badSort.status).toBe(400);
+    expect(badSort.body.error.code).toBe('VALIDATION_ERROR');
+
+    const badSearchSort = await request(app).get('/api/v1/products/search?q=gel&sort=nonsense');
+    expect(badSearchSort.status).toBe(400);
+    expect(badSearchSort.body.error.code).toBe('VALIDATION_ERROR');
+
+    const firstPage = await request(app).get('/api/v1/products?page=1&pageSize=12&sort=featured');
+    expect(firstPage.status).toBe(200);
+    expect(firstPage.body.data).toHaveLength(12);
+    for (const item of firstPage.body.data) {
+      expect(item.imageUrl).toBeTruthy();
+      expect(item.imageUrl).not.toMatch(/\.svg$/i);
+    }
+
+    // Walk every page with pageSize=12 and verify: no duplicates, none missing, all placeholders after last real photo
+    const allItems = [];
+    const totalPages = firstPage.body.meta.totalPages;
+    for (let p = 1; p <= totalPages; p += 1) {
+      const res = await request(app).get(`/api/v1/products?page=${p}&pageSize=12&sort=featured`);
+      expect(res.status).toBe(200);
+      allItems.push(...res.body.data);
+    }
+
+    const ids = allItems.map((i) => i.id);
+    expect(ids).toHaveLength(89);
+    expect(new Set(ids).size).toBe(89);
+
+    let seenPlaceholder = false;
+    for (const item of allItems) {
+      const isSvg = !item.imageUrl || /\.svg$/i.test(item.imageUrl);
+      if (isSvg) {
+        seenPlaceholder = true;
+      } else {
+        expect(seenPlaceholder).toBe(false);
+      }
+    }
+  });
 });

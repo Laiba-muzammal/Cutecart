@@ -54,7 +54,7 @@ paths:
           in: query
           schema:
             type: string
-            enum: [newest, price_asc, price_desc, name_asc, name_desc, bestseller]
+            enum: [newest, featured, price_asc, price_desc, name_asc, name_desc, bestseller]
             default: newest
         - name: page
           in: query

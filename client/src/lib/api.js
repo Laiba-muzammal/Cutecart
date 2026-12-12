@@ -14,6 +14,36 @@ export function formatPkr(amount) {
   })}`;
 }
 
+export function toCartItem(product, variant = null) {
+  const productId = product.productId || product.id;
+  const variantId = variant?.id || product.variantId || null;
+  const id = variantId ? `${productId}:${variantId}` : productId;
+
+  const categoryName =
+    typeof product.category === "string"
+      ? product.category
+      : product.category?.name || "Stationery";
+
+  const rawPrice = variant?.price ?? product.price ?? 0;
+  const numericPrice = Number(rawPrice);
+
+  return {
+    id,
+    productId,
+    variantId,
+    sku: variant?.sku || product.sku || null,
+    name: variant?.title ? `${product.name} (${variant.title})` : product.name,
+    image:
+      variant?.imageUrl ||
+      product.imageUrl ||
+      product.image ||
+      NEUTRAL_IMAGE_PLACEHOLDER,
+    category: categoryName,
+    price: Number.isFinite(numericPrice) ? numericPrice : 0,
+    storeId: product.store?.id || product.storeId || null,
+  };
+}
+
 async function apiGet(path, params) {
   const url = new URL(`${API_BASE_URL}${path}`, window.location.origin);
   if (params) {

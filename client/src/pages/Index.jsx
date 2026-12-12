@@ -24,13 +24,13 @@ const Index = () => {
   });
 
   const bestsellersQuery = useQuery({
-    queryKey: ["products", { bestseller: "true", pageSize: 4 }],
-    queryFn: () => fetchProducts({ bestseller: "true", pageSize: 4 }),
+    queryKey: ["products", { bestseller: "true", sort: "featured", pageSize: 4 }],
+    queryFn: () => fetchProducts({ bestseller: "true", sort: "featured", pageSize: 4 }),
   });
 
   const newestQuery = useQuery({
-    queryKey: ["products", { sort: "newest", pageSize: 4 }],
-    queryFn: () => fetchProducts({ sort: "newest", pageSize: 4 }),
+    queryKey: ["products", { sort: "featured", pageSize: 4 }],
+    queryFn: () => fetchProducts({ sort: "featured", pageSize: 4 }),
   });
 
   const categories = (categoriesQuery.data?.data || []).slice(0, 6);
