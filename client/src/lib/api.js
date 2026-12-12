@@ -52,3 +52,62 @@ export function fetchProductById(id) {
 export function fetchCategories() {
   return apiGet("/categories");
 }
+
+// Temporary dev-customer headers until M3 real auth is merged
+export const DEV_CUSTOMER_HEADERS = {
+  "x-user-id": "30000000-0000-4000-8000-000000000007",
+  "x-role": "customer",
+  "x-tenant-id": "10000000-0000-4000-8000-000000000001",
+};
+
+async function apiRequest(path, { method = "GET", body, headers = {} } = {}) {
+  const url = new URL(`${API_BASE_URL}${path}`, window.location.origin);
+  const res = await fetch(url.toString(), {
+    method,
+    headers: {
+      Accept: "application/json",
+      ...(body ? { "Content-Type": "application/json" } : {}),
+      ...headers,
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data?.error?.message || `Request failed (${res.status})`);
+    err.status = res.status;
+    err.code = data?.error?.code || "API_ERROR";
+    throw err;
+  }
+  return data;
+}
+
+export function fetchWishlist() {
+  return apiRequest("/wishlist", { headers: DEV_CUSTOMER_HEADERS });
+}
+
+export function addWishlistItem(payload) {
+  return apiRequest("/wishlist", {
+    method: "POST",
+    body: payload,
+    headers: DEV_CUSTOMER_HEADERS,
+  });
+}
+
+export function removeWishlistItem(wishlistId) {
+  return apiRequest(`/wishlist/${encodeURIComponent(wishlistId)}`, {
+    method: "DELETE",
+    headers: DEV_CUSTOMER_HEADERS,
+  });
+}
+
+export function fetchProductReviews(idOrSlug, params = {}) {
+  return apiGet(`/products/${encodeURIComponent(idOrSlug)}/reviews`, params);
+}
+
+export function postProductReview(idOrSlug, payload) {
+  return apiRequest(`/products/${encodeURIComponent(idOrSlug)}/reviews`, {
+    method: "POST",
+    body: payload,
+    headers: DEV_CUSTOMER_HEADERS,
+  });
+}
