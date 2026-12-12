@@ -1,29 +1,73 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, Heart, ShoppingCart, Store, PackageCheck, AlertTriangle } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Heart, ShoppingCart, Store, PackageCheck, AlertTriangle, Star } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
 import { useCart } from "@/context/CartContext";
 import {
+  addWishlistItem,
   fetchProductById,
+  fetchProductReviews,
   formatPkr,
   NEUTRAL_IMAGE_PLACEHOLDER,
+  postProductReview,
 } from "@/lib/api";
 import { usePageMeta } from "@/lib/usePageMeta";
 
 const ProductDetail = () => {
   const { id } = useParams();
+  const queryClient = useQueryClient();
   const { addToCart, addToWishlist, isInWishlist } = useCart();
   const [selectedVariantId, setSelectedVariantId] = useState(null);
   const [quantity, setQuantity] = useState(1);
+  const [rating, setRating] = useState(5);
+  const [reviewTitle, setReviewTitle] = useState("");
+  const [reviewComment, setReviewComment] = useState("");
+  const [reviewError, setReviewError] = useState("");
 
   const productQuery = useQuery({
     queryKey: ["product", id],
     queryFn: () => fetchProductById(id),
     enabled: Boolean(id),
     retry: (count, err) => err?.status !== 404 && err?.status !== 400 && count < 2,
+  });
+
+  const reviewsQuery = useQuery({
+    queryKey: ["product-reviews", id],
+    queryFn: () => fetchProductReviews(id),
+    enabled: Boolean(id) && Boolean(productQuery.data?.data),
+  });
+
+  const wishlistMutation = useMutation({
+    mutationFn: () => addWishlistItem({ productId: product.id }),
+    onSuccess: () => {
+      addToWishlist({
+        ...product,
+        price: Number(activePrice),
+        image: product.imageUrl || NEUTRAL_IMAGE_PLACEHOLDER,
+      });
+      queryClient.invalidateQueries({ queryKey: ["wishlist"] });
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const reviewMutation = useMutation({
+    mutationFn: (payload) => postProductReview(id, payload),
+    onSuccess: () => {
+      toast.success("Review submitted!");
+      setReviewTitle("");
+      setReviewComment("");
+      setReviewError("");
+      queryClient.invalidateQueries({ queryKey: ["product-reviews", id] });
+    },
+    onError: (err) => {
+      setReviewError(err.message);
+    },
   });
 
   const product = productQuery.data?.data;
@@ -286,19 +330,118 @@ const ProductDetail = () => {
                     variant="outline"
                     size="icon"
                     aria-label="Add to wishlist"
-                    onClick={() =>
-                      addToWishlist({
-                        ...product,
-                        price: Number(activePrice),
-                        image: product.imageUrl || NEUTRAL_IMAGE_PLACEHOLDER,
-                      })
-                    }
+                    onClick={() => wishlistMutation.mutate()}
                   >
                     <Heart className={`h-4 w-4 ${inWishlist ? "fill-current text-primary" : ""}`} />
                   </Button>
                 </div>
               </div>
             </div>
+          )}
+
+          {/* Reviews Section */}
+          {product && (
+            <section className="mt-14 pt-10 border-t">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-6">
+                <h2 className="text-2xl font-bold">Customer Reviews</h2>
+                {reviewsQuery.data?.meta?.total > 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    Average Rating: {reviewsQuery.data.meta.averageRating} / 5 ({reviewsQuery.data.meta.total} reviews)
+                  </p>
+                )}
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-8">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    setReviewError("");
+                    reviewMutation.mutate({
+                      rating: Number(rating),
+                      title: reviewTitle || undefined,
+                      comment: reviewComment,
+                    });
+                  }}
+                  className="p-5 rounded-2xl bg-card shadow-card space-y-4 h-fit"
+                >
+                  <h3 className="font-semibold">Write a Review (Verified Buyers)</h3>
+                  <div>
+                    <Label htmlFor="rev-rating">Rating</Label>
+                    <select
+                      id="rev-rating"
+                      value={rating}
+                      onChange={(e) => setRating(Number(e.target.value))}
+                      className="w-full px-3 py-2 rounded-xl border bg-background text-sm mt-1"
+                    >
+                      {[5, 4, 3, 2, 1].map((n) => (
+                        <option key={n} value={n}>
+                          {n} Star{n > 1 ? "s" : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <Label htmlFor="rev-title">Title (optional)</Label>
+                    <Input
+                      id="rev-title"
+                      maxLength={120}
+                      value={reviewTitle}
+                      onChange={(e) => setReviewTitle(e.target.value)}
+                      placeholder="Short summary"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="rev-comment">Comment</Label>
+                    <textarea
+                      id="rev-comment"
+                      required
+                      maxLength={2000}
+                      rows={3}
+                      value={reviewComment}
+                      onChange={(e) => setReviewComment(e.target.value)}
+                      placeholder="Share your experience with this stationery item..."
+                      className="w-full px-3 py-2 rounded-xl border bg-background text-sm mt-1"
+                    />
+                  </div>
+                  {reviewError && (
+                    <p className="text-xs text-destructive">{reviewError}</p>
+                  )}
+                  <Button type="submit" className="w-full" disabled={reviewMutation.isPending}>
+                    {reviewMutation.isPending ? "Submitting..." : "Submit Review"}
+                  </Button>
+                </form>
+
+                <div className="md:col-span-2 space-y-4">
+                  {reviewsQuery.isLoading ? (
+                    <p className="text-muted-foreground">Loading reviews...</p>
+                  ) : reviewsQuery.isError ? (
+                    <p className="text-destructive">{reviewsQuery.error?.message}</p>
+                  ) : (reviewsQuery.data?.data || []).length === 0 ? (
+                    <p className="text-muted-foreground">No reviews yet for this product.</p>
+                  ) : (
+                    reviewsQuery.data.data.map((rev) => (
+                      <div key={rev.id} className="p-5 rounded-2xl bg-card shadow-card space-y-2">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold">{rev.authorName}</span>
+                            {rev.isVerifiedPurchase && (
+                              <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
+                                Verified Buyer
+                              </span>
+                            )}
+                          </div>
+                          <span className="inline-flex items-center gap-1 text-sm font-medium text-amber-500">
+                            <Star className="h-4 w-4 fill-current" /> {rev.rating}/5
+                          </span>
+                        </div>
+                        {rev.title && <p className="font-medium">{rev.title}</p>}
+                        <p className="text-sm text-muted-foreground">{rev.comment}</p>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            </section>
           )}
         </div>
       </main>

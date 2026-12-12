@@ -5,6 +5,8 @@ import { createCatalogueRouter } from './modules/catalogue/catalogue.routes.js';
 import { generateSitemapXml } from './modules/catalogue/catalogue.service.js';
 import { createInventoryRouter } from './modules/inventory/inventory.routes.js';
 import { createSellerProductsRouter } from './modules/sellerProducts/sellerProducts.routes.js';
+import { createWishlistRouter } from './modules/wishlist/wishlist.routes.js';
+import { createReviewsRouter } from './modules/reviews/reviews.routes.js';
 
 export function createApp({ appPool } = {}) {
   const app = express();
@@ -48,6 +50,8 @@ export function createApp({ appPool } = {}) {
   app.use('/api/v1/products/search', createSearchRouter({ pool: appPool }));
   // Seller routes before the generic /api/v1 catalogue router
   app.use('/api/v1/seller/products', createSellerProductsRouter({ pool: appPool }));
+  app.use('/api/v1/wishlist', createWishlistRouter({ pool: appPool }));
+  app.use('/api/v1', createReviewsRouter({ pool: appPool }));
   app.use('/api/v1', createCatalogueRouter({ pool: appPool }));
   app.use('/api/v1/inventory', createInventoryRouter({ pool: appPool }));
 

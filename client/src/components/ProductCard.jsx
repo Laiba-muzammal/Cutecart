@@ -3,10 +3,21 @@ import { Heart, ShoppingCart } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { formatPkr, NEUTRAL_IMAGE_PLACEHOLDER } from "@/lib/api";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { addWishlistItem, formatPkr, NEUTRAL_IMAGE_PLACEHOLDER } from "@/lib/api";
 
 export function ProductCard({ product, index = 0, eager = false }) {
   const { addToCart, addToWishlist, isInWishlist, isInCart } = useCart();
+  const queryClient = useQueryClient();
+  const wishlistMutation = useMutation({
+    mutationFn: () => addWishlistItem({ productId: product.id }),
+    onSuccess: () => {
+      addToWishlist(normalizedForCart);
+      queryClient.invalidateQueries({ queryKey: ["wishlist"] });
+    },
+    onError: (err) => toast.error(err.message),
+  });
   const inWishlist = isInWishlist(product.id);
   const inCart = isInCart(product.id);
 
@@ -48,7 +59,7 @@ export function ProductCard({ product, index = 0, eager = false }) {
       <button
         type="button"
         aria-label={`Add ${product.name} to wishlist`}
-        onClick={() => addToWishlist(normalizedForCart)}
+        onClick={() => wishlistMutation.mutate()}
         className={`absolute top-3 right-3 z-10 p-2 rounded-full transition-all duration-300 ${
           inWishlist
             ? "bg-primary text-primary-foreground"
