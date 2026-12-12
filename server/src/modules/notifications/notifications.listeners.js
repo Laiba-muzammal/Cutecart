@@ -25,6 +25,18 @@ async function loadOrder(pool, { orderId, tenantId, storeId }) {
   });
 }
 
+/** M4's stock.low event carries only IDs and numbers; look up the SKU and product name for the email. */
+async function loadVariant(pool, { tenantId, storeId, variantId }) {
+  if (!variantId) return null;
+  return withTenantContext(pool, storeSystemContext(tenantId, storeId), async (client) => {
+    const { rows } = await client.query(
+      `SELECT v.sku, p.name AS product_name FROM variants v JOIN products p ON p.id = v.product_id WHERE v.id = $1`,
+      [variantId],
+    );
+    return rows[0] || null;
+  });
+}
+
 async function storeAdmins(pool, { tenantId, storeId }) {
   const { rows } = await withTenantContext(pool, storeSystemContext(tenantId, storeId), (client) =>
     client.query(
@@ -95,6 +107,7 @@ export function registerNotificationListeners({
         logger.warn?.('[notifications] stock.low event has no tenantId/storeId; skipped');
         return;
       }
+      const variant = await loadVariant(pool, event);
       for (const userId of await storeAdmins(pool, event)) {
         await notify(pool, mailer, {
           userId,
@@ -103,10 +116,11 @@ export function registerNotificationListeners({
           template: 'stock_low',
           payload: {
             variantId: event.variantId,
-            sku: event.sku,
-            productName: event.productName,
-            available: event.available ?? event.availableQuantity,
-            threshold: event.threshold ?? event.lowStockThreshold,
+            sku: event.sku ?? variant?.sku,
+            productName: event.productName ?? variant?.product_name,
+            // M4 sends availableStock / lowStockThreshold; other names kept for safety.
+            available: event.availableStock ?? event.available ?? event.availableQuantity,
+            threshold: event.lowStockThreshold ?? event.threshold,
           },
         });
       }
