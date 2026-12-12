@@ -10,8 +10,8 @@ Takes payment for an order through one sandbox gateway (behind an adapter) or ca
 - [x] Spec and OpenAPI contract
 - [x] Payment state rules, fake gateway adapter, payment events (unit tested)
 - [x] COD + `POST /payments`, `GET /payments/{id}` with database tests
-- [ ] Webhook + reconciliation (T6.2): waits for M2's R2 (webhook lookup under RLS)
-- [ ] Failed, late and duplicate payments (T6.3): after T6.2
+- [x] Webhook + reconciliation job (T6.2)
+- [x] Failed, late, duplicate, delayed payments and amount mismatch (T6.3)
 
 ## Files
 - [SPEC.md](./SPEC.md) — Module specification
@@ -22,9 +22,10 @@ Takes payment for an order through one sandbox gateway (behind an adapter) or ca
 - `gateways/index.js` — Picks the adapter from `PAYMENT_GATEWAY` (default `fake`)
 - `payments.service.js`, `payments.routes.js` — `POST /payments`, `GET /payments/{id}`, COD
 - `payments.http.js` — Shared helpers for M6 modules (errors, RLS context, Zod parsing)
+- `payments.webhooks.js`, `payments.webhook.routes.js` — Webhook (raw body, signature, signed metadata), auto-refunds, reconciliation
 
-**Mount:** `app.use('/api/v1/payments', createPaymentsRouter({ pool: appPool }))`
+**Mount:** through `../m6/index.js` (`mountM6Webhooks` before `express.json`, then `mountM6Routes`).
 
 ## Tests
 - `npx vitest run tests/payments.unit.test.js` (no database needed)
-- `npx vitest run tests/payments.api.test.js` (needs the database)
+- `npx vitest run tests/payments.api.test.js tests/payments.webhook.test.js` (needs the database)

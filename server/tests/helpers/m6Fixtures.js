@@ -36,8 +36,10 @@ export function authCookie(user) {
 }
 
 /** Express app with M3's auth and the same error format as src/app.js. */
-export function createTestApp(mounts) {
+export function createTestApp(mounts, { rawMounts = [] } = {}) {
   const app = express();
+  // Same order as src/app.js: webhook routes need the raw body, so they come before express.json().
+  for (const [path, router] of rawMounts) app.use(path, router);
   app.use(express.json());
   app.use(cookieParser());
   app.use(optionalAuth);

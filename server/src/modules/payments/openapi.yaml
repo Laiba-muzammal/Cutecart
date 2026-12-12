@@ -95,10 +95,13 @@ paths:
   /payments/webhooks/{provider}:
     post:
       tags: [Payments]
-      summary: Gateway webhook (T6.2)
+      summary: Gateway webhook (T6.2, T6.3)
       description: >
         Called by the payment gateway, not the browser. The signature is
-        verified on the raw body. Each gateway event ID is processed only once.
+        verified on the raw body; the signed metadata (paymentId, tenantId,
+        storeId) identifies the payment. Duplicate and out-of-order events
+        return 200 and change nothing. Late or duplicate captures are refunded
+        automatically. Amount mismatch returns 400.
       parameters:
         - in: path
           name: provider

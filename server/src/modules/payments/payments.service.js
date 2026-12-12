@@ -102,6 +102,8 @@ export async function createPayment(pool, gateway, ctx, { orderId, method, retur
       paymentId: payment.id,
       amountPkr: payment.amount_pkr,
       returnUrl,
+      // Echoed back inside the signed webhook, so the webhook can find the payment's store under RLS.
+      metadata: { paymentId: payment.id, tenantId: payment.tenant_id, storeId: payment.store_id },
     });
     // Customers may not update payment rows (RLS), so the server saves the gateway ID for the order's own store.
     const updated = await withTenantContext(

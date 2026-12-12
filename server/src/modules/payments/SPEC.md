@@ -12,8 +12,7 @@ Take money for an order safely. The module supports one sandbox gateway (behind 
 
 **Key rule:** a failed payment never produces a paid order. An order becomes paid only after the server verifies the gateway's confirmation (webhook, T6.2), never from the browser's "success" page.
 
-**T6.1 delivers:** state rules, the adapter interface, a fake gateway, COD, and `POST /payments` + `GET /payments/{id}`.
-**Later:** webhook and reconciliation (T6.2), failed/late/duplicate handling (T6.3), refunds (T6.5).
+**Delivered:** state rules, adapter, fake gateway, COD, `POST /payments`, `GET /payments/{id}` (T6.1); webhook + reconciliation (T6.2); failed, late, duplicate, delayed and amount-mismatch handling (T6.3, see `payments.webhooks.js`); refunds through the adapter (T6.5, `../returns`).
 
 ---
 
@@ -106,11 +105,10 @@ No event bus exists in the repo yet. Until the team agrees on one (Sprint 0 says
 
 ## 7. Requests to M2 (schema owner)
 
-- **R1. One live payment per order.** Partial unique index:
+- **R1. One live payment per order (optional hardening).** Already enforced in code by locking the order row (`SELECT ... FOR UPDATE`) and tested with two parallel requests. A partial unique index would add a database guarantee:
   `CREATE UNIQUE INDEX uq_payments_one_live_per_order ON payments (order_id) WHERE status IN ('pending','authorized','completed');`
-  This makes double-click protection a database guarantee, without a new column.
-- **R2. Webhook lookup under RLS.** A webhook has no logged-in user, so under RLS it cannot find the payment by `provider_payment_id`. Options: a `SECURITY DEFINER` function that returns only `tenant_id, store_id, id` for a given `(provider, provider_payment_id)`, or a dedicated `payments_webhook` context. M2 to choose.
-- **R3. Processed webhook events.** `payments.webhook_event_id` stores one event per payment, but one payment receives several events (authorized, then completed) and gateways resend events. Proposal: table `payment_webhook_events (provider, event_id, received_at)` with a unique key on `(provider, event_id)`. Needed for T6.2, not for T6.1.
+- **R2. No longer needed.** The webhook finds the payment's store from the gateway's **signed metadata** (`paymentId`, `tenantId`, `storeId` sent when the payment is created and echoed back in every webhook). The signature is verified first, so this cannot be forged.
+- **R3. No longer needed.** Repeated events are caught by `payments.webhook_event_id` plus the state rules: an event the payment already reflects is a duplicate, and an older event (for example `authorized` after `completed`) is ignored.
 
 ---
 
@@ -138,7 +136,7 @@ No event bus exists in the repo yet. Until the team agrees on one (Sprint 0 says
 
 ## 10. Open decisions
 
-1. Which sandbox gateway (the work plan's example is Stripe test mode).
+1. Which sandbox gateway (the work plan's example is Stripe test mode). Adding it = one new file in `gateways/` with the same four functions, passing `metadata` through.
 2. COD flow in section 3.
 3. Event payload fields in section 6 (with M5).
 4. Event transport: in-process helper now, pg-boss later?

@@ -61,7 +61,7 @@ export function createFakeGateway({ webhookSecret = 'fake-webhook-secret' } = {}
     name: 'fake',
 
     /** Starts a payment. Returns the gateway's ID and the hosted page to send the customer to. */
-    async createPayment({ paymentId, amountPkr, returnUrl } = {}) {
+    async createPayment({ paymentId, amountPkr, returnUrl, metadata = {} } = {}) {
       if (!paymentId) throw new GatewayError('INVALID_REQUEST', 'paymentId is required', 400);
       assertMoney(amountPkr);
 
@@ -72,11 +72,13 @@ export function createFakeGateway({ webhookSecret = 'fake-webhook-secret' } = {}
       nextOutcomeForCreate = null;
 
       const providerPaymentId = `fake_pay_${crypto.randomUUID()}`;
+      // Like real gateways, metadata is stored and echoed back (signed) in every webhook.
       payments.set(providerPaymentId, {
         paymentId,
         amountPkr,
         status: 'pending',
         refundedPkr: '0.00',
+        metadata,
       });
       const redirect = new URL('https://fake-gateway.local/checkout');
       redirect.searchParams.set('ref', providerPaymentId);
@@ -105,7 +107,14 @@ export function createFakeGateway({ webhookSecret = 'fake-webhook-secret' } = {}
       if (!eventId || !providerPaymentId || !['authorized', 'completed', 'failed'].includes(type)) {
         throw new GatewayError('INVALID_PAYLOAD', 'Webhook is missing required fields', 400);
       }
-      return { eventId, providerPaymentId, type, amountPkr, reason: event.reason ?? null };
+      return {
+        eventId,
+        providerPaymentId,
+        type,
+        amountPkr,
+        reason: event.reason ?? null,
+        metadata: event.metadata || {},
+      };
     },
 
     /** Used by reconciliation (T6.2): asks the gateway for the real result. */
@@ -155,14 +164,19 @@ export function createFakeGateway({ webhookSecret = 'fake-webhook-secret' } = {}
       eventId = `fake_evt_${crypto.randomUUID()}`,
       reason,
       secret = webhookSecret,
+      amountPkr,
+      metadata,
     }) {
       const record = payments.get(providerPaymentId);
+      // The gateway sends a webhook because its own state moved.
+      if (record && ['authorized', 'completed', 'failed'].includes(type)) record.status = type;
       const rawBody = JSON.stringify({
         eventId,
         providerPaymentId,
         type,
-        amountPkr: record?.amountPkr,
+        amountPkr: amountPkr ?? record?.amountPkr,
         reason,
+        metadata: metadata ?? record?.metadata ?? {},
       });
       return { rawBody, headers: { [FAKE_SIGNATURE_HEADER]: sign(secret, rawBody) } };
     },
