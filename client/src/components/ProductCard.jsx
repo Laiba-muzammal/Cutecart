@@ -5,11 +5,17 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { addWishlistItem, formatPkr, NEUTRAL_IMAGE_PLACEHOLDER } from "@/lib/api";
+import {
+  addWishlistItem,
+  formatPkr,
+  NEUTRAL_IMAGE_PLACEHOLDER,
+  toCartItem,
+} from "@/lib/api";
 
 export function ProductCard({ product, index = 0, eager = false }) {
   const { addToCart, addToWishlist, isInWishlist, isInCart } = useCart();
   const queryClient = useQueryClient();
+  const normalizedForCart = toCartItem(product);
   const wishlistMutation = useMutation({
     mutationFn: () => addWishlistItem({ productId: product.id }),
     onSuccess: () => {
@@ -19,20 +25,11 @@ export function ProductCard({ product, index = 0, eager = false }) {
     onError: (err) => toast.error(err.message),
   });
   const inWishlist = isInWishlist(product.id);
-  const inCart = isInCart(product.id);
+  const inCart = isInCart(normalizedForCart.id);
 
   const productHref = `/product/${product.slug || product.id}`;
-  const imageSrc = product.imageUrl || product.image || NEUTRAL_IMAGE_PLACEHOLDER;
-  const categoryName =
-    typeof product.category === "string"
-      ? product.category
-      : product.category?.name || "Stationery";
-
-  const normalizedForCart = {
-    ...product,
-    price: Number(product.price),
-    image: imageSrc,
-  };
+  const imageSrc = normalizedForCart.image;
+  const categoryName = normalizedForCart.category;
 
   return (
     <motion.div

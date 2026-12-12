@@ -16,6 +16,7 @@ import {
   formatPkr,
   NEUTRAL_IMAGE_PLACEHOLDER,
   postProductReview,
+  toCartItem,
 } from "@/lib/api";
 import { usePageMeta } from "@/lib/usePageMeta";
 
@@ -125,16 +126,7 @@ const ProductDetail = () => {
 
   const handleAddToCart = () => {
     if (!product || !isAvailable) return;
-    const item = {
-      id: activeVariant ? activeVariant.id : product.id,
-      productId: product.id,
-      variantId: activeVariant?.id,
-      sku: activeVariant?.sku,
-      name: activeVariant ? `${product.name} (${activeVariant.title})` : product.name,
-      price: Number(activePrice),
-      image: activeVariant?.imageUrl || product.imageUrl || NEUTRAL_IMAGE_PLACEHOLDER,
-      storeId: product.store?.id,
-    };
+    const item = toCartItem(product, activeVariant);
     for (let i = 0; i < quantity; i += 1) {
       addToCart(item);
     }

@@ -10,6 +10,7 @@ import {
   fetchProducts,
   formatPkr,
   NEUTRAL_IMAGE_PLACEHOLDER,
+  toCartItem,
 } from "@/lib/api";
 import { usePageMeta } from "@/lib/usePageMeta";
 
@@ -177,13 +178,7 @@ const MoodBoard = () => {
                       size="sm"
                       disabled={boardProducts.length === 0}
                       onClick={() =>
-                        boardProducts.forEach((p) =>
-                          addToCart({
-                            ...p,
-                            price: Number(p.price),
-                            image: p.imageUrl || NEUTRAL_IMAGE_PLACEHOLDER,
-                          })
-                        )
+                        boardProducts.forEach((p) => addToCart(toCartItem(p)))
                       }
                     >
                       <ShoppingCart className="h-4 w-4 mr-1" /> Add Set
