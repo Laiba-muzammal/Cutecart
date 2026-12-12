@@ -20,6 +20,7 @@ const EXPECTED_TABLES = [
   'order_items',
   'order_status_history',
   'payments',
+  'payment_webhook_events',
   'shipments',
   'refunds',
   'reviews',
@@ -40,11 +41,11 @@ describe('T2.2 & T2.6 — Migrations Up and Down', () => {
     await pool.end();
   });
 
-  it('runs all migrations down cleanly, then up cleanly, creating all 24 tables', async () => {
+  it('runs all migrations down cleanly, then up cleanly, creating all 25 tables', async () => {
     // Ensure we start from a clean slate by rolling back any prior state
     await migrateUp(pool, { logger: null });
     const rolledBack = await migrateDown(pool, { all: true, logger: null });
-    expect(rolledBack.length).toBeGreaterThanOrEqual(4);
+    expect(rolledBack.length).toBeGreaterThanOrEqual(5);
 
     // Verify all domain tables are removed after full down migration
     const afterDown = await pool.query(
@@ -55,7 +56,7 @@ describe('T2.2 & T2.6 — Migrations Up and Down', () => {
 
     // Re-apply all migrations up
     const applied = await migrateUp(pool, { logger: null });
-    expect(applied).toHaveLength(4);
+    expect(applied).toHaveLength(5);
 
     // Verify all 22 core tables + 2 operational support tables exist
     const afterUp = await pool.query(
