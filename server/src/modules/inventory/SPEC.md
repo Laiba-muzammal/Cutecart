@@ -10,6 +10,7 @@
 Protects CuteCart against overselling and negative stock during concurrent checkouts while providing expiring checkout holds (`inventory_reservations`) and `stock.low` alerts.
 
 - **Atomic conditional updates:** Wraps M2's `decrementStockAtomically`, `reserveStockAtomically`, and `releaseExpiredReservations` from `server/src/db/inventoryHelpers.js`. Every stock mutation checks `(stock_quantity - reserved_quantity) >= $1` in a single SQL `UPDATE`, so PostgreSQL row-level locks ensure two buyers racing for the last unit can never both succeed.
+- **RLS execution context:** `inventory` has `FORCE ROW LEVEL SECURITY` (`pol_inventory_tenant_write`), which restricts `UPDATE`s on `cutecart_app` to `seller`, `staff`, or `platform_admin` (`role = 'customer'` is intentionally blocked). M5 checkout/order transactions must run stock mutations under store/system context (`role: 'seller'`/`'platform_admin'` or `migratorPool`).
 - **Database constraints:** Backed by `CHECK (stock_quantity >= 0)`, `CHECK (reserved_quantity >= 0)`, and `CHECK (reserved_quantity <= stock_quantity)` in migration `002`.
 - **No SQL rewrite needed:** The atomic SQL in `inventoryHelpers.js` was verified and kept intact.
 

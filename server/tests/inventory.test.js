@@ -42,7 +42,9 @@ describe('T4.4 — Inventory Service, Concurrency, Expiry & stock.low Events', (
       [VARIANT_ID]
     );
 
-    const ctx = { tenantId: TENANT_ID, storeId: STORE_ID, role: 'customer' };
+    // Server-side checkout transactions execute inventory mutations under store/system context
+    // (RLS pol_inventory_tenant_write intentionally blocks direct role='customer' writes to inventory)
+    const ctx = { tenantId: TENANT_ID, storeId: STORE_ID, role: 'seller' };
     const [buyerA, buyerB] = await Promise.all([
       withTenantContext(pools.appPool, ctx, (client) =>
         decrementStock(client, {
@@ -97,7 +99,9 @@ describe('T4.4 — Inventory Service, Concurrency, Expiry & stock.low Events', (
     inventoryEvents.on('stock.low', listener);
 
     try {
-      const ctx = { tenantId: TENANT_ID, storeId: STORE_ID, role: 'customer' };
+      // Server-side checkout transactions execute inventory mutations under store/system context
+    // (RLS pol_inventory_tenant_write intentionally blocks direct role='customer' writes to inventory)
+    const ctx = { tenantId: TENANT_ID, storeId: STORE_ID, role: 'seller' };
       const res = await withTenantContext(pools.appPool, ctx, (client) =>
         decrementStock(client, {
           tenantId: TENANT_ID,
@@ -124,7 +128,9 @@ describe('T4.4 — Inventory Service, Concurrency, Expiry & stock.low Events', (
       [VARIANT_ID]
     );
 
-    const ctx = { tenantId: TENANT_ID, storeId: STORE_ID, role: 'customer' };
+    // Server-side checkout transactions execute inventory mutations under store/system context
+    // (RLS pol_inventory_tenant_write intentionally blocks direct role='customer' writes to inventory)
+    const ctx = { tenantId: TENANT_ID, storeId: STORE_ID, role: 'seller' };
 
     // 1. Reserve 3 units and release explicitly
     const hold1 = await withTenantContext(pools.appPool, ctx, (client) =>
@@ -161,7 +167,10 @@ describe('T4.4 — Inventory Service, Concurrency, Expiry & stock.low Events', (
     expect(hold2.success).toBe(true);
 
     await pools.migratorPool.query(
-      `UPDATE inventory_reservations SET expires_at = NOW() - INTERVAL '1 minute' WHERE id = $1`,
+      `UPDATE inventory_reservations
+       SET created_at = NOW() - INTERVAL '20 minutes',
+           expires_at = NOW() - INTERVAL '1 minute'
+       WHERE id = $1`,
       [hold2.reservation.id]
     );
 
@@ -192,5 +201,31 @@ describe('T4.4 — Inventory Service, Concurrency, Expiry & stock.low Events', (
     );
     expect(missing.status).toBe(404);
     expect(missing.body.error.code).toBe('NOT_FOUND');
+  });
+
+  it('blocks direct inventory writes under customer RLS context and leaves stock unchanged', async () => {
+    await pools.migratorPool.query(
+      `UPDATE inventory SET stock_quantity = 12, reserved_quantity = 0 WHERE variant_id = $1`,
+      [VARIANT_ID]
+    );
+
+    const customerCtx = { tenantId: TENANT_ID, storeId: STORE_ID, role: 'customer' };
+    const res = await withTenantContext(pools.appPool, customerCtx, (client) =>
+      decrementStock(client, {
+        tenantId: TENANT_ID,
+        storeId: STORE_ID,
+        variantId: VARIANT_ID,
+        quantity: 1,
+      })
+    );
+
+    expect(res.success).toBe(false);
+
+    const { rows } = await pools.migratorPool.query(
+      `SELECT stock_quantity, reserved_quantity FROM inventory WHERE variant_id = $1`,
+      [VARIANT_ID]
+    );
+    expect(rows[0].stock_quantity).toBe(12);
+    expect(rows[0].reserved_quantity).toBe(0);
   });
 });

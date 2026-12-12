@@ -18,3 +18,6 @@
 - `inventory.routes.js` — Express router (`GET /api/v1/inventory/:variantId`)
 - `openapi.yaml` — OpenAPI 3.1 contract
 - [SPEC.md](./SPEC.md) — Module specification
+
+## Known limitation / handoff
+PostgreSQL RLS (`pol_inventory_tenant_write` in migration `003`) blocks `'customer'` writes on `inventory`, so checkout (M5, `T5.3`) must call `reserveStock`, `releaseReservation`, and `decrementStock` from a privileged server context (`seller`/`platform_admin` or `migratorPool`), and M2 (schema owner) must provide an approved RLS path if customer-scoped writes are ever needed.
