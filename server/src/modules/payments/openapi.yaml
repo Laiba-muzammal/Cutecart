@@ -1,0 +1,206 @@
+openapi: 3.1.0
+info:
+  title: CuteCart Payments API (M6 — T6.1)
+  version: 0.1.0
+  description: >
+    Payments module (T6.1), owner M6. Sprint 0 stub: the contract is fixed so
+    frontend and other modules can build against mocks.
+servers:
+  - url: /api/v1
+tags:
+  - name: Payments
+paths:
+  /payments:
+    post:
+      tags: [Payments]
+      summary: Start a payment for an order
+      description: >
+        The amount is always read from orders.total_pkr. The browser sends only
+        the order ID and payment method. If the order already has a live payment
+        (pending, authorized or completed), that payment is returned with 200
+        instead of creating a second one.
+      security:
+        - cookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePaymentRequest'
+      responses:
+        '201':
+          description: Payment created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CreatePaymentResult'
+                  meta:
+                    type: object
+        '200':
+          description: Order already has a live payment; that payment is returned
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/CreatePaymentResult'
+                  meta:
+                    type: object
+        '400':
+          $ref: '#/components/responses/Error'
+        '401':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+        '409':
+          description: ORDER_NOT_PAYABLE (order is not pending_payment)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+  /payments/{id}:
+    get:
+      tags: [Payments]
+      summary: Get one payment
+      description: Only the customer who owns the order, or staff of the same store.
+      security:
+        - cookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: The payment
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Payment'
+                  meta:
+                    type: object
+        '401':
+          $ref: '#/components/responses/Error'
+        '404':
+          $ref: '#/components/responses/Error'
+  /payments/webhooks/{provider}:
+    post:
+      tags: [Payments]
+      summary: Gateway webhook (T6.2, T6.3)
+      description: >
+        Called by the payment gateway, not the browser. The signature is
+        verified on the raw body; the signed metadata (paymentId, tenantId,
+        storeId) identifies the payment. Duplicate and out-of-order events
+        return 200 and change nothing. Late or duplicate captures are refunded
+        automatically. Amount mismatch returns 400.
+      parameters:
+        - in: path
+          name: provider
+          required: true
+          schema:
+            type: string
+            example: fake
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Gateway-specific body
+      responses:
+        '200':
+          description: Received (also returned for an event already processed)
+        '400':
+          description: Signature invalid
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: access_token
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Money:
+      type: string
+      pattern: '^\d+\.\d{2}$'
+      example: '2500.00'
+    PaymentStatus:
+      type: string
+      enum: [pending, authorized, completed, failed, refunded]
+    PaymentMethod:
+      type: string
+      enum: [gateway, cod]
+    CreatePaymentRequest:
+      type: object
+      required: [orderId, method]
+      additionalProperties: false
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+    CreatePaymentResult:
+      type: object
+      properties:
+        payment:
+          $ref: '#/components/schemas/Payment'
+        redirectUrl:
+          type: [string, 'null']
+          description: Gateway hosted page for gateway payments; null for COD
+    Payment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        orderId:
+          type: string
+          format: uuid
+        method:
+          $ref: '#/components/schemas/PaymentMethod'
+        provider:
+          type: string
+          example: fake
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+        amountPkr:
+          $ref: '#/components/schemas/Money'
+        currency:
+          type: string
+          enum: [PKR]
+        failureReason:
+          type: [string, 'null']
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+    Error:
+      type: object
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: PAYMENT_NOT_FOUND
+            message:
+              type: string

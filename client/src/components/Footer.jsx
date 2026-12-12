@@ -9,7 +9,7 @@ export function Footer() {
           {/* Brand */}
           <div className="space-y-4">
             <Link to="/" className="flex items-center gap-2">
-              <span className="text-2xl">🎀</span>
+              <span className="text-2xl" aria-hidden="true">🎀</span>
               <span className="text-xl font-bold text-gradient">CuteCart</span>
             </Link>
             <p className="text-sm text-muted-foreground">
@@ -19,22 +19,24 @@ export function Footer() {
             <div className="flex gap-4">
               <a
                 href="#"
+                aria-label="CuteCart on Instagram"
                 className="text-muted-foreground hover:text-primary transition-colors"
               >
-                <Instagram className="h-5 w-5" />
+                <Instagram className="h-5 w-5" aria-hidden="true" />
               </a>
               <a
                 href="#"
+                aria-label="CuteCart on X (Twitter)"
                 className="text-muted-foreground hover:text-primary transition-colors"
               >
-                <Twitter className="h-5 w-5" />
+                <Twitter className="h-5 w-5" aria-hidden="true" />
               </a>
             </div>
           </div>
 
           {/* Shop */}
           <div className="space-y-4">
-            <h4 className="font-semibold">Shop</h4>
+            <h2 className="text-base font-semibold">Shop</h2>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
                 <Link to="/shop" className="hover:text-primary transition-colors">
@@ -61,7 +63,7 @@ export function Footer() {
 
           {/* Features */}
           <div className="space-y-4">
-            <h4 className="font-semibold">Features</h4>
+            <h2 className="text-base font-semibold">Features</h2>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
                 <Link to="/customize" className="hover:text-primary transition-colors">
@@ -83,7 +85,7 @@ export function Footer() {
 
           {/* Support */}
           <div className="space-y-4">
-            <h4 className="font-semibold">Support</h4>
+            <h2 className="text-base font-semibold">Support</h2>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
                 <Link to="/contact" className="hover:text-primary transition-colors">
@@ -113,7 +115,7 @@ export function Footer() {
           <p>© 2026 CuteCart. All rights reserved.</p>
           <p className="flex gap-3"><Link to="/terms" className="hover:text-primary">Terms</Link><Link to="/privacy" className="hover:text-primary">Privacy</Link></p>
           <p className="flex items-center gap-1">
-            Made with <Heart className="h-4 w-4 text-primary fill-primary" /> by Laiba & Zoha
+            Made with <Heart className="h-4 w-4 text-primary fill-primary" aria-hidden="true" /><span className="sr-only">love</span> by Laiba & Zoha
           </p>
         </div>
       </div>

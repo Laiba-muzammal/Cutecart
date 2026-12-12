@@ -24,6 +24,12 @@ import ForgotPassword from "./pages/ForgotPassword";
 import Legal from "./pages/Legal";
 import AdminConsole from "./pages/AdminConsole";
 import { CookieConsent } from "./components/CookieConsent";
+// M6: UX shell (error boundary) and M6 pages
+import { RouteErrorBoundary } from "./components/shell/RouteErrorBoundary";
+import Notifications from "./pages/m6/Notifications";
+import StoreFulfillment from "./pages/m6/StoreFulfillment";
+import StoreReports from "./pages/m6/StoreReports";
+import { CustomerReturns, StoreReturns } from "./pages/m6/Returns";
 
 // 1. Initialize global clients
 const queryClient = new QueryClient();
@@ -40,6 +46,7 @@ const App = () => (
           <CookieConsent />
           
           <BrowserRouter>
+            <RouteErrorBoundary>
             <Routes>
               {/* Define all your routes */}
               <Route path="/" element={<Index />} />
@@ -60,8 +67,14 @@ const App = () => (
               <Route path="/contact" element={<Legal page="contact" />} />
               <Route path="/customize" element={<Customize />} />
               <Route path="/mood-board" element={<MoodBoard />} />
+              <Route path="/notifications" element={<Notifications />} />
+              <Route path="/returns-centre" element={<CustomerReturns />} />
+              <Route path="/store/fulfillment" element={<StoreFulfillment />} />
+              <Route path="/store/returns" element={<StoreReturns />} />
+              <Route path="/store/reports" element={<StoreReports />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </RouteErrorBoundary>
           </BrowserRouter>
         </CartProvider>
       </AuthProvider>

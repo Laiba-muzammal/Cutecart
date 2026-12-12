@@ -3,6 +3,8 @@
 @import '@fontsource/quicksand/500.css';
 @import '@fontsource/quicksand/600.css';
 @import '@fontsource/quicksand/700.css';
+/* Tailwind v4 does not read tailwind.config.ts by itself; without this line theme colours like bg-primary are never generated. */
+@config '../tailwind.config.ts';
 
 :root {
   /* Pastel Pink Theme - CuteCart */
@@ -15,7 +17,7 @@
   --popover: 0 0% 100%;
   --popover-foreground: 340 40% 25%;
 
-  --primary: 340 80% 65%;
+  --primary: 340 75% 45%; /* was 340 80% 65%: darkened for WCAG AA text contrast (T7.6) */
   --primary-foreground: 0 0% 100%;
 
   --secondary: 340 30% 92%;
@@ -32,7 +34,7 @@
 
   --border: 340 30% 88%;
   --input: 340 30% 88%;
-  --ring: 340 80% 65%;
+  --ring: 340 75% 45%; /* was 340 80% 65%: darkened for WCAG AA text contrast (T7.6) */
 
   --chart-1: 340 80% 65%;
   --chart-2: 320 70% 75%;
@@ -64,7 +66,7 @@
 
   --sidebar-background: 350 100% 98%;
   --sidebar-foreground: 340 40% 25%;
-  --sidebar-primary: 340 80% 65%;
+  --sidebar-primary: 340 75% 45%; /* was 340 80% 65%: darkened for WCAG AA text contrast (T7.6) */
   --sidebar-primary-foreground: 0 0% 100%;
   --sidebar-accent: 340 30% 92%;
   --sidebar-accent-foreground: 340 40% 30%;
