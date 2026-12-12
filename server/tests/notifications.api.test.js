@@ -226,6 +226,29 @@ describe('M6 notifications (T7.1)', () => {
     expect(lowMails.map((m) => m.to).sort()).toEqual([SELLER_A.email, STAFF_A.email].sort());
   });
 
+  it("understands M4's real stock.low payload and adds the product name from the database", async () => {
+    const { rows } = await pools.migratorPool.query(
+      `SELECT v.id, v.sku, p.name FROM variants v JOIN products p ON p.id = v.product_id
+        WHERE v.store_id = $1 ORDER BY v.sku LIMIT 1`,
+      [STORE_A.storeId],
+    );
+    const variant = rows[0];
+    const before = mailer.sent.length;
+    // Exactly the fields M4's inventory.service.js emits.
+    inventoryEvents.emit('stock.low', {
+      ...STORE_A,
+      variantId: variant.id,
+      availableStock: 3,
+      lowStockThreshold: 5,
+    });
+    await listeners.drain();
+    const mail = mailer.sent.slice(before).find((m) => m.subject === `Low stock: ${variant.sku}`);
+    expect(mail.text).toContain(`${variant.name} has 3 left (alert level 5)`);
+    await pools.migratorPool.query(`DELETE FROM notifications WHERE payload->>'variantId' = $1`, [
+      variant.id,
+    ]);
+  });
+
   it('Mailpit sender uses the HTTP send API', async () => {
     const calls = [];
     const mailpit = createMailpitMailer({
