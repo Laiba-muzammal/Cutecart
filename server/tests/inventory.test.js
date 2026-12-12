@@ -42,7 +42,9 @@ describe('T4.4 — Inventory Service, Concurrency, Expiry & stock.low Events', (
       [VARIANT_ID]
     );
 
-    const ctx = { tenantId: TENANT_ID, storeId: STORE_ID, role: 'customer' };
+    // Server-side checkout transactions execute inventory mutations under store/system context
+    // (RLS pol_inventory_tenant_write intentionally blocks direct role='customer' writes to inventory)
+    const ctx = { tenantId: TENANT_ID, storeId: STORE_ID, role: 'seller' };
     const [buyerA, buyerB] = await Promise.all([
       withTenantContext(pools.appPool, ctx, (client) =>
         decrementStock(client, {
@@ -97,7 +99,9 @@ describe('T4.4 — Inventory Service, Concurrency, Expiry & stock.low Events', (
     inventoryEvents.on('stock.low', listener);
 
     try {
-      const ctx = { tenantId: TENANT_ID, storeId: STORE_ID, role: 'customer' };
+      // Server-side checkout transactions execute inventory mutations under store/system context
+    // (RLS pol_inventory_tenant_write intentionally blocks direct role='customer' writes to inventory)
+    const ctx = { tenantId: TENANT_ID, storeId: STORE_ID, role: 'seller' };
       const res = await withTenantContext(pools.appPool, ctx, (client) =>
         decrementStock(client, {
           tenantId: TENANT_ID,
@@ -124,7 +128,9 @@ describe('T4.4 — Inventory Service, Concurrency, Expiry & stock.low Events', (
       [VARIANT_ID]
     );
 
-    const ctx = { tenantId: TENANT_ID, storeId: STORE_ID, role: 'customer' };
+    // Server-side checkout transactions execute inventory mutations under store/system context
+    // (RLS pol_inventory_tenant_write intentionally blocks direct role='customer' writes to inventory)
+    const ctx = { tenantId: TENANT_ID, storeId: STORE_ID, role: 'seller' };
 
     // 1. Reserve 3 units and release explicitly
     const hold1 = await withTenantContext(pools.appPool, ctx, (client) =>
@@ -161,7 +167,10 @@ describe('T4.4 — Inventory Service, Concurrency, Expiry & stock.low Events', (
     expect(hold2.success).toBe(true);
 
     await pools.migratorPool.query(
-      `UPDATE inventory_reservations SET expires_at = NOW() - INTERVAL '1 minute' WHERE id = $1`,
+      `UPDATE inventory_reservations
+       SET created_at = NOW() - INTERVAL '20 minutes',
+           expires_at = NOW() - INTERVAL '1 minute'
+       WHERE id = $1`,
       [hold2.reservation.id]
     );
 
