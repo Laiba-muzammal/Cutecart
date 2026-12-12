@@ -9,12 +9,14 @@ import { createAdminRouter } from './modules/auth/admin.routes.js';
 import { optionalAuth } from './modules/auth/auth.middleware.js';
 import { csrfOriginGuard } from './modules/auth/csrf.middleware.js';
 import { createSearchRouter } from './modules/search/search.routes.js';
+import { mountM6Routes, mountM6Webhooks } from './modules/m6/index.js';
 
 export function createApp({ appPool } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use(helmet());
   app.use(cors({ origin: (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(','), credentials: true }));
+  mountM6Webhooks(app, { pool: appPool }); // M6: payment webhooks need the raw body, so before express.json
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
   app.use(optionalAuth);
@@ -46,6 +48,7 @@ export function createApp({ appPool } = {}) {
   app.use('/api/v1/auth', createAuthRouter({ pool: appPool }));
   app.use('/api/v1/admin', createAdminRouter({ pool: appPool }));
   app.use('/api/v1/products/search', createSearchRouter({ pool: appPool }));
+  mountM6Routes(app, { pool: appPool }); // M6: payments, shipments, returns, invoices, reports, notifications
 
   app.use((_req, res) => {
     res.status(404).json({
