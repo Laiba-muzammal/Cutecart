@@ -1,0 +1,73 @@
+name: CuteCart CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Lint, Build and Test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: cutecart_migrator
+          POSTGRES_PASSWORD: cutecart_dev_password
+          POSTGRES_DB: cutecart
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U cutecart_migrator -d cutecart"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            client/package-lock.json
+            server/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: client
+        run: npm ci
+
+      - name: Frontend lint
+        working-directory: client
+        run: npm run lint
+
+      - name: Frontend build
+        working-directory: client
+        run: npm run build
+
+      - name: Install backend dependencies
+        working-directory: server
+        run: npm ci
+
+      - name: Backend lint
+        working-directory: server
+        run: npm run lint
+
+      - name: Backend tests
+        working-directory: server
+        env:
+          NODE_ENV: test
+          DATABASE_URL: postgresql://cutecart_migrator:cutecart_dev_password@localhost:5432/cutecart
+          APP_DATABASE_URL: postgresql://cutecart_app:cutecart_app_dev_password@localhost:5432/cutecart
+          READONLY_DATABASE_URL: postgresql://cutecart_readonly:cutecart_readonly_dev_password@localhost:5432/cutecart
+          APP_DB_ROLE_PASSWORD: cutecart_app_dev_password
+          READONLY_DB_ROLE_PASSWORD: cutecart_readonly_dev_password
+          DB_SSL: 'false'
+        run: npm test
