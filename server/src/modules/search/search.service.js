@@ -82,6 +82,7 @@ export async function searchProducts(pool, params) {
   // Strict allow-list ORDER BY (never interpolates raw user input)
   const orderByMap = {
     relevance: `rank DESC, is_bestseller DESC, created_at DESC`,
+    featured: `(image_url IS NULL OR image_url ~* '\\.svg$') ASC, is_bestseller DESC, created_at DESC, id ASC`,
     price_asc: `min_price_pkr ASC, name ASC`,
     price_desc: `min_price_pkr DESC, name ASC`,
     name_asc: `LOWER(name) ASC, id ASC`,

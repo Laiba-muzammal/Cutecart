@@ -52,8 +52,9 @@ const MoodBoard = () => {
 
   const moodQueries = useQueries({
     queries: MOOD_COLLECTIONS.map((mood) => ({
-      queryKey: ["mood-board", mood.category],
-      queryFn: () => fetchProducts({ category: mood.category, pageSize: 3 }),
+      queryKey: ["mood-board", mood.category, "featured"],
+      queryFn: () =>
+        fetchProducts({ category: mood.category, sort: "featured", pageSize: 3 }),
     })),
   });
 

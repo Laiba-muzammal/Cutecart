@@ -86,6 +86,7 @@ export async function listProducts(pool, params) {
     name_asc: `LOWER(name) ASC, id ASC`,
     name_desc: `LOWER(name) DESC, id ASC`,
     bestseller: `is_bestseller DESC, created_at DESC, id ASC`,
+    featured: `(image_url IS NULL OR image_url ~* '\\.svg$') ASC, is_bestseller DESC, created_at DESC, id ASC`,
   };
   const orderBySql = orderByMap[sort] || orderByMap.newest;
 

@@ -69,10 +69,10 @@ export const listProductsQuerySchema = z
       .refine(
         (val) =>
           val === undefined ||
-          ['newest', 'price_asc', 'price_desc', 'name_asc', 'name_desc', 'bestseller'].includes(val),
+          ['newest', 'price_asc', 'price_desc', 'name_asc', 'name_desc', 'bestseller', 'featured'].includes(val),
         {
           message:
-            'sort must be one of: newest, price_asc, price_desc, name_asc, name_desc, bestseller',
+            'sort must be one of: featured, newest, price_asc, price_desc, name_asc, name_desc, bestseller',
         }
       ),
     page: z

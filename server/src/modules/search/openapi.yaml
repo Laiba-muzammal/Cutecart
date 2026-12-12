@@ -69,6 +69,7 @@ paths:
             type: string
             enum:
               - relevance
+              - featured
               - price_asc
               - price_desc
               - name_asc

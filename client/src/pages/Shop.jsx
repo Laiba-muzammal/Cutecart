@@ -28,7 +28,7 @@ const Shop = () => {
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [inStockOnly, setInStockOnly] = useState(false);
-  const [sortBy, setSortBy] = useState("newest");
+  const [sortBy, setSortBy] = useState(searchParams.get("sort") || "featured");
   const [page, setPage] = useState(1);
   const [showFilters, setShowFilters] = useState(false);
 
@@ -106,7 +106,7 @@ const Shop = () => {
     setMinPrice("");
     setMaxPrice("");
     setInStockOnly(false);
-    setSortBy("newest");
+    setSortBy("featured");
     setPage(1);
     setSearchParams({}, { replace: true });
   };
@@ -154,11 +154,17 @@ const Shop = () => {
                 aria-label="Sort products"
                 value={sortBy}
                 onChange={(e) => {
-                  setSortBy(e.target.value);
+                  const nextSort = e.target.value;
+                  setSortBy(nextSort);
                   setPage(1);
+                  const nextParams = new URLSearchParams(searchParams);
+                  if (nextSort && nextSort !== "featured") nextParams.set("sort", nextSort);
+                  else nextParams.delete("sort");
+                  setSearchParams(nextParams, { replace: true });
                 }}
                 className="px-4 py-2 rounded-xl border border-input bg-background text-sm"
               >
+                <option value="featured">Featured</option>
                 <option value="newest">Newest</option>
                 <option value="price_asc">Price: Low to High</option>
                 <option value="price_desc">Price: High to Low</option>

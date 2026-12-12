@@ -10,7 +10,7 @@
 
 | Task | Description | Status | Branch | Test File(s) | How to Verify |
 |---|---|---|---|---|---|
-| **T4.1** | Catalogue API v1 & OpenAPI (`GET /products`, `GET /products/:id`) | Done | `feat/T4.1-catalogue-api` (merged into `integration/m4-test`) | `server/tests/catalogue.test.js` | `npx vitest run tests/catalogue.test.js` |
+| **T4.1** | Catalogue API v1 & OpenAPI (`GET /products`, `GET /products/:id`, incl. `sort=featured` real photos first) | Done | `feat/T4.1-catalogue-api` (merged into `integration/m4-test`), `feat/T4.7-featured-sort` | `server/tests/catalogue.test.js` | `npx vitest run tests/catalogue.test.js` |
 | **T4.2** | Categories & Variants API (`GET /categories`, `GET /products/:id/variants`) | Done | `feat/T4.1-catalogue-api` (merged into `integration/m4-test`) | `server/tests/catalogue.test.js` | `npx vitest run tests/catalogue.test.js` |
 | **T4.3** | Seller Product CRUD, Ownership Check, `sharp` Image Upload & Seller Dashboard | Done | `feat/T4.3-seller-products` (merged into `integration/m4-test`) | `server/tests/seller-products.test.js` | `npx vitest run tests/seller-products.test.js` & visit `/seller` |
 | **T4.4** | Atomic Inventory, Reservations, Expiry, `stock.low` Events & Concurrency | Done | `feat/T4.4-inventory` | `server/tests/inventory.test.js`, `server/tests/concurrency.test.js` | `npx vitest run tests/inventory.test.js` |
