@@ -2,6 +2,7 @@ import { z } from 'zod';
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const SORT_ALIASES = {
   'price-asc': 'price_asc',
@@ -10,7 +11,12 @@ const SORT_ALIASES = {
 };
 
 export const productIdParamSchema = z.object({
-  id: z.string().regex(UUID_REGEX, 'Product ID must be a valid UUID'),
+  id: z
+    .string()
+    .trim()
+    .refine((val) => UUID_REGEX.test(val) || SLUG_REGEX.test(val), {
+      message: 'Product ID must be a valid UUID or lowercase slug',
+    }),
 });
 
 export const listProductsQuerySchema = z

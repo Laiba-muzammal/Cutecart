@@ -15,6 +15,10 @@ import {
 export function createCatalogueRouter({ pool } = {}) {
   const router = express.Router();
 
+  const setPublicCache = (res) => {
+    res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
+  };
+
   router.get('/products', async (req, res) => {
     const parsed = listProductsQuerySchema.safeParse(req.query);
     if (!parsed.success) {
@@ -30,6 +34,7 @@ export function createCatalogueRouter({ pool } = {}) {
     try {
       const dbPool = pool || getAppPool();
       const result = await listProducts(dbPool, parsed.data);
+      setPublicCache(res);
       return res.status(200).json(result);
     } catch (err) {
       console.error('[catalogue:listProducts]', err.message);
@@ -64,6 +69,7 @@ export function createCatalogueRouter({ pool } = {}) {
           },
         });
       }
+      setPublicCache(res);
       return res.status(200).json(result);
     } catch (err) {
       console.error('[catalogue:getProductById]', err.message);
@@ -98,6 +104,7 @@ export function createCatalogueRouter({ pool } = {}) {
           },
         });
       }
+      setPublicCache(res);
       return res.status(200).json(result);
     } catch (err) {
       console.error('[catalogue:listProductVariants]', err.message);
@@ -114,6 +121,7 @@ export function createCatalogueRouter({ pool } = {}) {
     try {
       const dbPool = pool || getAppPool();
       const result = await listCategories(dbPool);
+      setPublicCache(res);
       return res.status(200).json(result);
     } catch (err) {
       console.error('[catalogue:listCategories]', err.message);

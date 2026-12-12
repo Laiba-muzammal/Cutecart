@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /seller
+Disallow: /api/
+
+Sitemap: http://localhost:5000/sitemap.xml
