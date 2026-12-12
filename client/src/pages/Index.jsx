@@ -202,15 +202,15 @@ const Index = () => {
               
               <Sparkles className="h-10 w-10 text-primary mx-auto mb-4" />
               <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                Create Your <span className="text-gradient">Dream</span> Notebook
+                Curated <span className="text-gradient">Mood Boards</span> ✨
               </h2>
               <p className="text-muted-foreground max-w-lg mx-auto mb-8">
-                Design your own personalized notebook with custom covers, colors,
-                and add your name or favorite quote!
+                Explore matching pastel stationery bundles across notebooks, pens,
+                planners, and desk accessories!
               </p>
               <Button variant="hero" size="xl" asChild>
-                <Link to="/customize">
-                  Start Customizing
+                <Link to="/mood-board">
+                  Explore Mood Boards
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>

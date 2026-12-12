@@ -75,7 +75,7 @@ export function HeroSection() {
               </Link>
             </Button>
             <Button variant="outline" size="xl" asChild>
-              <Link to="/customize">Customize Notebook</Link>
+              <Link to="/mood-board">Explore Mood Board</Link>
             </Button>
           </motion.div>
 
