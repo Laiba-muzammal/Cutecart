@@ -202,4 +202,30 @@ describe('T4.4 — Inventory Service, Concurrency, Expiry & stock.low Events', (
     expect(missing.status).toBe(404);
     expect(missing.body.error.code).toBe('NOT_FOUND');
   });
+
+  it('blocks direct inventory writes under customer RLS context and leaves stock unchanged', async () => {
+    await pools.migratorPool.query(
+      `UPDATE inventory SET stock_quantity = 12, reserved_quantity = 0 WHERE variant_id = $1`,
+      [VARIANT_ID]
+    );
+
+    const customerCtx = { tenantId: TENANT_ID, storeId: STORE_ID, role: 'customer' };
+    const res = await withTenantContext(pools.appPool, customerCtx, (client) =>
+      decrementStock(client, {
+        tenantId: TENANT_ID,
+        storeId: STORE_ID,
+        variantId: VARIANT_ID,
+        quantity: 1,
+      })
+    );
+
+    expect(res.success).toBe(false);
+
+    const { rows } = await pools.migratorPool.query(
+      `SELECT stock_quantity, reserved_quantity FROM inventory WHERE variant_id = $1`,
+      [VARIANT_ID]
+    );
+    expect(rows[0].stock_quantity).toBe(12);
+    expect(rows[0].reserved_quantity).toBe(0);
+  });
 });
