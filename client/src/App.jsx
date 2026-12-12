@@ -17,7 +17,6 @@ import Cart from "./pages/Cart";
 import Wishlist from "./pages/Wishlist";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
-import Customize from "./pages/Customize";
 import MoodBoard from "./pages/MoodBoard";
 import SellerDashboard from "./pages/SellerDashboard";
 import NotFound from "./pages/NotFound";
@@ -46,8 +45,8 @@ const App = () => (
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
-              <Route path="/customize" element={<Customize />} />
               <Route path="/mood-board" element={<MoodBoard />} />
+              <Route path="/moodboard" element={<MoodBoard />} />
               <Route path="/seller" element={<SellerDashboard />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
