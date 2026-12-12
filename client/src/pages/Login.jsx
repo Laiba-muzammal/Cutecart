@@ -12,6 +12,7 @@ import { Eye, EyeOff, Mail, Lock } from "lucide-react";
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [mfaCode, setMfaCode] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
@@ -22,7 +23,7 @@ const Login = () => {
     e.preventDefault();
     setIsLoading(true);
     try {
-      const success = await login(email, password);
+      const success = await login(email, password, mfaCode);
       if (success) navigate("/");
       else alert("Invalid email or password");
     } catch (err) {
@@ -69,6 +70,11 @@ const Login = () => {
               </div>
 
               <div className="space-y-2">
+                <Label htmlFor="mfaCode">Authenticator code <span className="text-muted-foreground">(platform admin only)</span></Label>
+                <Input id="mfaCode" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={mfaCode} onChange={(e) => setMfaCode(e.target.value)} placeholder="123456" className="rounded-xl" />
+              </div>
+
+              <div className="space-y-2">
                 <Label htmlFor="password">Password</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -102,6 +108,9 @@ const Login = () => {
             </form>
 
             <p className="text-center text-sm text-muted-foreground mt-6">
+              <Link to="/forgot-password" className="text-primary hover:underline">Forgot password?</Link>
+            </p>
+            <p className="text-center text-sm text-muted-foreground mt-3">
               Don't have an account?{" "}
               <Link to="/signup" className="text-primary hover:underline">
                 Sign up

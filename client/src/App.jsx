@@ -19,6 +19,11 @@ import Signup from "./pages/Signup";
 import Customize from "./pages/Customize";
 import MoodBoard from "./pages/MoodBoard";
 import NotFound from "./pages/NotFound";
+import Account from "./pages/Account";
+import ForgotPassword from "./pages/ForgotPassword";
+import Legal from "./pages/Legal";
+import AdminConsole from "./pages/AdminConsole";
+import { CookieConsent } from "./components/CookieConsent";
 
 // 1. Initialize global clients
 const queryClient = new QueryClient();
@@ -32,6 +37,7 @@ const App = () => (
         <CartProvider>
           {/* Toaster goes here for global access */}
           <Toaster position="top-center" richColors />
+          <CookieConsent />
           
           <BrowserRouter>
             <Routes>
@@ -43,6 +49,15 @@ const App = () => (
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
+              <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/account" element={<Account />} />
+              <Route path="/admin" element={<AdminConsole />} />
+              <Route path="/terms" element={<Legal page="terms" />} />
+              <Route path="/privacy" element={<Legal page="privacy" />} />
+              <Route path="/returns" element={<Legal page="returns" />} />
+              <Route path="/shipping" element={<Legal page="shipping" />} />
+              <Route path="/faq" element={<Legal page="faq" />} />
+              <Route path="/contact" element={<Legal page="contact" />} />
               <Route path="/customize" element={<Customize />} />
               <Route path="/mood-board" element={<MoodBoard />} />
               <Route path="*" element={<NotFound />} />

@@ -86,31 +86,32 @@ export function Footer() {
             <h4 className="font-semibold">Support</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
-                <a href="#" className="hover:text-primary transition-colors">
+                <Link to="/contact" className="hover:text-primary transition-colors">
                   Contact Us
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="hover:text-primary transition-colors">
+                <Link to="/faq" className="hover:text-primary transition-colors">
                   FAQ
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="hover:text-primary transition-colors">
+                <Link to="/shipping" className="hover:text-primary transition-colors">
                   Shipping Info
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#" className="hover:text-primary transition-colors">
+                <Link to="/returns" className="hover:text-primary transition-colors">
                   Returns
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
-          <p>© 2024 CuteCart. All rights reserved.</p>
+          <p>© 2026 CuteCart. All rights reserved.</p>
+          <p className="flex gap-3"><Link to="/terms" className="hover:text-primary">Terms</Link><Link to="/privacy" className="hover:text-primary">Privacy</Link></p>
           <p className="flex items-center gap-1">
             Made with <Heart className="h-4 w-4 text-primary fill-primary" /> by Laiba & Zoha
           </p>

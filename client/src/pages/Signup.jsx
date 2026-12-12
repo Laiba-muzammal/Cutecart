@@ -92,7 +92,7 @@ const Signup = () => {
                     onChange={(e) => setPassword(e.target.value)}
                     className="pl-10 pr-10 rounded-xl"
                     required
-                    minLength={6}
+                    minLength={8}
                   />
                   <button
                     type="button"
@@ -107,7 +107,7 @@ const Signup = () => {
                   </button>
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Must be at least 6 characters
+                  Must be at least 8 characters
                 </p>
               </div>
 
