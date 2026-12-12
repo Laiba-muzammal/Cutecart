@@ -100,7 +100,7 @@ describe('T4.1 & T4.2 — Catalogue, Categories & Variants API', () => {
     expect(notFound.status).toBe(404);
     expect(notFound.body.error.code).toBe('NOT_FOUND');
 
-    const badId = await request(app).get('/api/v1/products/not-a-uuid');
+    const badId = await request(app).get('/api/v1/products/bad_id!');
     expect(badId.status).toBe(400);
     expect(badId.body.error.code).toBe('VALIDATION_ERROR');
 

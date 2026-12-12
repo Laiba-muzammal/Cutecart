@@ -10,6 +10,11 @@ import { getVariantStock } from './inventory.service.js';
 export function createInventoryRouter({ pool } = {}) {
   const router = express.Router();
 
+  router.use((_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
+
   router.get('/:variantId', async (req, res) => {
     const parsed = variantIdParamSchema.safeParse(req.params);
     if (!parsed.success) {

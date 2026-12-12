@@ -199,9 +199,10 @@ export async function listProducts(pool, params) {
 }
 
 /**
- * Get a single published product by UUID, including active variants and stock (T4.1 + T4.2).
+ * Get a single published product by UUID or slug, including active variants and stock (T4.1 + T4.2 + T4.8).
  */
-export async function getProductById(pool, productId) {
+export async function getProductById(pool, idOrSlug) {
+  const byUuid = isUuid(idOrSlug);
   return withTenantContext(pool, { role: 'anonymous' }, async (client) => {
     const prodRes = await client.query(
       `SELECT
@@ -228,14 +229,15 @@ export async function getProductById(pool, productId) {
        FROM products p
        INNER JOIN categories c ON c.id = p.category_id
        INNER JOIN stores s ON s.id = p.store_id AND s.tenant_id = p.tenant_id
-       WHERE p.id = $1::uuid
+       WHERE ${byUuid ? 'p.id = $1::uuid' : 'p.slug = $1'}
          AND p.status = 'published'
          AND p.deleted_at IS NULL
          AND s.status = 'active'
          AND s.deleted_at IS NULL
          AND c.is_active = TRUE
+       ORDER BY p.created_at ASC
        LIMIT 1`,
-      [productId]
+      [idOrSlug]
     );
 
     if (prodRes.rows.length === 0) {
@@ -243,7 +245,7 @@ export async function getProductById(pool, productId) {
     }
 
     const row = prodRes.rows[0];
-    const variants = await fetchVariantsForProduct(client, productId);
+    const variants = await fetchVariantsForProduct(client, row.id);
     const availableStock = variants.reduce((sum, v) => sum + v.availableStock, 0);
     const prices = variants.map((v) => Number(v.price));
     const minPrice = prices.length > 0 ? Math.min(...prices).toFixed(2) : '0.00';
@@ -290,29 +292,32 @@ export async function getProductById(pool, productId) {
 }
 
 /**
- * List active variants for a published product of an active store (T4.2).
+ * List active variants for a published product (by UUID or slug) of an active store (T4.2).
  */
-export async function listProductVariants(pool, productId) {
+export async function listProductVariants(pool, idOrSlug) {
+  const byUuid = isUuid(idOrSlug);
   return withTenantContext(pool, { role: 'anonymous' }, async (client) => {
     const existsRes = await client.query(
       `SELECT p.id
        FROM products p
        INNER JOIN categories c ON c.id = p.category_id
        INNER JOIN stores s ON s.id = p.store_id AND s.tenant_id = p.tenant_id
-       WHERE p.id = $1::uuid
+       WHERE ${byUuid ? 'p.id = $1::uuid' : 'p.slug = $1'}
          AND p.status = 'published'
          AND p.deleted_at IS NULL
          AND s.status = 'active'
          AND s.deleted_at IS NULL
          AND c.is_active = TRUE
+       ORDER BY p.created_at ASC
        LIMIT 1`,
-      [productId]
+      [idOrSlug]
     );
 
     if (existsRes.rows.length === 0) {
       return null;
     }
 
+    const productId = existsRes.rows[0].id;
     const variants = await fetchVariantsForProduct(client, productId);
     return {
       data: variants,
@@ -415,4 +420,59 @@ export async function listCategories(pool) {
       total: data.length,
     },
   };
+}
+
+function escapeXml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+/**
+ * Generate XML sitemap for published products of active stores + active categories (T4.8).
+ */
+export async function generateSitemapXml(pool, baseUrl = 'http://localhost:5173') {
+  const cleanBase = String(baseUrl).replace(/\/$/, '');
+
+  const { products, categories } = await withTenantContext(
+    pool,
+    { role: 'anonymous' },
+    async (client) => {
+      const prodRes = await client.query(
+        `SELECT p.slug, p.updated_at
+         FROM products p
+         INNER JOIN categories c ON c.id = p.category_id
+         INNER JOIN stores s ON s.id = p.store_id AND s.tenant_id = p.tenant_id
+         WHERE p.status = 'published'
+           AND p.deleted_at IS NULL
+           AND s.status = 'active'
+           AND s.deleted_at IS NULL
+           AND c.is_active = TRUE
+         ORDER BY p.updated_at DESC`
+      );
+      const catRes = await client.query(
+        `SELECT slug, updated_at FROM categories WHERE is_active = TRUE ORDER BY sort_order ASC`
+      );
+      return { products: prodRes.rows, categories: catRes.rows };
+    }
+  );
+
+  const urls = [
+    `<url><loc>${escapeXml(`${cleanBase}/`)}</loc><changefreq>daily</changefreq></url>`,
+    `<url><loc>${escapeXml(`${cleanBase}/shop`)}</loc><changefreq>daily</changefreq></url>`,
+    `<url><loc>${escapeXml(`${cleanBase}/categories`)}</loc><changefreq>weekly</changefreq></url>`,
+    ...categories.map(
+      (c) =>
+        `<url><loc>${escapeXml(`${cleanBase}/shop?category=${c.slug}`)}</loc><lastmod>${new Date(c.updated_at).toISOString()}</lastmod></url>`
+    ),
+    ...products.map(
+      (p) =>
+        `<url><loc>${escapeXml(`${cleanBase}/product/${p.slug}`)}</loc><lastmod>${new Date(p.updated_at).toISOString()}</lastmod></url>`
+    ),
+  ];
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  ${urls.join('\n  ')}\n</urlset>\n`;
 }

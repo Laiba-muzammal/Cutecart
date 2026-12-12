@@ -9,8 +9,15 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Sparkles, Heart, Truck, RefreshCw } from "lucide-react";
 import { motion } from "framer-motion";
 import { fetchCategories, fetchProducts } from "@/lib/api";
+import { usePageMeta } from "@/lib/usePageMeta";
 
 const Index = () => {
+  usePageMeta({
+    title: "CuteCart — Pastel & Aesthetic Stationery Marketplace",
+    description:
+      "Shop curated notebooks, gel pens, planners, stickers, and desk accessories in PKR from independent Pakistani stores.",
+    image: "/assets/hero-stationery.jpg",
+  });
   const categoriesQuery = useQuery({
     queryKey: ["categories"],
     queryFn: fetchCategories,

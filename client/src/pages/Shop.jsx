@@ -9,10 +9,16 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
 import { fetchCategories, fetchProducts } from "@/lib/api";
+import { usePageMeta } from "@/lib/usePageMeta";
 
 const PAGE_SIZE = 12;
 
 const Shop = () => {
+  usePageMeta({
+    title: "Shop Stationery | CuteCart",
+    description:
+      "Browse 90+ cute stationery products in PKR across independent Pakistani stores.",
+  });
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchInput, setSearchInput] = useState(searchParams.get("q") || "");
   const [debouncedQuery, setDebouncedQuery] = useState(searchParams.get("q") || "");
@@ -281,7 +287,12 @@ const Shop = () => {
               </p>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 {products.map((product, index) => (
-                  <ProductCard key={product.id} product={product} index={index} />
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    index={index}
+                    eager={index === 0 && page === 1}
+                  />
                 ))}
               </div>
 

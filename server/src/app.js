@@ -2,11 +2,13 @@ import express from 'express';
 import { checkDatabaseHealth, getAppPool } from './db/pool.js';
 import { createSearchRouter } from './modules/search/search.routes.js';
 import { createCatalogueRouter } from './modules/catalogue/catalogue.routes.js';
+import { generateSitemapXml } from './modules/catalogue/catalogue.service.js';
 import { createInventoryRouter } from './modules/inventory/inventory.routes.js';
 import { createSellerProductsRouter } from './modules/sellerProducts/sellerProducts.routes.js';
 
 export function createApp({ appPool } = {}) {
   const app = express();
+  app.set('etag', 'weak');
   app.use(express.json());
 
   app.get('/api/health', async (_req, res) => {
@@ -26,6 +28,19 @@ export function createApp({ appPool } = {}) {
           message: err.message,
         },
       });
+    }
+  });
+
+  app.get('/sitemap.xml', async (_req, res) => {
+    try {
+      const dbPool = appPool || getAppPool();
+      const baseUrl = process.env.FRONTEND_BASE_URL || 'http://localhost:5173';
+      const xml = await generateSitemapXml(dbPool, baseUrl);
+      res.set('Content-Type', 'application/xml; charset=utf-8');
+      res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+      return res.status(200).send(xml);
+    } catch (err) {
+      return res.status(500).type('text/plain').send('Failed to generate sitemap');
     }
   });
 

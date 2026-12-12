@@ -5,11 +5,12 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { formatPkr, NEUTRAL_IMAGE_PLACEHOLDER } from "@/lib/api";
 
-export function ProductCard({ product, index = 0 }) {
+export function ProductCard({ product, index = 0, eager = false }) {
   const { addToCart, addToWishlist, isInWishlist, isInCart } = useCart();
   const inWishlist = isInWishlist(product.id);
   const inCart = isInCart(product.id);
 
+  const productHref = `/product/${product.slug || product.id}`;
   const imageSrc = product.imageUrl || product.image || NEUTRAL_IMAGE_PLACEHOLDER;
   const categoryName =
     typeof product.category === "string"
@@ -58,12 +59,15 @@ export function ProductCard({ product, index = 0 }) {
       </button>
 
       {/* Image */}
-      <Link to={`/product/${product.id}`}>
+      <Link to={productHref}>
         <div className="aspect-square overflow-hidden bg-secondary/50 max-h-64">
           <img
             src={imageSrc}
             alt={product.name}
-            loading="lazy"
+            width={400}
+            height={400}
+            loading={eager ? "eager" : "lazy"}
+            decoding="async"
             onError={(e) => {
               if (e.currentTarget.src !== NEUTRAL_IMAGE_PLACEHOLDER) {
                 e.currentTarget.src = NEUTRAL_IMAGE_PLACEHOLDER;
@@ -78,7 +82,7 @@ export function ProductCard({ product, index = 0 }) {
       <div className="p-4 space-y-3">
         <div>
           <p className="text-xs text-muted-foreground">{categoryName}</p>
-          <Link to={`/product/${product.id}`}>
+          <Link to={productHref}>
             <h3 className="font-semibold text-foreground hover:text-primary transition-colors line-clamp-1">
               {product.name}
             </h3>

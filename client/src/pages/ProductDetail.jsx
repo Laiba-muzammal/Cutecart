@@ -11,6 +11,7 @@ import {
   formatPkr,
   NEUTRAL_IMAGE_PLACEHOLDER,
 } from "@/lib/api";
+import { usePageMeta } from "@/lib/usePageMeta";
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -44,6 +45,39 @@ const ProductDetail = () => {
     : product?.availableStock ?? 0;
   const isAvailable = activeStock > 0;
   const inWishlist = product ? isInWishlist(product.id) : false;
+
+  const displayImage =
+    activeVariant?.imageUrl || product?.imageUrl || NEUTRAL_IMAGE_PLACEHOLDER;
+
+  usePageMeta({
+    title: product
+      ? `${product.seoTitle || product.name} | CuteCart Stationery`
+      : "Product | CuteCart Stationery",
+    description:
+      product?.seoDescription ||
+      product?.description ||
+      "Shop aesthetic stationery in PKR on CuteCart.",
+    image: product?.imageUrl,
+  });
+
+  const jsonLd = product
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: product.name,
+        image: product.imageUrl || undefined,
+        description: product.description,
+        sku: activeVariant?.sku || variants[0]?.sku,
+        offers: {
+          "@type": "Offer",
+          price: String(activePrice || product.price || "0.00"),
+          priceCurrency: "PKR",
+          availability: isAvailable
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock",
+        },
+      }
+    : null;
 
   const handleAddToCart = () => {
     if (!product || !isAvailable) return;
@@ -101,15 +135,20 @@ const ProductDetail = () => {
           ) : (
             <div className="grid md:grid-cols-2 gap-10">
               {/* Product Image */}
+              {jsonLd && (
+                <script
+                  type="application/ld+json"
+                  dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+                />
+              )}
               <div className="rounded-2xl overflow-hidden bg-secondary/40 shadow-card aspect-square">
                 <img
-                  src={
-                    activeVariant?.imageUrl ||
-                    product.imageUrl ||
-                    NEUTRAL_IMAGE_PLACEHOLDER
-                  }
+                  src={displayImage}
                   alt={product.name}
-                  loading="lazy"
+                  width={600}
+                  height={600}
+                  loading="eager"
+                  decoding="async"
                   onError={(e) => {
                     if (e.currentTarget.src !== NEUTRAL_IMAGE_PLACEHOLDER) {
                       e.currentTarget.src = NEUTRAL_IMAGE_PLACEHOLDER;

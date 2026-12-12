@@ -5,8 +5,14 @@ import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { fetchCategories } from "@/lib/api";
+import { usePageMeta } from "@/lib/usePageMeta";
 
 const Categories = () => {
+  usePageMeta({
+    title: "Categories | CuteCart Stationery",
+    description:
+      "Explore stationery categories: notebooks, pens, planners, stickers, washi tape, and more.",
+  });
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: ["categories"],
     queryFn: fetchCategories,

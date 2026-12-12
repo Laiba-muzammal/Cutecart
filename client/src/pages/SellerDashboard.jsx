@@ -253,7 +253,10 @@ const SellerDashboard = () => {
                         <img
                           src={p.imageUrl || NEUTRAL_IMAGE_PLACEHOLDER}
                           alt={p.name}
+                          width={56}
+                          height={56}
                           loading="lazy"
+                          decoding="async"
                           onError={(e) => {
                             e.currentTarget.src = NEUTRAL_IMAGE_PLACEHOLDER;
                           }}
