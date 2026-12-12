@@ -14,7 +14,7 @@ async function main() {
   const validKeys = new Set(products.map((p) => p.imageKey || p.slug));
   const allowedExts = new Set([...REAL_IMAGE_EXTENSIONS, '.svg']);
 
-  let entries = [];
+  let entries;
   try {
     entries = await fs.readdir(PRODUCTS_DIR, { withFileTypes: true });
   } catch (err) {

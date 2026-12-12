@@ -55,7 +55,7 @@ export function createApp({ appPool } = {}) {
       res.set('Content-Type', 'application/xml; charset=utf-8');
       res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
       return res.status(200).send(xml);
-    } catch (err) {
+    } catch {
       return res.status(500).type('text/plain').send('Failed to generate sitemap');
     }
   });

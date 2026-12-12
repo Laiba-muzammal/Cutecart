@@ -22,9 +22,7 @@ const Shop = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchInput, setSearchInput] = useState(searchParams.get("q") || "");
   const [debouncedQuery, setDebouncedQuery] = useState(searchParams.get("q") || "");
-  const [selectedCategory, setSelectedCategory] = useState(
-    searchParams.get("category") || null
-  );
+  const selectedCategory = searchParams.get("category") || null;
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [inStockOnly, setInStockOnly] = useState(false);
@@ -41,14 +39,6 @@ const Shop = () => {
     }, 300);
     return () => clearTimeout(timer);
   }, [searchInput]);
-
-  useEffect(() => {
-    const urlCat = searchParams.get("category");
-    if (urlCat !== selectedCategory) {
-      setSelectedCategory(urlCat);
-      setPage(1);
-    }
-  }, [searchParams]);
 
   const categoriesQuery = useQuery({
     queryKey: ["categories"],
@@ -91,7 +81,6 @@ const Shop = () => {
 
   const handleCategoryToggle = (slug) => {
     const next = selectedCategory === slug ? null : slug;
-    setSelectedCategory(next);
     setPage(1);
     const nextParams = new URLSearchParams(searchParams);
     if (next) nextParams.set("category", next);
@@ -102,7 +91,6 @@ const Shop = () => {
   const clearFilters = () => {
     setSearchInput("");
     setDebouncedQuery("");
-    setSelectedCategory(null);
     setMinPrice("");
     setMaxPrice("");
     setInStockOnly(false);

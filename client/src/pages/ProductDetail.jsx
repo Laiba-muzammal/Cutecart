@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Heart, ShoppingCart, Store, PackageCheck, AlertTriangle, Star } from "lucide-react";
@@ -74,16 +74,11 @@ const ProductDetail = () => {
   const product = productQuery.data?.data;
   const variants = product?.variants || [];
 
-  useEffect(() => {
-    if (variants.length > 0 && !variants.some((v) => v.id === selectedVariantId)) {
-      const firstInStock = variants.find((v) => v.inStock) || variants[0];
-      setSelectedVariantId(firstInStock.id);
-      setQuantity(1);
-    }
-  }, [variants, selectedVariantId]);
-
   const activeVariant =
-    variants.find((v) => v.id === selectedVariantId) || variants[0] || null;
+    variants.find((v) => v.id === selectedVariantId) ||
+    variants.find((v) => v.inStock) ||
+    variants[0] ||
+    null;
   const activePrice = activeVariant ? activeVariant.price : product?.price;
   const activeStock = activeVariant
     ? activeVariant.availableStock
