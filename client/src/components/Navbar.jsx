@@ -3,9 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Heart, ShoppingCart, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useAuth } from "@/context/AuthContext";
 
 export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const { user, logout } = useAuth();
 
   const navItems = [
     { path: "/", label: "Home" },
@@ -48,11 +50,13 @@ export function Navbar() {
               <ShoppingCart className="h-5 w-5" />
             </Button>
           </Link>
-          <Link to="/login" className="hidden sm:block">
-            <Button variant="outline" size="sm" className="border-2">
-              Login
-            </Button>
-          </Link>
+          {user ? (
+            <><Link to="/account" className="hidden sm:block"><Button variant="ghost" size="sm">Account</Button></Link>{["seller", "staff", "platform_admin"].includes(user.role) && <Link to="/admin" className="hidden sm:block"><Button variant="ghost" size="sm">Admin</Button></Link>}<Button variant="outline" size="sm" className="border-2" onClick={logout}>Logout</Button></>
+          ) : (
+            <Link to="/login" className="hidden sm:block">
+              <Button variant="outline" size="sm" className="border-2">Login</Button>
+            </Link>
+          )}
 
           {/* Mobile Menu Button */}
           <Button
@@ -86,11 +90,13 @@ export function Navbar() {
                   {item.label}
                 </Link>
               ))}
-              <Link to="/login" className="px-4 py-2 border-t border-border mt-2 pt-4">
-                <Button variant="outline" className="w-full border-2">
-                  Login
-                </Button>
-              </Link>
+              {user ? (
+                <Button variant="outline" className="w-full border-2" onClick={logout}>Logout</Button>
+              ) : (
+                <Link to="/login" className="px-4 py-2 border-t border-border mt-2 pt-4">
+                  <Button variant="outline" className="w-full border-2">Login</Button>
+                </Link>
+              )}
             </div>
           </motion.div>
         )}

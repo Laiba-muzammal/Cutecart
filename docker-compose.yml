@@ -1,0 +1,48 @@
+﻿include:
+  - docker-compose.db.yml
+
+services:
+  migrate:
+    image: cutecart-server:local
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    env_file:
+      - ./server/docker.env.example
+    command: ['npm', 'run', 'db:migrate']
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: 'no'
+
+  server:
+    image: cutecart-server:local
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    env_file:
+      - ./server/docker.env.example
+    ports:
+      - '5000:5000'
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:5000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  client:
+    image: cutecart-client:local
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    ports:
+      - '8080:80'
+    restart: unless-stopped

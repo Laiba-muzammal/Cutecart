@@ -1,0 +1,25 @@
+{
+  "name": "cutecart",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CuteCart multi-tenant stationery marketplace (repo root tooling)",
+  "scripts": {
+    "prepare": "husky"
+  },
+  "lint-staged": {
+    "*.{js,jsx,ts,tsx,json,css,yml,yaml}": "prettier --write"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Laiba-muzammal/Cutecart.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Laiba-muzammal/Cutecart/issues"
+  },
+  "homepage": "https://github.com/Laiba-muzammal/Cutecart#readme",
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.10.2"
+  }
+}
