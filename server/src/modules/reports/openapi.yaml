@@ -1,0 +1,222 @@
+openapi: 3.1.0
+info:
+  title: CuteCart Store Reports API (M6 — T6.7)
+  version: 1.0.0
+servers:
+- url: /api/v1
+paths:
+  /reports/sales:
+    get:
+      summary: Sales by day and totals (default last 30 days)
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Sales
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/SalesReport'
+                  meta:
+                    type: object
+        '400': &id001
+          $ref: '#/components/responses/Error'
+        '401': *id001
+        '403': *id001
+      parameters: &id004
+      - &id002
+        name: from
+        in: query
+        schema:
+          type: string
+          format: date
+      - &id003
+        name: to
+        in: query
+        schema:
+          type: string
+          format: date
+  /reports/top-products:
+    get:
+      summary: Best-selling products
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Top products
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TopProduct'
+                  meta:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+      parameters:
+      - *id002
+      - *id003
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 10
+  /reports/stock:
+    get:
+      summary: Stock levels with low-stock flags
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Stock
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StockRow'
+                  meta:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+      parameters:
+      - name: lowOnly
+        in: query
+        schema:
+          type: boolean
+          default: false
+  /reports/orders-by-status:
+    get:
+      summary: Order count and value per status
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Orders by status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/StatusRow'
+                  meta:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+      parameters: *id004
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: access_token
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                required:
+                - code
+                - message
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+  schemas:
+    Money:
+      type: string
+      pattern: ^\d+\.\d{2}$
+      example: '2500.00'
+    SalesReport:
+      type: object
+      properties:
+        byDay:
+          type: array
+          items:
+            type: object
+            properties:
+              day:
+                type: string
+                format: date
+              orders:
+                type: integer
+              revenuePkr:
+                $ref: '#/components/schemas/Money'
+        totals:
+          type: object
+          properties:
+            orders:
+              type: integer
+            revenuePkr:
+              $ref: '#/components/schemas/Money'
+            averageOrderPkr:
+              $ref: '#/components/schemas/Money'
+            refundedPkr:
+              $ref: '#/components/schemas/Money'
+    TopProduct:
+      type: object
+      properties:
+        productId:
+          type: string
+          format: uuid
+        productName:
+          type: string
+        unitsSold:
+          type: integer
+        revenuePkr:
+          $ref: '#/components/schemas/Money'
+    StockRow:
+      type: object
+      properties:
+        variantId:
+          type: string
+          format: uuid
+        sku:
+          type: string
+        productName:
+          type: string
+        variantTitle:
+          type: string
+        stock:
+          type: integer
+        reserved:
+          type: integer
+        available:
+          type: integer
+        lowStockThreshold:
+          type: integer
+        isLow:
+          type: boolean
+    StatusRow:
+      type: object
+      properties:
+        status:
+          type: string
+        orders:
+          type: integer
+        valuePkr:
+          $ref: '#/components/schemas/Money'

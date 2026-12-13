@@ -31,6 +31,12 @@ import StoreOnboarding from "./pages/StoreOnboarding";
 import Legal from "./pages/Legal";
 import AdminConsole from "./pages/AdminConsole";
 import { CookieConsent } from "./components/CookieConsent";
+// M6: UX shell (error boundary) and M6 pages
+import { RouteErrorBoundary } from "./components/shell/RouteErrorBoundary";
+import Notifications from "./pages/m6/Notifications";
+import StoreFulfillment from "./pages/m6/StoreFulfillment";
+import StoreReports from "./pages/m6/StoreReports";
+import { CustomerReturns, StoreReturns } from "./pages/m6/Returns";
 
 const queryClient = new QueryClient();
 
@@ -42,6 +48,7 @@ const App = () => (
           <Toaster position="top-center" richColors />
           <BrowserRouter>
             <CookieConsent />
+            <RouteErrorBoundary>
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/shop" element={<Shop />} />
@@ -163,8 +170,49 @@ const App = () => (
               <Route path="/contact" element={<Legal page="contact" />} />
               <Route path="/mood-board" element={<MoodBoard />} />
               <Route path="/moodboard" element={<MoodBoard />} />
+              <Route
+                path="/notifications"
+                element={
+                  <ProtectedRoute>
+                    <Notifications />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/returns-centre"
+                element={
+                  <ProtectedRoute>
+                    <CustomerReturns />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/store/fulfillment"
+                element={
+                  <ProtectedRoute roles={["seller", "staff", "platform_admin"]}>
+                    <StoreFulfillment />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/store/returns"
+                element={
+                  <ProtectedRoute roles={["seller", "staff", "platform_admin"]}>
+                    <StoreReturns />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/store/reports"
+                element={
+                  <ProtectedRoute roles={["seller", "staff", "platform_admin"]}>
+                    <StoreReports />
+                  </ProtectedRoute>
+                }
+              />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </RouteErrorBoundary>
           </BrowserRouter>
         </CartProvider>
       </AuthProvider>

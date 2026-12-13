@@ -25,6 +25,7 @@ import { createCheckoutRouter } from './modules/orders/checkout.routes.js';
 import { createCouponsRouter } from './modules/coupons/coupons.routes.js';
 import { createAccountRouter } from './modules/account/account.routes.js';
 import { createAnalyticsRouter } from './modules/analytics/analytics.routes.js';
+import { mountM6Routes, mountM6Webhooks } from './modules/m6/index.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const packageJson = JSON.parse(readFileSync(resolve(__dirname, '../package.json'), 'utf8'));
@@ -69,6 +70,7 @@ export function createApp({ appPool } = {}) {
       credentials: true,
     })
   );
+  mountM6Webhooks(app, { pool: appPool }); // M6: payment webhooks need the raw body, so before express.json
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
   app.use(optionalAuth);
@@ -148,6 +150,7 @@ export function createApp({ appPool } = {}) {
   app.use('/api/v1', createReviewsRouter({ pool: appPool }));
   app.use('/api/v1', createCatalogueRouter({ pool: appPool }));
   app.use('/api/v1/inventory', createInventoryRouter({ pool: appPool }));
+  mountM6Routes(app, { pool: appPool }); // M6: payments, shipments, returns, invoices, reports, notifications
 
   app.use((_req, res) => {
     res.status(404).json({

@@ -1,0 +1,128 @@
+openapi: 3.1.0
+info:
+  title: CuteCart Notifications API (M6 — T7.1)
+  version: 1.0.0
+servers:
+- url: /api/v1
+paths:
+  /notifications:
+    get:
+      summary: In-app inbox of the logged-in user
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Inbox
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Notification'
+                  meta:
+                    type: object
+        '400': &id001
+          $ref: '#/components/responses/Error'
+        '401': *id001
+      parameters:
+      - name: unreadOnly
+        in: query
+        schema:
+          type: boolean
+          default: false
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+  /notifications/{id}/read:
+    patch:
+      summary: Mark one message read
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Marked
+          content:
+            application/json:
+              schema:
+                type: object
+        '401': *id001
+        '404': *id001
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /notifications/read-all:
+    post:
+      summary: Mark all messages read
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Marked
+          content:
+            application/json:
+              schema:
+                type: object
+        '401': *id001
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: access_token
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                required:
+                - code
+                - message
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+  schemas:
+    Money:
+      type: string
+      pattern: ^\d+\.\d{2}$
+      example: '2500.00'
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        template:
+          type: string
+        subject:
+          type: string
+        data:
+          type: object
+        read:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
