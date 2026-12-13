@@ -1,6 +1,6 @@
 import express from 'express';
 import { getAppPool } from '../../db/pool.js';
-import { devAuth, requireRole, requireStoreContext } from '../../middleware/devAuth.js';
+import { requireAuth, requireRole, requireStoreContext } from '../auth/auth.middleware.js';
 import {
   base64UploadSchema,
   createSellerProductSchema,
@@ -28,7 +28,7 @@ export function createSellerProductsRouter({ pool, uploadDir } = {}) {
     next();
   });
 
-  router.use(devAuth, requireRole(['seller', 'staff']), requireStoreContext);
+  router.use(requireAuth, requireRole(['seller', 'staff']), requireStoreContext);
 
   router.get('/', async (req, res) => {
     const parsed = listSellerProductsQuerySchema.safeParse(req.query);
@@ -146,7 +146,8 @@ export function createSellerProductsRouter({ pool, uploadDir } = {}) {
         pool || getAppPool(),
         req.user,
         paramCheck.data.id,
-        bodyCheck.data
+        bodyCheck.data,
+        req
       );
       if (!updated) {
         return res.status(404).json({

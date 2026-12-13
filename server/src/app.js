@@ -19,6 +19,7 @@ import { createInventoryRouter } from './modules/inventory/inventory.routes.js';
 import { createSellerProductsRouter } from './modules/sellerProducts/sellerProducts.routes.js';
 import { createWishlistRouter } from './modules/wishlist/wishlist.routes.js';
 import { createReviewsRouter } from './modules/reviews/reviews.routes.js';
+import { createOrdersRouter } from './modules/orders/orders.routes.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const packageJson = JSON.parse(readFileSync(resolve(__dirname, '../package.json'), 'utf8'));
@@ -26,13 +27,42 @@ export function createApp({ appPool } = {}) {
   const app = express();
   app.set('etag', 'weak');
   app.disable('x-powered-by');
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          imgSrc: ["'self'", 'data:', 'blob:'],
+          connectSrc: ["'self'"],
+          frameAncestors: ["'none'"],
+          objectSrc: ["'none'"],
+        },
+      },
+      hsts: { maxAge: 31536000, includeSubDomains: true },
+      noSniff: true,
+      referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+    })
+  );
   app.use(requestLogger);
+  const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
   app.use(
     cors({
-      origin: (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(','),
+      origin(origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+          return callback(null, true);
+        }
+        const err = new Error('Origin not allowed by CORS policy');
+        err.status = 403;
+        err.code = 'CORS_REJECTED';
+        return callback(err);
+      },
       credentials: true,
-    }),
+    })
   );
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
@@ -82,14 +112,23 @@ export function createApp({ appPool } = {}) {
 
   const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    limit: 10,
+    limit: Number(process.env.AUTH_RATE_LIMIT || (process.env.NODE_ENV === 'test' ? 200 : 10)),
     standardHeaders: true,
     legacyHeaders: false,
+    message: {
+      error: {
+        code: 'RATE_LIMITED',
+        message: 'Too many authentication attempts. Please try again shortly.',
+      },
+    },
   });
   app.use('/api/v1/auth/login', authLimiter);
   app.use('/api/v1/auth/register', authLimiter);
+  app.use('/api/v1/auth/forgot-password', authLimiter);
+  app.use('/api/v1/auth/reset-password', authLimiter);
   app.use('/api/v1/auth', createAuthRouter({ pool: appPool }));
   app.use('/api/v1/admin', createAdminRouter({ pool: appPool }));
+  app.use('/api/v1/orders', createOrdersRouter({ pool: appPool }));
 
   // Mount search before /api/v1 catalogue so /products/search is never treated as /products/:id
   app.use('/api/v1/products/search', createSearchRouter({ pool: appPool }));

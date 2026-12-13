@@ -1,14 +1,19 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
+import { issueAccessToken } from '../src/modules/auth/auth.service.js';
 import { createTestPools, ensureMigratedAndSeeded, closeTestPools } from './helpers/testDb.js';
 
-const SELLER_A_HEADERS = {
-  'x-user-id': '30000000-0000-4000-8000-000000000002',
-  'x-role': 'seller',
-  'x-tenant-id': '10000000-0000-4000-8000-000000000001',
-  'x-store-id': '20000000-0000-4000-8000-000000000001',
-};
+const SELLER_A_COOKIE = () =>
+  `access_token=${issueAccessToken({
+    id: '30000000-0000-4000-8000-000000000002',
+    email: 'seller.paperpetal@cutecart.pk',
+    full_name: 'Zara Khan',
+    email_verified: true,
+    role: 'seller',
+    tenant_id: '10000000-0000-4000-8000-000000000001',
+    store_id: '20000000-0000-4000-8000-000000000001',
+  })}`;
 
 describe('T4.8 & T4.9 — SEO (Slugs, Sitemap) & Speed (Cache-Control, ETag)', () => {
   let pools;
@@ -86,7 +91,7 @@ describe('T4.8 & T4.9 — SEO (Slugs, Sitemap) & Speed (Cache-Control, ETag)', (
 
     const sellerRes = await request(app)
       .get('/api/v1/seller/products')
-      .set(SELLER_A_HEADERS);
+      .set('Cookie', [SELLER_A_COOKIE()]);
     expect(sellerRes.status).toBe(200);
     expect(sellerRes.headers['cache-control']).toBe('no-store');
   });

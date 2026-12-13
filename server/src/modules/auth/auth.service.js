@@ -2,6 +2,9 @@ import crypto from 'node:crypto';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { withTenantContext } from '../../db/pool.js';
+import { audit, recordAudit } from './audit.service.js';
+
+export { audit, recordAudit };
 
 const BCRYPT_COST = 12;
 function refreshTokenDays() {
@@ -21,9 +24,16 @@ function oneTimeToken(payload, expiresIn = '30m', options = {}) {
 }
 
 function verifyOneTimeToken(token, purpose) {
-  const decoded = jwt.verify(token, jwtSecret());
-  if (decoded.purpose !== purpose || !decoded.sub) throw Object.assign(new Error('Invalid or expired link'), { status: 400 });
-  return decoded;
+  try {
+    const decoded = jwt.verify(token, jwtSecret());
+    if (decoded.purpose !== purpose || !decoded.sub) {
+      throw Object.assign(new Error('Invalid or expired link'), { status: 400 });
+    }
+    return decoded;
+  } catch (err) {
+    if (err.status) throw err;
+    throw Object.assign(new Error('Invalid or expired link'), { status: 400 });
+  }
 }
 
 const BASE32 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
@@ -44,7 +54,7 @@ function base32Bytes(value) {
   }
   return Buffer.from(output);
 }
-function totp(secret, at = Date.now()) {
+export function generateTotpCode(secret, at = Date.now()) {
   const counter = Buffer.alloc(8); counter.writeBigUInt64BE(BigInt(Math.floor(at / 30000)));
   const digest = crypto.createHmac('sha1', base32Bytes(secret)).update(counter).digest();
   const offset = digest[digest.length - 1] & 15;
@@ -67,9 +77,11 @@ function decryptSecret(value) {
 export function safeUser(user) {
   return {
     id: user.id,
+    userId: user.id,
     email: user.email,
     fullName: user.full_name,
     emailVerified: user.email_verified,
+    mfaEnabled: Boolean(user.mfa_enabled),
     role: user.role || (user.is_platform_admin ? 'platform_admin' : 'customer'),
     tenantId: user.tenant_id || null,
     storeId: user.store_id || null,
@@ -102,9 +114,32 @@ async function createSession(pool, userId, req) {
   await pool.query(
     `INSERT INTO user_sessions (user_id, refresh_token_hash, user_agent, ip_address, expires_at)
      VALUES ($1, $2, $3, $4, $5)`,
-    [userId, hashRefreshToken(token), req.get('user-agent') || null, req.ip || null, expiresAt]
+    [userId, hashRefreshToken(token), req?.get?.('user-agent') || null, req?.ip || null, expiresAt]
   );
   return token;
+}
+
+export async function loadUserSessionData(pool, userId) {
+  const { rows } = await pool.query(
+    `SELECT u.id, u.email, u.full_name, u.email_verified, u.is_platform_admin, u.mfa_enabled,
+            m.role, m.tenant_id, m.store_id
+       FROM users u
+       LEFT JOIN memberships m ON m.user_id = u.id AND m.is_active = TRUE
+      WHERE u.id = $1 AND u.deleted_at IS NULL
+      ORDER BY (m.role = 'platform_admin') DESC, (m.role = 'seller') DESC, (m.role = 'staff') DESC, m.created_at ASC
+      LIMIT 1`,
+    [userId]
+  );
+  return rows[0] || null;
+}
+
+export async function issueFreshSessionForUser(pool, userId, req) {
+  const user = await loadUserSessionData(pool, userId);
+  if (!user) {
+    throw Object.assign(new Error('Account not found'), { status: 404 });
+  }
+  const refreshToken = await createSession(pool, user.id, req);
+  return { user: safeUser(user), accessToken: issueAccessToken(user), refreshToken };
 }
 
 export async function register(pool, data, req) {
@@ -113,7 +148,7 @@ export async function register(pool, data, req) {
     const { rows } = await pool.query(
       `INSERT INTO users (email, password_hash, full_name)
        VALUES ($1, $2, $3)
-       RETURNING id, email, full_name, email_verified, is_platform_admin`,
+       RETURNING id, email, full_name, email_verified, is_platform_admin, mfa_enabled`,
       [data.email, passwordHash, data.fullName]
     );
     const user = rows[0];
@@ -123,6 +158,7 @@ export async function register(pool, data, req) {
     if (error.code === '23505') {
       const conflict = new Error('An account with this email already exists');
       conflict.status = 409;
+      conflict.code = 'CONFLICT';
       throw conflict;
     }
     throw error;
@@ -136,18 +172,29 @@ export async function login(pool, data, req) {
        FROM users u
        LEFT JOIN memberships m ON m.user_id = u.id AND m.is_active = TRUE
       WHERE LOWER(u.email) = LOWER($1) AND u.deleted_at IS NULL
-      ORDER BY m.role = 'platform_admin' DESC, m.created_at ASC
+      ORDER BY (m.role = 'platform_admin') DESC, (m.role = 'seller') DESC, (m.role = 'staff') DESC, m.created_at ASC
       LIMIT 1`,
     [data.email]
   );
   const user = rows[0];
   if (!user || !(await bcrypt.compare(data.password, user.password_hash))) {
+    await audit.record(pool, {
+      actorId: user?.id || null,
+      tenantId: user?.tenant_id || null,
+      storeId: user?.store_id || null,
+      action: 'auth.login_failed',
+      resourceType: 'user',
+      resourceId: user?.id || null,
+      metadata: { reason: user ? 'invalid_password' : 'unknown_email' },
+      req,
+    }).catch(() => {});
     const error = new Error('Invalid email or password');
     error.status = 401;
+    error.code = 'INVALID_CREDENTIALS';
     throw error;
   }
   if (user.is_platform_admin && user.mfa_enabled) {
-    if (!data.mfaCode || totp(decryptSecret(user.totp_secret_encrypted)) !== data.mfaCode) {
+    if (!data.mfaCode || generateTotpCode(decryptSecret(user.totp_secret_encrypted)) !== data.mfaCode) {
       const error = new Error('A valid six-digit authenticator code is required');
       error.status = 401;
       error.code = 'MFA_REQUIRED';
@@ -164,16 +211,17 @@ export async function refreshSession(pool, refreshToken, req) {
   if (!refreshToken) {
     const error = new Error('Refresh token is required');
     error.status = 401;
+    error.code = 'UNAUTHENTICATED';
     throw error;
   }
   const { rows } = await pool.query(
-    `SELECT s.id AS session_id, u.id, u.email, u.full_name, u.email_verified, u.is_platform_admin,
+    `SELECT s.id AS session_id, u.id, u.email, u.full_name, u.email_verified, u.is_platform_admin, u.mfa_enabled,
             m.role, m.tenant_id, m.store_id
        FROM user_sessions s
        JOIN users u ON u.id = s.user_id
        LEFT JOIN memberships m ON m.user_id = u.id AND m.is_active = TRUE
       WHERE s.refresh_token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > NOW() AND u.deleted_at IS NULL
-      ORDER BY m.role = 'platform_admin' DESC, m.created_at ASC
+      ORDER BY (m.role = 'platform_admin') DESC, (m.role = 'seller') DESC, (m.role = 'staff') DESC, m.created_at ASC
       LIMIT 1`,
     [hashRefreshToken(refreshToken)]
   );
@@ -181,6 +229,7 @@ export async function refreshSession(pool, refreshToken, req) {
   if (!user) {
     const error = new Error('Session has expired or is invalid');
     error.status = 401;
+    error.code = 'UNAUTHENTICATED';
     throw error;
   }
   await pool.query('UPDATE user_sessions SET revoked_at = NOW() WHERE id = $1', [user.session_id]);
@@ -198,15 +247,6 @@ export async function revokeAllSessions(pool, userId) {
   await pool.query('UPDATE user_sessions SET revoked_at = NOW() WHERE user_id = $1 AND revoked_at IS NULL', [userId]);
 }
 
-export async function recordAudit(pool, { actorId = null, tenantId = null, storeId = null, action, resourceType, resourceId = null, req }) {
-  const context = { tenantId, storeId, userId: actorId, role: req?.user?.role || 'customer' };
-  await withTenantContext(pool, context, (client) => client.query(
-      `INSERT INTO audit_log (tenant_id, store_id, actor_id, action, resource_type, resource_id, ip_address)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-      [tenantId, storeId, actorId, action, resourceType, resourceId, req?.ip || null]
-  ));
-}
-
 export async function changePassword(pool, token, password) {
   const claims = verifyOneTimeToken(token, 'password-reset');
   const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
@@ -221,7 +261,8 @@ export async function changePassword(pool, token, password) {
 
 export async function verifyEmail(pool, token) {
   const claims = verifyOneTimeToken(token, 'email-verify');
-  await pool.query('UPDATE users SET email_verified = TRUE WHERE id = $1 AND deleted_at IS NULL', [claims.sub]);
+  const { rowCount } = await pool.query('UPDATE users SET email_verified = TRUE WHERE id = $1 AND deleted_at IS NULL', [claims.sub]);
+  if (!rowCount) throw Object.assign(new Error('Account no longer exists'), { status: 404 });
   return claims.sub;
 }
 
@@ -241,7 +282,7 @@ export async function listSessions(pool, userId) {
 
 export async function revokeOwnedSession(pool, userId, sessionId) {
   const { rowCount } = await pool.query('UPDATE user_sessions SET revoked_at = NOW() WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL', [sessionId, userId]);
-  if (!rowCount) throw Object.assign(new Error('Session not found'), { status: 404 });
+  if (!rowCount) throw Object.assign(new Error('Session not found'), { status: 404, code: 'NOT_FOUND' });
 }
 
 export async function startMfaSetup(pool, userId) {
@@ -252,28 +293,66 @@ export async function startMfaSetup(pool, userId) {
 
 export async function confirmMfaSetup(pool, userId, code) {
   const { rows } = await pool.query('SELECT totp_secret_encrypted FROM users WHERE id = $1', [userId]);
-  if (!rows[0]?.totp_secret_encrypted || totp(decryptSecret(rows[0].totp_secret_encrypted)) !== code) {
-    throw Object.assign(new Error('Invalid authenticator code'), { status: 400 });
+  if (!rows[0]?.totp_secret_encrypted || generateTotpCode(decryptSecret(rows[0].totp_secret_encrypted)) !== code) {
+    throw Object.assign(new Error('Invalid authenticator code'), { status: 400, code: 'INVALID_MFA_CODE' });
   }
   await pool.query('UPDATE users SET mfa_enabled = TRUE WHERE id = $1', [userId]);
 }
 
 export async function disableMfa(pool, userId, code) {
   const { rows } = await pool.query('SELECT totp_secret_encrypted FROM users WHERE id = $1', [userId]);
-  if (!rows[0]?.totp_secret_encrypted || totp(decryptSecret(rows[0].totp_secret_encrypted)) !== code) throw Object.assign(new Error('Invalid authenticator code'), { status: 400 });
+  if (!rows[0]?.totp_secret_encrypted || generateTotpCode(decryptSecret(rows[0].totp_secret_encrypted)) !== code) {
+    throw Object.assign(new Error('Invalid authenticator code'), { status: 400, code: 'INVALID_MFA_CODE' });
+  }
   await pool.query('UPDATE users SET mfa_enabled = FALSE, totp_secret_encrypted = NULL WHERE id = $1', [userId]);
 }
 
-export async function exportPersonalData(pool, userId) {
-  const [user, memberships, sessions] = await Promise.all([
-    pool.query('SELECT id, email, username, full_name, phone, avatar_url, email_verified, created_at, updated_at FROM users WHERE id = $1', [userId]),
-    pool.query('SELECT tenant_id, store_id, role, is_active, created_at FROM memberships WHERE user_id = $1', [userId]),
-    pool.query('SELECT created_at, expires_at, revoked_at, user_agent FROM user_sessions WHERE user_id = $1', [userId]),
-  ]);
-  return { user: user.rows[0], memberships: memberships.rows, sessions: sessions.rows };
+export async function exportPersonalData(pool, user) {
+  const userId = user.id || user;
+  const ctx = {
+    userId,
+    role: user.role || 'customer',
+    tenantId: user.tenantId || null,
+    storeId: user.storeId || null,
+  };
+
+  return withTenantContext(pool, ctx, async (client) => {
+    const [profile, memberships, sessions, addresses, orders, wishlist, reviews] = await Promise.all([
+      client.query('SELECT id, email, username, full_name, phone, avatar_url, email_verified, mfa_enabled, created_at, updated_at FROM users WHERE id = $1', [userId]),
+      client.query('SELECT tenant_id, store_id, role, is_active, created_at FROM memberships WHERE user_id = $1', [userId]),
+      client.query('SELECT created_at, expires_at, revoked_at, user_agent FROM user_sessions WHERE user_id = $1', [userId]),
+      client.query('SELECT id, label, recipient_name, city, province, country, created_at FROM addresses WHERE user_id = $1', [userId]),
+      client.query('SELECT id, order_number, status, total_pkr, currency, placed_at FROM orders WHERE user_id = $1 ORDER BY placed_at DESC', [userId]),
+      client.query('SELECT id, product_id, store_id, created_at FROM wishlist WHERE user_id = $1', [userId]),
+      client.query('SELECT id, product_id, rating, title, body, created_at FROM reviews WHERE user_id = $1 AND deleted_at IS NULL', [userId]),
+    ]);
+    return {
+      exportedAt: new Date().toISOString(),
+      user: profile.rows[0] || null,
+      memberships: memberships.rows,
+      sessions: sessions.rows,
+      addresses: addresses.rows,
+      orders: orders.rows,
+      wishlist: wishlist.rows,
+      reviews: reviews.rows,
+    };
+  });
 }
 
 export async function deleteAccount(pool, userId) {
-  await pool.query('UPDATE users SET deleted_at = NOW(), email = CONCAT(\'deleted+\', id, \'@deleted.invalid\') WHERE id = $1 AND deleted_at IS NULL', [userId]);
+  await pool.query(
+    `UPDATE users
+        SET deleted_at = NOW(),
+            email = CONCAT('deleted+', id, '@deleted.invalid'),
+            username = NULL,
+            full_name = 'Deleted User',
+            phone = NULL,
+            avatar_url = NULL,
+            totp_secret_encrypted = NULL,
+            mfa_enabled = FALSE
+      WHERE id = $1 AND deleted_at IS NULL`,
+    [userId]
+  );
+  await pool.query('UPDATE memberships SET is_active = FALSE WHERE user_id = $1', [userId]);
   await revokeAllSessions(pool, userId);
 }

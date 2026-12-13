@@ -1,6 +1,6 @@
 import express from 'express';
 import { getAppPool } from '../../db/pool.js';
-import { devAuth, requireRole } from '../../middleware/devAuth.js';
+import { requireAuth, requireRole } from '../auth/auth.middleware.js';
 import { addWishlistSchema, wishlistIdParamSchema } from './wishlist.schema.js';
 import { addToWishlist, listWishlist, removeFromWishlist } from './wishlist.service.js';
 
@@ -16,7 +16,7 @@ export function createWishlistRouter({ pool } = {}) {
     next();
   });
 
-  router.use(devAuth, requireRole(['customer']));
+  router.use(requireAuth, requireRole(['customer']));
 
   router.get('/', async (req, res) => {
     try {

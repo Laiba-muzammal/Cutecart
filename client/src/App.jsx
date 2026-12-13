@@ -1,14 +1,12 @@
-import React from 'react';
-// Imports for global dependencies
+import React from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-// Imports for your custom contexts
 import { CartProvider } from "@/context/CartContext";
 import { AuthProvider } from "@/context/AuthContext";
+import { GuestRoute, ProtectedRoute } from "@/components/RouteGuards";
 
-// Imports for all your page components
 import Index from "./pages/Index";
 import Shop from "./pages/Shop";
 import ProductDetail from "./pages/ProductDetail";
@@ -22,38 +20,88 @@ import SellerDashboard from "./pages/SellerDashboard";
 import NotFound from "./pages/NotFound";
 import Account from "./pages/Account";
 import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+import VerifyEmail from "./pages/VerifyEmail";
+import StoreOnboarding from "./pages/StoreOnboarding";
 import Legal from "./pages/Legal";
 import AdminConsole from "./pages/AdminConsole";
 import { CookieConsent } from "./components/CookieConsent";
 
-// 1. Initialize global clients
 const queryClient = new QueryClient();
 
-// 2. Define the App Component (The Root of your UI)
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      {/* Context Providers must wrap the entire router/routes */}
       <AuthProvider>
         <CartProvider>
-          {/* Toaster goes here for global access */}
           <Toaster position="top-center" richColors />
-          <CookieConsent />
-
           <BrowserRouter>
+            <CookieConsent />
             <Routes>
-              {/* Define all your routes */}
               <Route path="/" element={<Index />} />
               <Route path="/shop" element={<Shop />} />
               <Route path="/product/:id" element={<ProductDetail />} />
               <Route path="/categories" element={<Categories />} />
               <Route path="/cart" element={<Cart />} />
-              <Route path="/wishlist" element={<Wishlist />} />
-              <Route path="/login" element={<Login />} />
-              <Route path="/signup" element={<Signup />} />
+              <Route
+                path="/wishlist"
+                element={
+                  <ProtectedRoute>
+                    <Wishlist />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/login"
+                element={
+                  <GuestRoute>
+                    <Login />
+                  </GuestRoute>
+                }
+              />
+              <Route
+                path="/signup"
+                element={
+                  <GuestRoute>
+                    <Signup />
+                  </GuestRoute>
+                }
+              />
               <Route path="/forgot-password" element={<ForgotPassword />} />
-              <Route path="/account" element={<Account />} />
-              <Route path="/admin" element={<AdminConsole />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/verify-email" element={<VerifyEmail />} />
+              <Route
+                path="/account"
+                element={
+                  <ProtectedRoute>
+                    <Account />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/onboard-store"
+                element={
+                  <ProtectedRoute>
+                    <StoreOnboarding />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/admin"
+                element={
+                  <ProtectedRoute roles={["seller", "staff", "platform_admin"]}>
+                    <AdminConsole />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/seller"
+                element={
+                  <ProtectedRoute roles={["seller", "staff", "platform_admin"]}>
+                    <SellerDashboard />
+                  </ProtectedRoute>
+                }
+              />
               <Route path="/terms" element={<Legal page="terms" />} />
               <Route path="/privacy" element={<Legal page="privacy" />} />
               <Route path="/returns" element={<Legal page="returns" />} />
@@ -62,7 +110,6 @@ const App = () => (
               <Route path="/contact" element={<Legal page="contact" />} />
               <Route path="/mood-board" element={<MoodBoard />} />
               <Route path="/moodboard" element={<MoodBoard />} />
-              <Route path="/seller" element={<SellerDashboard />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
@@ -72,5 +119,4 @@ const App = () => (
   </QueryClientProvider>
 );
 
-// 3. Export the App component
 export default App;

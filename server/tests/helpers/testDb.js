@@ -11,7 +11,18 @@ export function createTestPools() {
 }
 
 export async function ensureMigratedAndSeeded(migratorPool) {
-  await migrateUp(migratorPool, { logger: null });
+  const applied = await migrateUp(migratorPool, { logger: null });
+  if (applied.length === 0) {
+    const { rows } = await migratorPool.query(
+      `SELECT
+         (SELECT COUNT(*)::int FROM users WHERE deleted_at IS NULL) AS users,
+         (SELECT COUNT(*)::int FROM products WHERE deleted_at IS NULL) AS products,
+         (SELECT COUNT(*)::int FROM orders) AS orders`
+    );
+    if (rows[0].users >= 8 && rows[0].products >= 11 && rows[0].orders >= 1) {
+      return;
+    }
+  }
   await runSeed(migratorPool, { logger: null });
 }
 
