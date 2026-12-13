@@ -1,0 +1,43 @@
+openapi: 3.1.0
+info:
+  title: CuteCart Wishlist API (M4 — T7.3)
+  version: 1.0.0
+  description: Customer-scoped wishlist endpoints persisted in PostgreSQL.
+servers:
+  - url: /api/v1
+paths:
+  /wishlist:
+    get:
+      operationId: listWishlist
+      summary: List authenticated customer's wishlist
+      responses:
+        '200':
+          description: Wishlist items
+        '401':
+          description: Unauthenticated
+    post:
+      operationId: addToWishlist
+      summary: Add a product or variant to wishlist
+      responses:
+        '201':
+          description: Saved wishlist item
+        '400':
+          description: Validation error
+        '404':
+          description: Product or variant not found
+  /wishlist/{id}:
+    delete:
+      operationId: removeFromWishlist
+      summary: Delete a wishlist item owned by the current user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Removed
+        '404':
+          description: Wishlist item not found

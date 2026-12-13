@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400" role="img" aria-label="Pastel Grid Washi Tape Rolls">
+  <rect width="400" height="400" rx="24" fill="#FFE4E6"/>
+  <circle cx="200" cy="145" r="76" fill="#ffffff" fill-opacity="0.55"/>
+  <circle cx="200" cy="145" r="52" fill="#ffffff" stroke="#F43F5E" stroke-width="4"/>
+              <circle cx="200" cy="145" r="20" fill="none" stroke="#F43F5E" stroke-width="4"/>
+  <rect x="125" y="218" width="150" height="24" rx="12" fill="#F43F5E" fill-opacity="0.16"/>
+  <text x="200" y="235" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="#881337">WASHI TAPE</text>
+  <text x="200" y="262" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#881337">Pastel Grid Washi Tape</text>
+  <text x="200" y="288" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="600" fill="#881337">Rolls</text>
+  <text x="200" y="365" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" fill="#881337" fill-opacity="0.65">CuteCart Placeholder</text>
+</svg>

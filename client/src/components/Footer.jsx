@@ -64,8 +64,8 @@ export function Footer() {
             <h4 className="font-semibold">Features</h4>
             <ul className="space-y-2 text-sm text-muted-foreground">
               <li>
-                <Link to="/customize" className="hover:text-primary transition-colors">
-                  Customize Notebook
+                <Link to="/shop" className="hover:text-primary transition-colors">
+                  Browse Stationery
                 </Link>
               </li>
               <li>

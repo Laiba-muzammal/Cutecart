@@ -13,6 +13,9 @@
     "db:migrate:status": "node src/db/cli.js status",
     "seed": "node seeds/seed.js",
     "db:seed": "node seeds/seed.js",
+    "generate:products": "node seeds/tools/generate-products.js",
+    "generate:images": "node seeds/tools/generate-images.js",
+    "images:check": "node seeds/tools/check-images.js",
     "db:explain": "node scripts/explain-queries.js",
     "db:migrate-mongo-users": "node scripts/migrate-mongo-users.js",
     "test": "vitest run",
@@ -24,18 +27,14 @@
     "bcryptjs": "^2.4.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
-    "cookie-parser": "^1.4.7",
-    "cors": "^2.8.6",
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
-    "express-rate-limit": "^8.7.6",
-    "helmet": "^9.0.0",
-    "jsonwebtoken": "^9.0.3",
     "pg": "^8.13.3",
     "pg-boss": "^10.1.5",
+    "sharp": "^0.35.6",
     "zod": "^3.24.2"
   },
   "devDependencies": {
@@ -45,7 +44,6 @@
     "eslint-config-prettier": "^10.2.0",
     "globals": "^17.15.0",
     "prettier": "^3.10.2",
-    "@types/jsonwebtoken": "^9.0.10",
     "supertest": "^7.0.0",
     "vitest": "^2.1.8"
   }

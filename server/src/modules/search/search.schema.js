@@ -57,10 +57,10 @@ export const searchQuerySchema = z
       .refine(
         (val) =>
           val === undefined ||
-          ['relevance', 'price_asc', 'price_desc', 'name_asc', 'name_desc', 'newest'].includes(val),
+          ['relevance', 'featured', 'price_asc', 'price_desc', 'name_asc', 'name_desc', 'newest'].includes(val),
         {
           message:
-            'sort must be one of: relevance, price_asc, price_desc, name_asc, name_desc, newest',
+            'sort must be one of: relevance, featured, price_asc, price_desc, name_asc, name_desc, newest',
         }
       ),
     page: z

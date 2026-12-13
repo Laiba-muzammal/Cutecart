@@ -1,19 +1,41 @@
-import { Button } from "@/components/ui/button"
-import { Heart, ShoppingCart } from "lucide-react"
-import { useCart } from "@/context/CartContext"
-import { motion } from "framer-motion"
-import { Link } from "react-router-dom"
+import { Button } from "@/components/ui/button";
+import { Heart, ShoppingCart } from "lucide-react";
+import { useCart } from "@/context/CartContext";
+import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import {
+  addWishlistItem,
+  formatPkr,
+  NEUTRAL_IMAGE_PLACEHOLDER,
+  toCartItem,
+} from "@/lib/api";
 
-export function ProductCard({ product, index = 0 }) {
-  const { addToCart, addToWishlist, isInWishlist, isInCart } = useCart()
-  const inWishlist = isInWishlist(product.id)
-  const inCart = isInCart(product.id)
+export function ProductCard({ product, index = 0, eager = false }) {
+  const { addToCart, addToWishlist, isInWishlist, isInCart } = useCart();
+  const queryClient = useQueryClient();
+  const normalizedForCart = toCartItem(product);
+  const wishlistMutation = useMutation({
+    mutationFn: () => addWishlistItem({ productId: product.id }),
+    onSuccess: () => {
+      addToWishlist(normalizedForCart);
+      queryClient.invalidateQueries({ queryKey: ["wishlist"] });
+    },
+    onError: (err) => toast.error(err.message),
+  });
+  const inWishlist = isInWishlist(product.id);
+  const inCart = isInCart(normalizedForCart.id);
+
+  const productHref = `/product/${product.slug || product.id}`;
+  const imageSrc = normalizedForCart.image;
+  const categoryName = normalizedForCart.category;
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.1, duration: 0.4 }}
+      transition={{ delay: Math.min(index, 8) * 0.05, duration: 0.35 }}
       className="group relative rounded-2xl bg-card shadow-card overflow-hidden hover:shadow-glow transition-all duration-300"
     >
       {/* Badges */}
@@ -32,7 +54,9 @@ export function ProductCard({ product, index = 0 }) {
 
       {/* Wishlist button */}
       <button
-        onClick={() => addToWishlist(product)}
+        type="button"
+        aria-label={`Add ${product.name} to wishlist`}
+        onClick={() => wishlistMutation.mutate()}
         className={`absolute top-3 right-3 z-10 p-2 rounded-full transition-all duration-300 ${
           inWishlist
             ? "bg-primary text-primary-foreground"
@@ -43,11 +67,20 @@ export function ProductCard({ product, index = 0 }) {
       </button>
 
       {/* Image */}
-      <Link to={`/product/${product.id}`}>
+      <Link to={productHref}>
         <div className="aspect-square overflow-hidden bg-secondary/50 max-h-64">
           <img
-            src={product.image}
+            src={imageSrc}
             alt={product.name}
+            width={400}
+            height={400}
+            loading={eager ? "eager" : "lazy"}
+            decoding="async"
+            onError={(e) => {
+              if (e.currentTarget.src !== NEUTRAL_IMAGE_PLACEHOLDER) {
+                e.currentTarget.src = NEUTRAL_IMAGE_PLACEHOLDER;
+              }
+            }}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
           />
         </div>
@@ -56,8 +89,8 @@ export function ProductCard({ product, index = 0 }) {
       {/* Content */}
       <div className="p-4 space-y-3">
         <div>
-          <p className="text-xs text-muted-foreground">{product.category}</p>
-          <Link to={`/product/${product.id}`}>
+          <p className="text-xs text-muted-foreground">{categoryName}</p>
+          <Link to={productHref}>
             <h3 className="font-semibold text-foreground hover:text-primary transition-colors line-clamp-1">
               {product.name}
             </h3>
@@ -66,17 +99,19 @@ export function ProductCard({ product, index = 0 }) {
 
         <div className="flex items-center justify-between">
           <span className="text-lg font-bold text-primary">
-            ${product.price.toFixed(2)}
+            {formatPkr(product.price)}
           </span>
           <Button
             variant={inCart ? "secondary" : "cart"}
             size="icon"
-            onClick={() => addToCart(product)}
+            disabled={product.inStock === false}
+            aria-label={`Add ${product.name} to cart`}
+            onClick={() => addToCart(normalizedForCart)}
           >
             <ShoppingCart className="h-4 w-4" />
           </Button>
         </div>
       </div>
     </motion.div>
-  )
+  );
 }

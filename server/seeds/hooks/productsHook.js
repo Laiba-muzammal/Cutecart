@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TENANTS, STARTER_PRODUCTS } from '../seedData.js';
+import { resolveProductImage } from '../tools/resolveProductImage.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -44,6 +45,10 @@ export async function defaultProductSeeder(client, { categoryBySlug, logger = co
       throw new Error(`Unknown categorySlug "${item.categorySlug}" for product "${item.name}"`);
     }
 
+    const resolvedImageUrl = item.imageKey
+      ? resolveProductImage(item.imageKey)
+      : item.imageUrl || null;
+
     const { rows: prodRows } = await client.query(
       `INSERT INTO products (
          id, tenant_id, store_id, category_id, name, slug, description,
@@ -57,7 +62,10 @@ export async function defaultProductSeeder(client, { categoryBySlug, logger = co
        ON CONFLICT (store_id, slug) DO UPDATE
          SET name = EXCLUDED.name,
              description = EXCLUDED.description,
+             category_id = EXCLUDED.category_id,
              status = EXCLUDED.status,
+             image_url = EXCLUDED.image_url,
+             is_bestseller = EXCLUDED.is_bestseller,
              updated_at = NOW()
        RETURNING id`,
       [
@@ -69,7 +77,7 @@ export async function defaultProductSeeder(client, { categoryBySlug, logger = co
         item.slug,
         item.description || '',
         item.status || 'published',
-        item.imageUrl || null,
+        resolvedImageUrl,
         Boolean(item.isBestseller),
       ]
     );

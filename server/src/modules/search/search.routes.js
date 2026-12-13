@@ -25,6 +25,7 @@ export function createSearchRouter({ pool } = {}) {
     try {
       const dbPool = pool || getAppPool();
       const result = await searchProducts(dbPool, parsed.data);
+      res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
       return res.status(200).json(result);
     } catch (err) {
       console.error('[search:error]', err.message);

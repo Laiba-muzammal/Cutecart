@@ -1,0 +1,81 @@
+openapi: 3.1.0
+info:
+  title: CuteCart Seller Products API (M4 — T4.3)
+  version: 1.0.0
+  description: Store-scoped product CRUD and image upload for authenticated sellers/staff.
+servers:
+  - url: /api/v1
+paths:
+  /seller/products:
+    get:
+      operationId: listSellerProducts
+      summary: List products belonging to the logged-in seller's store
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Seller product list
+        '401':
+          description: Unauthenticated
+        '403':
+          description: Forbidden role or missing store context
+    post:
+      operationId: createSellerProduct
+      summary: Create a product with variants and inventory in the seller's store
+      responses:
+        '201':
+          description: Created product
+        '400':
+          description: Validation error
+  /seller/products/upload:
+    post:
+      operationId: uploadSellerProductImage
+      summary: Upload and validate a JPEG, PNG, or WebP product image (max 2 MB)
+      responses:
+        '201':
+          description: Stored image metadata
+        '400':
+          description: Invalid file type or oversized image
+  /seller/products/{id}:
+    patch:
+      operationId: updateSellerProduct
+      summary: Update a product owned by the seller's store
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Updated product
+        '404':
+          description: Product not found in seller's store
+    delete:
+      operationId: deleteSellerProduct
+      summary: Soft-delete a product owned by the seller's store
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Soft-deleted product
+        '404':
+          description: Product not found in seller's store

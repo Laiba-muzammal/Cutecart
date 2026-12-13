@@ -1,0 +1,2747 @@
+[
+  {
+    "id": "50000000-0000-4000-8000-000000000020",
+    "tenantIndex": 0,
+    "categorySlug": "notebooks",
+    "name": "Dot-Grid Notebook A5",
+    "slug": "dot-grid-notebook-a5",
+    "imageKey": "notebook-dotgrid",
+    "description": "Dot-Grid Notebook A5 crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000020",
+        "sku": "PP-001-1",
+        "title": "Blush Pink / A5",
+        "pricePkr": "1250.00",
+        "color": "Blush Pink",
+        "size": "A5",
+        "stock": 15,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000021",
+        "sku": "PP-001-2",
+        "title": "Sage Green / A5",
+        "pricePkr": "1350.00",
+        "color": "Sage Green",
+        "size": "A5",
+        "stock": 20,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000021",
+    "tenantIndex": 1,
+    "categorySlug": "notebooks",
+    "name": "Spiral Ruled Notebook A5",
+    "slug": "spiral-ruled-notebook-a5",
+    "imageKey": "notebook-spiral",
+    "description": "Spiral Ruled Notebook A5 crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000022",
+        "sku": "KC-002-1",
+        "title": "Strawberry / A5",
+        "pricePkr": "890.00",
+        "color": "Strawberry",
+        "size": "A5",
+        "stock": 22,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000023",
+        "sku": "KC-002-2",
+        "title": "Milk White / B5",
+        "pricePkr": "990.00",
+        "color": "Milk White",
+        "size": "B5",
+        "stock": 27,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000022",
+    "tenantIndex": 2,
+    "categorySlug": "notebooks",
+    "name": "Hardcover Linen Journal",
+    "slug": "hardcover-linen-journal",
+    "imageKey": "journal-hardcover",
+    "description": "Hardcover Linen Journal crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000024",
+        "sku": "IB-003-1",
+        "title": "Midnight / A5",
+        "pricePkr": "1850.00",
+        "color": "Midnight",
+        "size": "A5",
+        "stock": 29,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000025",
+        "sku": "IB-003-2",
+        "title": "Oatmeal / A5",
+        "pricePkr": "1950.00",
+        "color": "Oatmeal",
+        "size": "A5",
+        "stock": 34,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000023",
+    "tenantIndex": 1,
+    "categorySlug": "pens-markers",
+    "name": "Pastel Gel Pen Set (6 Pack)",
+    "slug": "pastel-gel-pen-set-6-pack",
+    "imageKey": "pens-gel",
+    "description": "Pastel Gel Pen Set (6 Pack) crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000026",
+        "sku": "KC-004-1",
+        "title": "Assorted Pastel / 0.5mm",
+        "pricePkr": "850.00",
+        "color": "Assorted Pastel",
+        "size": "0.5mm",
+        "stock": 36,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000024",
+    "tenantIndex": 2,
+    "categorySlug": "pens-markers",
+    "name": "Fine-Nib Fountain Pen",
+    "slug": "fine-nib-fountain-pen",
+    "imageKey": "pen-fountain",
+    "description": "Fine-Nib Fountain Pen crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000027",
+        "sku": "IB-005-1",
+        "title": "Rose Gold / F Nib",
+        "pricePkr": "3200.00",
+        "color": "Rose Gold",
+        "size": "F Nib",
+        "stock": 43,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000028",
+        "sku": "IB-005-2",
+        "title": "Emerald / EF Nib",
+        "pricePkr": "3300.00",
+        "color": "Emerald",
+        "size": "EF Nib",
+        "stock": 48,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000025",
+    "tenantIndex": 3,
+    "categorySlug": "pens-markers",
+    "name": "Smooth Ballpoint Pen Set",
+    "slug": "smooth-ballpoint-pen-set",
+    "imageKey": "pen-ballpoint",
+    "description": "Smooth Ballpoint Pen Set crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000029",
+        "sku": "PD-006-1",
+        "title": "Nordic Tone / 0.7mm",
+        "pricePkr": "650.00",
+        "color": "Nordic Tone",
+        "size": "0.7mm",
+        "stock": 50,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000030",
+        "sku": "PD-006-2",
+        "title": "Morandi / 0.7mm",
+        "pricePkr": "750.00",
+        "color": "Morandi",
+        "size": "0.7mm",
+        "stock": 55,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000026",
+    "tenantIndex": 0,
+    "categorySlug": "pens-markers",
+    "name": "Pastel HB Graphite Pencils (12 Pack)",
+    "slug": "pastel-hb-graphite-pencils-12-pack",
+    "imageKey": "pencils-hb",
+    "description": "Pastel HB Graphite Pencils (12 Pack) crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000031",
+        "sku": "PP-007-1",
+        "title": "Pastel Mix / HB",
+        "pricePkr": "580.00",
+        "color": "Pastel Mix",
+        "size": "HB",
+        "stock": 57,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000027",
+    "tenantIndex": 2,
+    "categorySlug": "art-supplies",
+    "name": "Soft-Core Colored Pencils (24 Pack)",
+    "slug": "soft-core-colored-pencils-24-pack",
+    "imageKey": "pencils-colored",
+    "description": "Soft-Core Colored Pencils (24 Pack) crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000032",
+        "sku": "IB-008-1",
+        "title": "24 Shades / 24-Pack",
+        "pricePkr": "1950.00",
+        "color": "24 Shades",
+        "size": "24-Pack",
+        "stock": 64,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000028",
+    "tenantIndex": 1,
+    "categorySlug": "pens-markers",
+    "name": "Kawaii Mechanical Pencil 0.5mm",
+    "slug": "kawaii-mechanical-pencil-0-5mm",
+    "imageKey": "pencil-mechanical",
+    "description": "Kawaii Mechanical Pencil 0.5mm crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000033",
+        "sku": "KC-009-1",
+        "title": "Sakura Pink / 0.5mm",
+        "pricePkr": "490.00",
+        "color": "Sakura Pink",
+        "size": "0.5mm",
+        "stock": 71,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000034",
+        "sku": "KC-009-2",
+        "title": "Sky Blue / 0.5mm",
+        "pricePkr": "590.00",
+        "color": "Sky Blue",
+        "size": "0.5mm",
+        "stock": 76,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000035",
+        "sku": "KC-009-3",
+        "title": "Lavender / 0.5mm",
+        "pricePkr": "690.00",
+        "color": "Lavender",
+        "size": "0.5mm",
+        "stock": 81,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000029",
+    "tenantIndex": 3,
+    "categorySlug": "pens-markers",
+    "name": "Mild Pastel Highlighter Set",
+    "slug": "mild-pastel-highlighter-set",
+    "imageKey": "highlighters-pastel",
+    "description": "Mild Pastel Highlighter Set crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000036",
+        "sku": "PD-010-1",
+        "title": "Warm Pastel / 6-Pack",
+        "pricePkr": "1150.00",
+        "color": "Warm Pastel",
+        "size": "6-Pack",
+        "stock": 78,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000037",
+        "sku": "PD-010-2",
+        "title": "Cool Pastel / 6-Pack",
+        "pricePkr": "1250.00",
+        "color": "Cool Pastel",
+        "size": "6-Pack",
+        "stock": 83,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000030",
+    "tenantIndex": 2,
+    "categorySlug": "pens-markers",
+    "name": "Fine-Point Permanent Markers",
+    "slug": "fine-point-permanent-markers",
+    "imageKey": "markers-permanent",
+    "description": "Fine-Point Permanent Markers crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000038",
+        "sku": "IB-011-1",
+        "title": "Black / 6-Pack",
+        "pricePkr": "980.00",
+        "color": "Black",
+        "size": "6-Pack",
+        "stock": 85,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000039",
+        "sku": "IB-011-2",
+        "title": "Assorted / 6-Pack",
+        "pricePkr": "1080.00",
+        "color": "Assorted",
+        "size": "6-Pack",
+        "stock": 90,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000031",
+    "tenantIndex": 2,
+    "categorySlug": "art-supplies",
+    "name": "Watercolor Brush Pens (12 Pack)",
+    "slug": "watercolor-brush-pens-12-pack",
+    "imageKey": "brush-pens",
+    "description": "Watercolor Brush Pens (12 Pack) crafted for stationery lovers in Pakistan. Ideal for calligraphy and hand lettering.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000040",
+        "sku": "IB-012-1",
+        "title": "Botanical 12 / 12-Pack",
+        "pricePkr": "2450.00",
+        "color": "Botanical 12",
+        "size": "12-Pack",
+        "stock": 92,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000032",
+    "tenantIndex": 0,
+    "categorySlug": "planners",
+    "name": "Floral Weekly Planner Pad",
+    "slug": "floral-weekly-planner-pad",
+    "imageKey": "planner-weekly",
+    "description": "Floral Weekly Planner Pad crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000041",
+        "sku": "PP-013-1",
+        "title": "Pink / B5",
+        "pricePkr": "1350.00",
+        "color": "Pink",
+        "size": "B5",
+        "stock": 99,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000042",
+        "sku": "PP-013-2",
+        "title": "Cream / B5",
+        "pricePkr": "1450.00",
+        "color": "Cream",
+        "size": "B5",
+        "stock": 19,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000033",
+    "tenantIndex": 3,
+    "categorySlug": "planners",
+    "name": "Time-Blocking Daily Planner",
+    "slug": "time-blocking-daily-planner",
+    "imageKey": "planner-daily",
+    "description": "Time-Blocking Daily Planner crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000043",
+        "sku": "PD-014-1",
+        "title": "Blush / A5",
+        "pricePkr": "1190.00",
+        "color": "Blush",
+        "size": "A5",
+        "stock": 21,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000044",
+        "sku": "PD-014-2",
+        "title": "Mint / A4",
+        "pricePkr": "1290.00",
+        "color": "Mint",
+        "size": "A4",
+        "stock": 26,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000034",
+    "tenantIndex": 0,
+    "categorySlug": "planners",
+    "name": "Pastel Monthly Study Planner",
+    "slug": "pastel-monthly-study-planner",
+    "imageKey": "planner-study",
+    "description": "Pastel Monthly Study Planner crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000045",
+        "sku": "PP-015-1",
+        "title": "Peach Cream / B5",
+        "pricePkr": "2200.00",
+        "color": "Peach Cream",
+        "size": "B5",
+        "stock": 28,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000046",
+        "sku": "PP-015-2",
+        "title": "Lilac / B5",
+        "pricePkr": "2300.00",
+        "color": "Lilac",
+        "size": "B5",
+        "stock": 33,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000035",
+    "tenantIndex": 1,
+    "categorySlug": "stickers",
+    "name": "Kawaii Bunny Sticker Sheet",
+    "slug": "kawaii-bunny-sticker-sheet",
+    "imageKey": "stickers-sheet",
+    "description": "Kawaii Bunny Sticker Sheet crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000047",
+        "sku": "KC-016-1",
+        "title": "Multi / 4-Sheets",
+        "pricePkr": "450.00",
+        "color": "Multi",
+        "size": "4-Sheets",
+        "stock": 35,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000036",
+    "tenantIndex": 0,
+    "categorySlug": "stickers",
+    "name": "Aesthetic Botanical Sticker Pack",
+    "slug": "aesthetic-botanical-sticker-pack",
+    "imageKey": "stickers-aesthetic",
+    "description": "Aesthetic Botanical Sticker Pack crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000048",
+        "sku": "PP-017-1",
+        "title": "Spring Flora / 60-Pcs",
+        "pricePkr": "690.00",
+        "color": "Spring Flora",
+        "size": "60-Pcs",
+        "stock": 42,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000049",
+        "sku": "PP-017-2",
+        "title": "Autumn / 60-Pcs",
+        "pricePkr": "790.00",
+        "color": "Autumn",
+        "size": "60-Pcs",
+        "stock": 47,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000037",
+    "tenantIndex": 3,
+    "categorySlug": "stickers",
+    "name": "Planner Icon & Tab Stickers",
+    "slug": "planner-icon-tab-stickers",
+    "imageKey": "stickers-planner",
+    "description": "Planner Icon & Tab Stickers crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000050",
+        "sku": "PD-018-1",
+        "title": "Pastel / 10-Sheets",
+        "pricePkr": "490.00",
+        "color": "Pastel",
+        "size": "10-Sheets",
+        "stock": 49,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000051",
+        "sku": "PD-018-2",
+        "title": "Neutral / 10-Sheets",
+        "pricePkr": "590.00",
+        "color": "Neutral",
+        "size": "10-Sheets",
+        "stock": 54,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000038",
+    "tenantIndex": 1,
+    "categorySlug": "washi-tape",
+    "name": "Cherry Blossom Washi Tape Set",
+    "slug": "cherry-blossom-washi-tape-set",
+    "imageKey": "washi-set",
+    "description": "Cherry Blossom Washi Tape Set crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000052",
+        "sku": "KC-019-1",
+        "title": "Blossom Mix / 15mm x 5m",
+        "pricePkr": "1150.00",
+        "color": "Blossom Mix",
+        "size": "15mm x 5m",
+        "stock": 56,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000039",
+    "tenantIndex": 3,
+    "categorySlug": "washi-tape",
+    "name": "Pastel Grid Washi Tape Rolls",
+    "slug": "pastel-grid-washi-tape-rolls",
+    "imageKey": "washi-pastel",
+    "description": "Pastel Grid Washi Tape Rolls crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000053",
+        "sku": "PD-020-1",
+        "title": "Mint & Peach / 15mm",
+        "pricePkr": "820.00",
+        "color": "Mint & Peach",
+        "size": "15mm",
+        "stock": 63,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000054",
+        "sku": "PD-020-2",
+        "title": "Lilac & Lemon / 15mm",
+        "pricePkr": "920.00",
+        "color": "Lilac & Lemon",
+        "size": "15mm",
+        "stock": 68,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000040",
+    "tenantIndex": 0,
+    "categorySlug": "washi-tape",
+    "name": "Kraft & Pastel Masking Tape",
+    "slug": "kraft-pastel-masking-tape",
+    "imageKey": "tape-masking",
+    "description": "Kraft & Pastel Masking Tape crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000055",
+        "sku": "PP-021-1",
+        "title": "Kraft / 20mm",
+        "pricePkr": "540.00",
+        "color": "Kraft",
+        "size": "20mm",
+        "stock": 70,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000056",
+        "sku": "PP-021-2",
+        "title": "Ivory / 20mm",
+        "pricePkr": "640.00",
+        "color": "Ivory",
+        "size": "20mm",
+        "stock": 75,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000041",
+    "tenantIndex": 0,
+    "categorySlug": "pencil-cases",
+    "name": "Quilted Daisy Canvas Pencil Case",
+    "slug": "quilted-daisy-canvas-pencil-case",
+    "imageKey": "case-canvas",
+    "description": "Quilted Daisy Canvas Pencil Case crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000057",
+        "sku": "PP-022-1",
+        "title": "Cream Daisy / Standard",
+        "pricePkr": "1190.00",
+        "color": "Cream Daisy",
+        "size": "Standard",
+        "stock": 77,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000058",
+        "sku": "PP-022-2",
+        "title": "Sage Daisy / Standard",
+        "pricePkr": "1290.00",
+        "color": "Sage Daisy",
+        "size": "Standard",
+        "stock": 82,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000042",
+    "tenantIndex": 1,
+    "categorySlug": "pencil-cases",
+    "name": "Bunny Ear Zipper Pencil Pouch",
+    "slug": "bunny-ear-zipper-pencil-pouch",
+    "imageKey": "case-zipper",
+    "description": "Bunny Ear Zipper Pencil Pouch crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000059",
+        "sku": "KC-023-1",
+        "title": "Cloud Pink / Large",
+        "pricePkr": "1290.00",
+        "color": "Cloud Pink",
+        "size": "Large",
+        "stock": 84,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000060",
+        "sku": "KC-023-2",
+        "title": "Sky Blue / Large",
+        "pricePkr": "1390.00",
+        "color": "Sky Blue",
+        "size": "Large",
+        "stock": 89,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000043",
+    "tenantIndex": 2,
+    "categorySlug": "pencil-cases",
+    "name": "Hard-Shell Stationery Case Box",
+    "slug": "hard-shell-stationery-case-box",
+    "imageKey": "case-box",
+    "description": "Hard-Shell Stationery Case Box crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000061",
+        "sku": "IB-024-1",
+        "title": "Matte Black / XL",
+        "pricePkr": "1550.00",
+        "color": "Matte Black",
+        "size": "XL",
+        "stock": 91,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000062",
+        "sku": "IB-024-2",
+        "title": "Dusty Blue / XL",
+        "pricePkr": "1650.00",
+        "color": "Dusty Blue",
+        "size": "XL",
+        "stock": 96,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000044",
+    "tenantIndex": 2,
+    "categorySlug": "art-supplies",
+    "name": "Pocket Watercolor Paint Tin (18 Colors)",
+    "slug": "pocket-watercolor-paint-tin-18-colors",
+    "imageKey": "art-watercolor",
+    "description": "Pocket Watercolor Paint Tin (18 Colors) crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000063",
+        "sku": "IB-025-1",
+        "title": "Pastel Metal Tin / 18-Color",
+        "pricePkr": "2750.00",
+        "color": "Pastel Metal Tin",
+        "size": "18-Color",
+        "stock": 98,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000045",
+    "tenantIndex": 0,
+    "categorySlug": "art-supplies",
+    "name": "Cold-Pressed Art Drawing Pad A4",
+    "slug": "cold-pressed-art-drawing-pad-a4",
+    "imageKey": "art-sketchbook",
+    "description": "Cold-Pressed Art Drawing Pad A4 crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000064",
+        "sku": "PP-026-1",
+        "title": "Natural White / A4",
+        "pricePkr": "1650.00",
+        "color": "Natural White",
+        "size": "A4",
+        "stock": 20,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000046",
+    "tenantIndex": 1,
+    "categorySlug": "art-supplies",
+    "name": "Pastel Acrylic Paint Marker Set",
+    "slug": "pastel-acrylic-paint-marker-set",
+    "imageKey": "art-acrylic",
+    "description": "Pastel Acrylic Paint Marker Set crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000065",
+        "sku": "KC-027-1",
+        "title": "Macaron 12 / 12-Pack",
+        "pricePkr": "1890.00",
+        "color": "Macaron 12",
+        "size": "12-Pack",
+        "stock": 27,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000047",
+    "tenantIndex": 3,
+    "categorySlug": "desk-organizers",
+    "name": "Acrylic 3-Drawer Desk Organizer",
+    "slug": "acrylic-3-drawer-desk-organizer",
+    "imageKey": "desk-organizer",
+    "description": "Acrylic 3-Drawer Desk Organizer crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000066",
+        "sku": "PD-028-1",
+        "title": "Cream White / 3-Tier",
+        "pricePkr": "2650.00",
+        "color": "Cream White",
+        "size": "3-Tier",
+        "stock": 34,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000067",
+        "sku": "PD-028-2",
+        "title": "Clear / 3-Tier",
+        "pricePkr": "2750.00",
+        "color": "Clear",
+        "size": "3-Tier",
+        "stock": 39,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000048",
+    "tenantIndex": 3,
+    "categorySlug": "sticky-notes",
+    "name": "Heart & Pastel Sticky Notes Set",
+    "slug": "heart-pastel-sticky-notes-set",
+    "imageKey": "desk-sticky-notes",
+    "description": "Heart & Pastel Sticky Notes Set crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000068",
+        "sku": "PD-029-1",
+        "title": "Morandi / 300-Sheets",
+        "pricePkr": "480.00",
+        "color": "Morandi",
+        "size": "300-Sheets",
+        "stock": 41,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000069",
+        "sku": "PD-029-2",
+        "title": "Pink / 300-Sheets",
+        "pricePkr": "580.00",
+        "color": "Pink",
+        "size": "300-Sheets",
+        "stock": 46,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000049",
+    "tenantIndex": 2,
+    "categorySlug": "desk-organizers",
+    "name": "Rose Gold Binder & Paper Clips Set",
+    "slug": "rose-gold-binder-paper-clips-set",
+    "imageKey": "desk-clips",
+    "description": "Rose Gold Binder & Paper Clips Set crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000070",
+        "sku": "IB-030-1",
+        "title": "Rose Gold / 40-Pcs",
+        "pricePkr": "620.00",
+        "color": "Rose Gold",
+        "size": "40-Pcs",
+        "stock": 48,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000071",
+        "sku": "IB-030-2",
+        "title": "Champagne / 40-Pcs",
+        "pricePkr": "720.00",
+        "color": "Champagne",
+        "size": "40-Pcs",
+        "stock": 53,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000001",
+    "tenantIndex": 0,
+    "categorySlug": "notebooks",
+    "name": "Sakura Bloom Hardcover Notebook",
+    "slug": "sakura-bloom-hardcover-notebook",
+    "imageKey": "sakura-bloom-hardcover-notebook",
+    "description": "Beautiful cherry blossom hardcover notebook with 160gsm dotted cream pages for bullet journaling.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000001",
+        "sku": "PP-NB-SAK-PNK",
+        "title": "Sakura Pink / A5",
+        "pricePkr": "1450.00",
+        "color": "Pink",
+        "size": "A5",
+        "stock": 45
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000002",
+        "sku": "PP-NB-SAK-LAV",
+        "title": "Lavender Mist / A5",
+        "pricePkr": "1550.00",
+        "color": "Lavender",
+        "size": "A5",
+        "stock": 30
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000003",
+    "tenantIndex": 0,
+    "categorySlug": "notebooks",
+    "name": "Unpublished Draft Sketchbook",
+    "slug": "unpublished-draft-sketchbook",
+    "imageKey": "unpublished-draft-sketchbook",
+    "description": "Internal seller draft sketchbook that must never appear in public search results.",
+    "status": "draft",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000004",
+        "sku": "PP-NB-DRF-01",
+        "title": "Draft White / A4",
+        "pricePkr": "999.00",
+        "color": "White",
+        "size": "A4",
+        "stock": 10
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000004",
+    "tenantIndex": 1,
+    "categorySlug": "pens-markers",
+    "name": "Bunny Gel Pen Set (Pack of 6)",
+    "slug": "bunny-gel-pen-set-6",
+    "imageKey": "bunny-gel-pen-set-6",
+    "description": "Smooth 0.5mm black gel ink pens topped with cute pastel bunnies. Zero smudge for fast note taking.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000005",
+        "sku": "KC-PN-BNY-06",
+        "title": "Assorted Pastel / 0.5mm",
+        "pricePkr": "850.00",
+        "color": "Assorted",
+        "size": "0.5mm",
+        "stock": 100
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000008",
+    "tenantIndex": 2,
+    "categorySlug": "gift-sets",
+    "name": "Calligraphy Starter Gift Box",
+    "slug": "calligraphy-starter-gift-box",
+    "imageKey": "calligraphy-starter-gift-box",
+    "description": "Curated luxury stationery box containing a fountain pen, 2 ink bottles, wax seal stamp, and linen notebook.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000009",
+        "sku": "IB-GS-CAL-01",
+        "title": "Rose Gold Edition",
+        "pricePkr": "4500.00",
+        "color": "Rose Gold",
+        "size": "Gift Box",
+        "stock": 18
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000050",
+    "tenantIndex": 0,
+    "categorySlug": "notebooks",
+    "name": "Matcha Grid Bullet Journal",
+    "slug": "matcha-grid-bullet-journal",
+    "imageKey": "matcha-grid-bullet-journal",
+    "description": "Matcha Grid Bullet Journal crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000072",
+        "sku": "PP-035-1",
+        "title": "Matcha / A5",
+        "pricePkr": "1350.00",
+        "color": "Matcha",
+        "size": "A5",
+        "stock": 83,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000073",
+        "sku": "PP-035-2",
+        "title": "Cream / A5",
+        "pricePkr": "1450.00",
+        "color": "Cream",
+        "size": "A5",
+        "stock": 88,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000051",
+    "tenantIndex": 1,
+    "categorySlug": "notebooks",
+    "name": "Boba Bear Ring Binder Notebook",
+    "slug": "boba-bear-ring-binder-notebook",
+    "imageKey": "boba-bear-ring-binder-notebook",
+    "description": "Boba Bear Ring Binder Notebook crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000074",
+        "sku": "KC-036-1",
+        "title": "Caramel / A5",
+        "pricePkr": "1490.00",
+        "color": "Caramel",
+        "size": "A5",
+        "stock": 90,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000075",
+        "sku": "KC-036-2",
+        "title": "Peach / B5",
+        "pricePkr": "1590.00",
+        "color": "Peach",
+        "size": "B5",
+        "stock": 95,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000052",
+    "tenantIndex": 2,
+    "categorySlug": "notebooks",
+    "name": "Fountain Pen Friendly Ivory Pad",
+    "slug": "fountain-pen-friendly-ivory-pad",
+    "imageKey": "fountain-pen-friendly-ivory-pad",
+    "description": "Fountain Pen Friendly Ivory Pad crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000076",
+        "sku": "IB-037-1",
+        "title": "Ivory / A5",
+        "pricePkr": "2450.00",
+        "color": "Ivory",
+        "size": "A5",
+        "stock": 97,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000077",
+        "sku": "IB-037-2",
+        "title": "White / A4",
+        "pricePkr": "2550.00",
+        "color": "White",
+        "size": "A4",
+        "stock": 17,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000053",
+    "tenantIndex": 3,
+    "categorySlug": "notebooks",
+    "name": "Morandi Pastel Cornell Notebook",
+    "slug": "morandi-pastel-cornell-notebook",
+    "imageKey": "morandi-pastel-cornell-notebook",
+    "description": "Morandi Pastel Cornell Notebook crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000078",
+        "sku": "PD-038-1",
+        "title": "Sage / B5",
+        "pricePkr": "950.00",
+        "color": "Sage",
+        "size": "B5",
+        "stock": 19,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000079",
+        "sku": "PD-038-2",
+        "title": "Dusty Rose / B5",
+        "pricePkr": "1050.00",
+        "color": "Dusty Rose",
+        "size": "B5",
+        "stock": 24,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000054",
+    "tenantIndex": 0,
+    "categorySlug": "notebooks",
+    "name": "Pressed Daisy Pocket Memo Book",
+    "slug": "pressed-daisy-pocket-memo-book",
+    "imageKey": "pressed-daisy-pocket-memo-book",
+    "description": "Pressed Daisy Pocket Memo Book crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000080",
+        "sku": "PP-039-1",
+        "title": "Butter / A6",
+        "pricePkr": "450.00",
+        "color": "Butter",
+        "size": "A6",
+        "stock": 26,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000081",
+        "sku": "PP-039-2",
+        "title": "Sky / A6",
+        "pricePkr": "550.00",
+        "color": "Sky",
+        "size": "A6",
+        "stock": 31,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000055",
+    "tenantIndex": 1,
+    "categorySlug": "notebooks",
+    "name": "Cloud Nine Composition Notebook",
+    "slug": "cloud-nine-composition-notebook",
+    "imageKey": "cloud-nine-composition-notebook",
+    "description": "Cloud Nine Composition Notebook crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000082",
+        "sku": "KC-040-1",
+        "title": "Sky Blue / B5",
+        "pricePkr": "780.00",
+        "color": "Sky Blue",
+        "size": "B5",
+        "stock": 33,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000083",
+        "sku": "KC-040-2",
+        "title": "Lilac / B5",
+        "pricePkr": "880.00",
+        "color": "Lilac",
+        "size": "B5",
+        "stock": 38,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000056",
+    "tenantIndex": 2,
+    "categorySlug": "pens-markers",
+    "name": "Archival Waterproof Fineliner Set",
+    "slug": "archival-waterproof-fineliner-set",
+    "imageKey": "archival-waterproof-fineliner-set",
+    "description": "Archival Waterproof Fineliner Set crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000084",
+        "sku": "IB-041-1",
+        "title": "Black / 6-Sizes",
+        "pricePkr": "1450.00",
+        "color": "Black",
+        "size": "6-Sizes",
+        "stock": 40,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000057",
+    "tenantIndex": 3,
+    "categorySlug": "pens-markers",
+    "name": "Erasable Thermo Gel Pens (4 Pack)",
+    "slug": "erasable-thermo-gel-pens-4-pack",
+    "imageKey": "erasable-thermo-gel-pens-4-pack",
+    "description": "Erasable Thermo Gel Pens (4 Pack) crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000085",
+        "sku": "PD-042-1",
+        "title": "Blue / 0.5mm",
+        "pricePkr": "1120.00",
+        "color": "Blue",
+        "size": "0.5mm",
+        "stock": 47,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000086",
+        "sku": "PD-042-2",
+        "title": "Black / 0.5mm",
+        "pricePkr": "1220.00",
+        "color": "Black",
+        "size": "0.5mm",
+        "stock": 52,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000087",
+        "sku": "PD-042-3",
+        "title": "Pink / 0.5mm",
+        "pricePkr": "1320.00",
+        "color": "Pink",
+        "size": "0.5mm",
+        "stock": 57,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000058",
+    "tenantIndex": 0,
+    "categorySlug": "pens-markers",
+    "name": "Metallic Pearl Brush Marker Set",
+    "slug": "metallic-pearl-brush-marker-set",
+    "imageKey": "metallic-pearl-brush-marker-set",
+    "description": "Metallic Pearl Brush Marker Set crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000088",
+        "sku": "PP-043-1",
+        "title": "Pearl 12 / 12-Pack",
+        "pricePkr": "1650.00",
+        "color": "Pearl 12",
+        "size": "12-Pack",
+        "stock": 54,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000059",
+    "tenantIndex": 1,
+    "categorySlug": "pens-markers",
+    "name": "Scented Macaron Pastel Markers",
+    "slug": "scented-macaron-pastel-markers",
+    "imageKey": "scented-macaron-pastel-markers",
+    "description": "Scented Macaron Pastel Markers crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000089",
+        "sku": "KC-044-1",
+        "title": "Macaron 6 / 6-Pack",
+        "pricePkr": "890.00",
+        "color": "Macaron 6",
+        "size": "6-Pack",
+        "stock": 61,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000060",
+    "tenantIndex": 2,
+    "categorySlug": "pens-markers",
+    "name": "Dip Pen & Ink Calligraphy Kit",
+    "slug": "dip-pen-ink-calligraphy-kit",
+    "imageKey": "dip-pen-ink-calligraphy-kit",
+    "description": "Dip Pen & Ink Calligraphy Kit crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000090",
+        "sku": "IB-045-1",
+        "title": "Walnut / 5-Nibs",
+        "pricePkr": "2950.00",
+        "color": "Walnut",
+        "size": "5-Nibs",
+        "stock": 68,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000091",
+        "sku": "IB-045-2",
+        "title": "Rosewood / 5-Nibs",
+        "pricePkr": "3050.00",
+        "color": "Rosewood",
+        "size": "5-Nibs",
+        "stock": 73,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000061",
+    "tenantIndex": 3,
+    "categorySlug": "pens-markers",
+    "name": "Kawaii Cat Paw 0.38mm Gel Pens",
+    "slug": "kawaii-cat-paw-0-38mm-gel-pens",
+    "imageKey": "kawaii-cat-paw-0-38mm-gel-pens",
+    "description": "Kawaii Cat Paw 0.38mm Gel Pens crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000092",
+        "sku": "PD-046-1",
+        "title": "Pink / 4-Pack",
+        "pricePkr": "650.00",
+        "color": "Pink",
+        "size": "4-Pack",
+        "stock": 75,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000093",
+        "sku": "PD-046-2",
+        "title": "White / 4-Pack",
+        "pricePkr": "750.00",
+        "color": "White",
+        "size": "4-Pack",
+        "stock": 80,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000062",
+    "tenantIndex": 0,
+    "categorySlug": "stickers",
+    "name": "Holographic Star & Moon Decal Pack",
+    "slug": "holographic-star-moon-decal-pack",
+    "imageKey": "holographic-star-moon-decal-pack",
+    "description": "Holographic Star & Moon Decal Pack crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000094",
+        "sku": "PP-047-1",
+        "title": "Iridescent / 80-Pcs",
+        "pricePkr": "540.00",
+        "color": "Iridescent",
+        "size": "80-Pcs",
+        "stock": 82,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000095",
+        "sku": "PP-047-2",
+        "title": "Lilac / 80-Pcs",
+        "pricePkr": "640.00",
+        "color": "Lilac",
+        "size": "80-Pcs",
+        "stock": 87,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000063",
+    "tenantIndex": 1,
+    "categorySlug": "stickers",
+    "name": "Mochi Shiba Inu Flake Stickers",
+    "slug": "mochi-shiba-inu-flake-stickers",
+    "imageKey": "mochi-shiba-inu-flake-stickers",
+    "description": "Mochi Shiba Inu Flake Stickers crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000096",
+        "sku": "KC-048-1",
+        "title": "Shiba Mix / 60-Pcs",
+        "pricePkr": "420.00",
+        "color": "Shiba Mix",
+        "size": "60-Pcs",
+        "stock": 89,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000064",
+    "tenantIndex": 2,
+    "categorySlug": "stickers",
+    "name": "Vintage Wax Seal Gold Foil Stickers",
+    "slug": "vintage-wax-seal-gold-foil-stickers",
+    "imageKey": "vintage-wax-seal-gold-foil-stickers",
+    "description": "Vintage Wax Seal Gold Foil Stickers crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000097",
+        "sku": "IB-049-1",
+        "title": "Antique Gold / 50-Pcs",
+        "pricePkr": "680.00",
+        "color": "Antique Gold",
+        "size": "50-Pcs",
+        "stock": 96,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000098",
+        "sku": "IB-049-2",
+        "title": "Rose / 50-Pcs",
+        "pricePkr": "780.00",
+        "color": "Rose",
+        "size": "50-Pcs",
+        "stock": 16,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000065",
+    "tenantIndex": 3,
+    "categorySlug": "stickers",
+    "name": "Minimalist Alphabet & Number Stickers",
+    "slug": "minimalist-alphabet-number-stickers",
+    "imageKey": "minimalist-alphabet-number-stickers",
+    "description": "Minimalist Alphabet & Number Stickers crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000099",
+        "sku": "PD-050-1",
+        "title": "Black / 8-Sheets",
+        "pricePkr": "390.00",
+        "color": "Black",
+        "size": "8-Sheets",
+        "stock": 18,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000100",
+        "sku": "PD-050-2",
+        "title": "White / 8-Sheets",
+        "pricePkr": "490.00",
+        "color": "White",
+        "size": "8-Sheets",
+        "stock": 23,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000101",
+        "sku": "PD-050-3",
+        "title": "Pastel / 8-Sheets",
+        "pricePkr": "590.00",
+        "color": "Pastel",
+        "size": "8-Sheets",
+        "stock": 28,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000066",
+    "tenantIndex": 1,
+    "categorySlug": "stickers",
+    "name": "Cute Bakery & Pastry Vinyl Stickers",
+    "slug": "cute-bakery-pastry-vinyl-stickers",
+    "imageKey": "cute-bakery-pastry-vinyl-stickers",
+    "description": "Cute Bakery & Pastry Vinyl Stickers crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000102",
+        "sku": "KC-051-1",
+        "title": "Pastry Mix / 100-Pcs",
+        "pricePkr": "520.00",
+        "color": "Pastry Mix",
+        "size": "100-Pcs",
+        "stock": 25,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000067",
+    "tenantIndex": 2,
+    "categorySlug": "stickers",
+    "name": "Cottagecore Mushroom PET Sticker Roll",
+    "slug": "cottagecore-mushroom-pet-sticker-roll",
+    "imageKey": "cottagecore-mushroom-pet-sticker-roll",
+    "description": "Cottagecore Mushroom PET Sticker Roll crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000103",
+        "sku": "IB-052-1",
+        "title": "Forest / 5m Roll",
+        "pricePkr": "890.00",
+        "color": "Forest",
+        "size": "5m Roll",
+        "stock": 32,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000068",
+    "tenantIndex": 0,
+    "categorySlug": "washi-tape",
+    "name": "Watercolor Landscape Wide Washi Tape",
+    "slug": "watercolor-landscape-wide-washi-tape",
+    "imageKey": "watercolor-landscape-wide-washi-tape",
+    "description": "Watercolor Landscape Wide Washi Tape crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000104",
+        "sku": "PP-053-1",
+        "title": "Misty Hills / 30mm",
+        "pricePkr": "740.00",
+        "color": "Misty Hills",
+        "size": "30mm",
+        "stock": 39,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000105",
+        "sku": "PP-053-2",
+        "title": "Sunset Sea / 30mm",
+        "pricePkr": "840.00",
+        "color": "Sunset Sea",
+        "size": "30mm",
+        "stock": 44,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000069",
+    "tenantIndex": 1,
+    "categorySlug": "washi-tape",
+    "name": "Kawaii Pixel Heart Washi Trio",
+    "slug": "kawaii-pixel-heart-washi-trio",
+    "imageKey": "kawaii-pixel-heart-washi-trio",
+    "description": "Kawaii Pixel Heart Washi Trio crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000106",
+        "sku": "KC-054-1",
+        "title": "Candy Mix / 15mm",
+        "pricePkr": "590.00",
+        "color": "Candy Mix",
+        "size": "15mm",
+        "stock": 46,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000070",
+    "tenantIndex": 2,
+    "categorySlug": "washi-tape",
+    "name": "Constellation & Zodiac Foil Washi",
+    "slug": "constellation-zodiac-foil-washi",
+    "imageKey": "constellation-zodiac-foil-washi",
+    "description": "Constellation & Zodiac Foil Washi crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000107",
+        "sku": "IB-055-1",
+        "title": "Navy Gold / 20mm",
+        "pricePkr": "950.00",
+        "color": "Navy Gold",
+        "size": "20mm",
+        "stock": 53,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000108",
+        "sku": "IB-055-2",
+        "title": "Plum Gold / 20mm",
+        "pricePkr": "1050.00",
+        "color": "Plum Gold",
+        "size": "20mm",
+        "stock": 58,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000071",
+    "tenantIndex": 3,
+    "categorySlug": "washi-tape",
+    "name": "Skinny Calendar Grid Washi Tapes",
+    "slug": "skinny-calendar-grid-washi-tapes",
+    "imageKey": "skinny-calendar-grid-washi-tapes",
+    "description": "Skinny Calendar Grid Washi Tapes crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000109",
+        "sku": "PD-056-1",
+        "title": "Monochrome / 5mm x 12",
+        "pricePkr": "520.00",
+        "color": "Monochrome",
+        "size": "5mm x 12",
+        "stock": 60,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000110",
+        "sku": "PD-056-2",
+        "title": "Pastel / 5mm x 12",
+        "pricePkr": "620.00",
+        "color": "Pastel",
+        "size": "5mm x 12",
+        "stock": 65,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000072",
+    "tenantIndex": 0,
+    "categorySlug": "washi-tape",
+    "name": "Pressed Petal Lace Washi Bundle",
+    "slug": "pressed-petal-lace-washi-bundle",
+    "imageKey": "pressed-petal-lace-washi-bundle",
+    "description": "Pressed Petal Lace Washi Bundle crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000111",
+        "sku": "PP-057-1",
+        "title": "Sakura / 6-Rolls",
+        "pricePkr": "990.00",
+        "color": "Sakura",
+        "size": "6-Rolls",
+        "stock": 67,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000112",
+        "sku": "PP-057-2",
+        "title": "Daisy / 6-Rolls",
+        "pricePkr": "1090.00",
+        "color": "Daisy",
+        "size": "6-Rolls",
+        "stock": 72,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000073",
+    "tenantIndex": 2,
+    "categorySlug": "washi-tape",
+    "name": "Antique Manuscript Border Washi Set",
+    "slug": "antique-manuscript-border-washi-set",
+    "imageKey": "antique-manuscript-border-washi-set",
+    "description": "Antique Manuscript Border Washi Set crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000113",
+        "sku": "IB-058-1",
+        "title": "Sepia / 8-Rolls",
+        "pricePkr": "1180.00",
+        "color": "Sepia",
+        "size": "8-Rolls",
+        "stock": 74,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000114",
+        "sku": "IB-058-2",
+        "title": "Ivory / 8-Rolls",
+        "pricePkr": "1280.00",
+        "color": "Ivory",
+        "size": "8-Rolls",
+        "stock": 79,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000074",
+    "tenantIndex": 0,
+    "categorySlug": "pencil-cases",
+    "name": "Velvet Ribbon Bow Stationery Bag",
+    "slug": "velvet-ribbon-bow-stationery-bag",
+    "imageKey": "velvet-ribbon-bow-stationery-bag",
+    "description": "Velvet Ribbon Bow Stationery Bag crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000115",
+        "sku": "PP-059-1",
+        "title": "Rose / Standard",
+        "pricePkr": "1390.00",
+        "color": "Rose",
+        "size": "Standard",
+        "stock": 81,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000116",
+        "sku": "PP-059-2",
+        "title": "Ivory / Standard",
+        "pricePkr": "1490.00",
+        "color": "Ivory",
+        "size": "Standard",
+        "stock": 86,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000075",
+    "tenantIndex": 1,
+    "categorySlug": "pencil-cases",
+    "name": "Clear Milk Carton Stand-Up Case",
+    "slug": "clear-milk-carton-stand-up-case",
+    "imageKey": "clear-milk-carton-stand-up-case",
+    "description": "Clear Milk Carton Stand-Up Case crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000117",
+        "sku": "KC-060-1",
+        "title": "Strawberry / Medium",
+        "pricePkr": "990.00",
+        "color": "Strawberry",
+        "size": "Medium",
+        "stock": 88,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000118",
+        "sku": "KC-060-2",
+        "title": "Banana / Medium",
+        "pricePkr": "1090.00",
+        "color": "Banana",
+        "size": "Medium",
+        "stock": 93,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000119",
+        "sku": "KC-060-3",
+        "title": "Blueberry / Medium",
+        "pricePkr": "1190.00",
+        "color": "Blueberry",
+        "size": "Medium",
+        "stock": 98,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000076",
+    "tenantIndex": 2,
+    "categorySlug": "pencil-cases",
+    "name": "Vegan Leather Roll-Up Pen Case",
+    "slug": "vegan-leather-roll-up-pen-case",
+    "imageKey": "vegan-leather-roll-up-pen-case",
+    "description": "Vegan Leather Roll-Up Pen Case crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000120",
+        "sku": "IB-061-1",
+        "title": "Tan / 6-Slot",
+        "pricePkr": "2350.00",
+        "color": "Tan",
+        "size": "6-Slot",
+        "stock": 95,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000121",
+        "sku": "IB-061-2",
+        "title": "Espresso / 12-Slot",
+        "pricePkr": "2450.00",
+        "color": "Espresso",
+        "size": "12-Slot",
+        "stock": 15,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000077",
+    "tenantIndex": 3,
+    "categorySlug": "pencil-cases",
+    "name": "Mesh Dual-Zipper Exam Pencil Pouch",
+    "slug": "mesh-dual-zipper-exam-pencil-pouch",
+    "imageKey": "mesh-dual-zipper-exam-pencil-pouch",
+    "description": "Mesh Dual-Zipper Exam Pencil Pouch crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000122",
+        "sku": "PD-062-1",
+        "title": "Pastel Grey / Large",
+        "pricePkr": "750.00",
+        "color": "Pastel Grey",
+        "size": "Large",
+        "stock": 17,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000123",
+        "sku": "PD-062-2",
+        "title": "Blush / Large",
+        "pricePkr": "850.00",
+        "color": "Blush",
+        "size": "Large",
+        "stock": 22,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000078",
+    "tenantIndex": 3,
+    "categorySlug": "pencil-cases",
+    "name": "Foldable Magnetic Standing Pen Case",
+    "slug": "foldable-magnetic-standing-pen-case",
+    "imageKey": "foldable-magnetic-standing-pen-case",
+    "description": "Foldable Magnetic Standing Pen Case crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000124",
+        "sku": "PD-063-1",
+        "title": "Matcha / Standard",
+        "pricePkr": "1680.00",
+        "color": "Matcha",
+        "size": "Standard",
+        "stock": 24,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000125",
+        "sku": "PD-063-2",
+        "title": "Oatmeal / Standard",
+        "pricePkr": "1780.00",
+        "color": "Oatmeal",
+        "size": "Standard",
+        "stock": 29,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000079",
+    "tenantIndex": 1,
+    "categorySlug": "pencil-cases",
+    "name": "Fluffy Cloud Corduroy Pencil Pouch",
+    "slug": "fluffy-cloud-corduroy-pencil-pouch",
+    "imageKey": "fluffy-cloud-corduroy-pencil-pouch",
+    "description": "Fluffy Cloud Corduroy Pencil Pouch crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000126",
+        "sku": "KC-064-1",
+        "title": "White / Large",
+        "pricePkr": "1290.00",
+        "color": "White",
+        "size": "Large",
+        "stock": 31,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000127",
+        "sku": "KC-064-2",
+        "title": "Sky Blue / Large",
+        "pricePkr": "1390.00",
+        "color": "Sky Blue",
+        "size": "Large",
+        "stock": 36,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000080",
+    "tenantIndex": 0,
+    "categorySlug": "planners",
+    "name": "Habit & Wellness Reflection Journal",
+    "slug": "habit-wellness-reflection-journal",
+    "imageKey": "habit-wellness-reflection-journal",
+    "description": "Habit & Wellness Reflection Journal crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000128",
+        "sku": "PP-065-1",
+        "title": "Sage / A5",
+        "pricePkr": "1750.00",
+        "color": "Sage",
+        "size": "A5",
+        "stock": 38,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000129",
+        "sku": "PP-065-2",
+        "title": "Terracotta / A5",
+        "pricePkr": "1850.00",
+        "color": "Terracotta",
+        "size": "A5",
+        "stock": 43,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000081",
+    "tenantIndex": 1,
+    "categorySlug": "planners",
+    "name": "Cute Bear Undated Weekly Desk Pad",
+    "slug": "cute-bear-undated-weekly-desk-pad",
+    "imageKey": "cute-bear-undated-weekly-desk-pad",
+    "description": "Cute Bear Undated Weekly Desk Pad crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000130",
+        "sku": "KC-066-1",
+        "title": "Butter / B5",
+        "pricePkr": "790.00",
+        "color": "Butter",
+        "size": "B5",
+        "stock": 45,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000131",
+        "sku": "KC-066-2",
+        "title": "Peach / B5",
+        "pricePkr": "890.00",
+        "color": "Peach",
+        "size": "B5",
+        "stock": 50,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000082",
+    "tenantIndex": 2,
+    "categorySlug": "planners",
+    "name": "Executive Linen 2026 Goal Planner",
+    "slug": "executive-linen-2026-goal-planner",
+    "imageKey": "executive-linen-2026-goal-planner",
+    "description": "Executive Linen 2026 Goal Planner crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000132",
+        "sku": "IB-067-1",
+        "title": "Navy / A5",
+        "pricePkr": "2850.00",
+        "color": "Navy",
+        "size": "A5",
+        "stock": 52,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000133",
+        "sku": "IB-067-2",
+        "title": "Forest Green / A5",
+        "pricePkr": "2950.00",
+        "color": "Forest Green",
+        "size": "A5",
+        "stock": 57,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000083",
+    "tenantIndex": 3,
+    "categorySlug": "planners",
+    "name": "Exam & Assignment Tracker Book",
+    "slug": "exam-assignment-tracker-book",
+    "imageKey": "exam-assignment-tracker-book",
+    "description": "Exam & Assignment Tracker Book crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000134",
+        "sku": "PD-068-1",
+        "title": "Lilac / B5",
+        "pricePkr": "1350.00",
+        "color": "Lilac",
+        "size": "B5",
+        "stock": 59,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000135",
+        "sku": "PD-068-2",
+        "title": "Sky / B5",
+        "pricePkr": "1450.00",
+        "color": "Sky",
+        "size": "B5",
+        "stock": 64,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000084",
+    "tenantIndex": 1,
+    "categorySlug": "planners",
+    "name": "Kawaii Meal & Budget Mini Planner",
+    "slug": "kawaii-meal-budget-mini-planner",
+    "imageKey": "kawaii-meal-budget-mini-planner",
+    "description": "Kawaii Meal & Budget Mini Planner crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000136",
+        "sku": "KC-069-1",
+        "title": "Pink / A6",
+        "pricePkr": "680.00",
+        "color": "Pink",
+        "size": "A6",
+        "stock": 66,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000137",
+        "sku": "KC-069-2",
+        "title": "Mint / A6",
+        "pricePkr": "780.00",
+        "color": "Mint",
+        "size": "A6",
+        "stock": 71,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000085",
+    "tenantIndex": 2,
+    "categorySlug": "planners",
+    "name": "Magnetic Acrylic Fridge Monthly Pad",
+    "slug": "magnetic-acrylic-fridge-monthly-pad",
+    "imageKey": "magnetic-acrylic-fridge-monthly-pad",
+    "description": "Magnetic Acrylic Fridge Monthly Pad crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000138",
+        "sku": "IB-070-1",
+        "title": "Clear / A3",
+        "pricePkr": "1950.00",
+        "color": "Clear",
+        "size": "A3",
+        "stock": 73,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000086",
+    "tenantIndex": 0,
+    "categorySlug": "sticky-notes",
+    "name": "Pastel Gradient Memo Sticky Pad",
+    "slug": "pastel-gradient-memo-sticky-pad",
+    "imageKey": "pastel-gradient-memo-sticky-pad",
+    "description": "Pastel Gradient Memo Sticky Pad crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000139",
+        "sku": "PP-071-1",
+        "title": "Sunset / 100-Sheets",
+        "pricePkr": "380.00",
+        "color": "Sunset",
+        "size": "100-Sheets",
+        "stock": 80,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000140",
+        "sku": "PP-071-2",
+        "title": "Ocean / 100-Sheets",
+        "pricePkr": "480.00",
+        "color": "Ocean",
+        "size": "100-Sheets",
+        "stock": 85,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000087",
+    "tenantIndex": 1,
+    "categorySlug": "sticky-notes",
+    "name": "Sleeping Kitty Die-Cut Sticky Notes",
+    "slug": "sleeping-kitty-die-cut-sticky-notes",
+    "imageKey": "sleeping-kitty-die-cut-sticky-notes",
+    "description": "Sleeping Kitty Die-Cut Sticky Notes crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000141",
+        "sku": "KC-072-1",
+        "title": "Calico / 80-Sheets",
+        "pricePkr": "340.00",
+        "color": "Calico",
+        "size": "80-Sheets",
+        "stock": 87,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000142",
+        "sku": "KC-072-2",
+        "title": "Tabby / 80-Sheets",
+        "pricePkr": "440.00",
+        "color": "Tabby",
+        "size": "80-Sheets",
+        "stock": 92,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000088",
+    "tenantIndex": 2,
+    "categorySlug": "sticky-notes",
+    "name": "Kraft & Black Ink Memo Sticky Pad",
+    "slug": "kraft-black-ink-memo-sticky-pad",
+    "imageKey": "kraft-black-ink-memo-sticky-pad",
+    "description": "Kraft & Black Ink Memo Sticky Pad crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000143",
+        "sku": "IB-073-1",
+        "title": "Kraft / 76x76mm",
+        "pricePkr": "450.00",
+        "color": "Kraft",
+        "size": "76x76mm",
+        "stock": 94,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000144",
+        "sku": "IB-073-2",
+        "title": "Black / 76x76mm",
+        "pricePkr": "550.00",
+        "color": "Black",
+        "size": "76x76mm",
+        "stock": 99,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000089",
+    "tenantIndex": 3,
+    "categorySlug": "sticky-notes",
+    "name": "Checklist To-Do Sticky Note Stack",
+    "slug": "checklist-to-do-sticky-note-stack",
+    "imageKey": "checklist-to-do-sticky-note-stack",
+    "description": "Checklist To-Do Sticky Note Stack crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000145",
+        "sku": "PD-074-1",
+        "title": "Morandi / 150-Sheets",
+        "pricePkr": "420.00",
+        "color": "Morandi",
+        "size": "150-Sheets",
+        "stock": 16,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000146",
+        "sku": "PD-074-2",
+        "title": "Pastel / 150-Sheets",
+        "pricePkr": "520.00",
+        "color": "Pastel",
+        "size": "150-Sheets",
+        "stock": 21,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000090",
+    "tenantIndex": 0,
+    "categorySlug": "sticky-notes",
+    "name": "Sakura Petal Shaped Sticky Flags",
+    "slug": "sakura-petal-shaped-sticky-flags",
+    "imageKey": "sakura-petal-shaped-sticky-flags",
+    "description": "Sakura Petal Shaped Sticky Flags crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000147",
+        "sku": "PP-075-1",
+        "title": "Cherry Pink / 200-Flags",
+        "pricePkr": "320.00",
+        "color": "Cherry Pink",
+        "size": "200-Flags",
+        "stock": 23,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000091",
+    "tenantIndex": 3,
+    "categorySlug": "sticky-notes",
+    "name": "Weekly Kanban Sticky Note Set",
+    "slug": "weekly-kanban-sticky-note-set",
+    "imageKey": "weekly-kanban-sticky-note-set",
+    "description": "Weekly Kanban Sticky Note Set crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000148",
+        "sku": "PD-076-1",
+        "title": "Pastel 4-Pack / 4-Pads",
+        "pricePkr": "650.00",
+        "color": "Pastel 4-Pack",
+        "size": "4-Pads",
+        "stock": 30,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000092",
+    "tenantIndex": 0,
+    "categorySlug": "art-supplies",
+    "name": "Kneaded Eraser & Blending Stump Kit",
+    "slug": "kneaded-eraser-blending-stump-kit",
+    "imageKey": "kneaded-eraser-blending-stump-kit",
+    "description": "Kneaded Eraser & Blending Stump Kit crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000149",
+        "sku": "PP-077-1",
+        "title": "Grey / 8-Piece",
+        "pricePkr": "580.00",
+        "color": "Grey",
+        "size": "8-Piece",
+        "stock": 37,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000093",
+    "tenantIndex": 1,
+    "categorySlug": "art-supplies",
+    "name": "Refillable Water Brush Pen Trio",
+    "slug": "refillable-water-brush-pen-trio",
+    "imageKey": "refillable-water-brush-pen-trio",
+    "description": "Refillable Water Brush Pen Trio crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000150",
+        "sku": "KC-078-1",
+        "title": "Clear / S/M/L",
+        "pricePkr": "690.00",
+        "color": "Clear",
+        "size": "S/M/L",
+        "stock": 44,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000094",
+    "tenantIndex": 2,
+    "categorySlug": "art-supplies",
+    "name": "Gold & Copper Metallic Ink Bottle",
+    "slug": "gold-copper-metallic-ink-bottle",
+    "imageKey": "gold-copper-metallic-ink-bottle",
+    "description": "Gold & Copper Metallic Ink Bottle crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000151",
+        "sku": "IB-079-1",
+        "title": "24K Gold / 30ml",
+        "pricePkr": "1490.00",
+        "color": "24K Gold",
+        "size": "30ml",
+        "stock": 51,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000152",
+        "sku": "IB-079-2",
+        "title": "Rose Copper / 30ml",
+        "pricePkr": "1590.00",
+        "color": "Rose Copper",
+        "size": "30ml",
+        "stock": 56,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000095",
+    "tenantIndex": 3,
+    "categorySlug": "art-supplies",
+    "name": "Dual-Tip Alcohol Sketch Markers (36)",
+    "slug": "dual-tip-alcohol-sketch-markers-36",
+    "imageKey": "dual-tip-alcohol-sketch-markers-36",
+    "description": "Dual-Tip Alcohol Sketch Markers (36) crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000153",
+        "sku": "PD-080-1",
+        "title": "Pastel 36 / 36-Pack",
+        "pricePkr": "3890.00",
+        "color": "Pastel 36",
+        "size": "36-Pack",
+        "stock": 58,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000154",
+        "sku": "PD-080-2",
+        "title": "Basic 36 / 36-Pack",
+        "pricePkr": "3990.00",
+        "color": "Basic 36",
+        "size": "36-Pack",
+        "stock": 63,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000096",
+    "tenantIndex": 3,
+    "categorySlug": "art-supplies",
+    "name": "Soft Pastel Oil Crayons (24 Shades)",
+    "slug": "soft-pastel-oil-crayons-24-shades",
+    "imageKey": "soft-pastel-oil-crayons-24-shades",
+    "description": "Soft Pastel Oil Crayons (24 Shades) crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000155",
+        "sku": "PD-081-1",
+        "title": "24-Shades / 24-Pack",
+        "pricePkr": "1320.00",
+        "color": "24-Shades",
+        "size": "24-Pack",
+        "stock": 65,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000097",
+    "tenantIndex": 0,
+    "categorySlug": "desk-organizers",
+    "name": "Rotating 360 Pastel Pen Caddy",
+    "slug": "rotating-360-pastel-pen-caddy",
+    "imageKey": "rotating-360-pastel-pen-caddy",
+    "description": "Rotating 360 Pastel Pen Caddy crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000156",
+        "sku": "PP-082-1",
+        "title": "Cream / 5-Slot",
+        "pricePkr": "1490.00",
+        "color": "Cream",
+        "size": "5-Slot",
+        "stock": 72,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000157",
+        "sku": "PP-082-2",
+        "title": "Blush Pink / 5-Slot",
+        "pricePkr": "1590.00",
+        "color": "Blush Pink",
+        "size": "5-Slot",
+        "stock": 77,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000158",
+        "sku": "PP-082-3",
+        "title": "Sage / 5-Slot",
+        "pricePkr": "1690.00",
+        "color": "Sage",
+        "size": "5-Slot",
+        "stock": 82,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000098",
+    "tenantIndex": 1,
+    "categorySlug": "desk-organizers",
+    "name": "Rabbit Ear Desk Phone & Pen Stand",
+    "slug": "rabbit-ear-desk-phone-pen-stand",
+    "imageKey": "rabbit-ear-desk-phone-pen-stand",
+    "description": "Rabbit Ear Desk Phone & Pen Stand crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000159",
+        "sku": "KC-083-1",
+        "title": "White / Standard",
+        "pricePkr": "950.00",
+        "color": "White",
+        "size": "Standard",
+        "stock": 79,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000160",
+        "sku": "KC-083-2",
+        "title": "Pink / Standard",
+        "pricePkr": "1050.00",
+        "color": "Pink",
+        "size": "Standard",
+        "stock": 84,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000099",
+    "tenantIndex": 2,
+    "categorySlug": "desk-organizers",
+    "name": "Bamboo & Felt Modular Desk Tray",
+    "slug": "bamboo-felt-modular-desk-tray",
+    "imageKey": "bamboo-felt-modular-desk-tray",
+    "description": "Bamboo & Felt Modular Desk Tray crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000161",
+        "sku": "IB-084-1",
+        "title": "Natural Bamboo / 3-Piece",
+        "pricePkr": "2250.00",
+        "color": "Natural Bamboo",
+        "size": "3-Piece",
+        "stock": 86,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000100",
+    "tenantIndex": 3,
+    "categorySlug": "desk-organizers",
+    "name": "Stackable Washi Tape Dispenser Box",
+    "slug": "stackable-washi-tape-dispenser-box",
+    "imageKey": "stackable-washi-tape-dispenser-box",
+    "description": "Stackable Washi Tape Dispenser Box crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000162",
+        "sku": "PD-085-1",
+        "title": "Clear / Standard",
+        "pricePkr": "1150.00",
+        "color": "Clear",
+        "size": "Standard",
+        "stock": 93,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000163",
+        "sku": "PD-085-2",
+        "title": "Milk White / Standard",
+        "pricePkr": "1250.00",
+        "color": "Milk White",
+        "size": "Standard",
+        "stock": 98,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000101",
+    "tenantIndex": 0,
+    "categorySlug": "desk-organizers",
+    "name": "Rose Gold Wire File & Mail Rack",
+    "slug": "rose-gold-wire-file-mail-rack",
+    "imageKey": "rose-gold-wire-file-mail-rack",
+    "description": "Rose Gold Wire File & Mail Rack crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000164",
+        "sku": "PP-086-1",
+        "title": "Rose Gold / 3-Section",
+        "pricePkr": "1890.00",
+        "color": "Rose Gold",
+        "size": "3-Section",
+        "stock": 15,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000165",
+        "sku": "PP-086-2",
+        "title": "Champagne / 3-Section",
+        "pricePkr": "1990.00",
+        "color": "Champagne",
+        "size": "3-Section",
+        "stock": 20,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000102",
+    "tenantIndex": 3,
+    "categorySlug": "desk-organizers",
+    "name": "Pastel Pegboard Desk Shelf Kit",
+    "slug": "pastel-pegboard-desk-shelf-kit",
+    "imageKey": "pastel-pegboard-desk-shelf-kit",
+    "description": "Pastel Pegboard Desk Shelf Kit crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000166",
+        "sku": "PD-087-1",
+        "title": "Cream / 40x30cm",
+        "pricePkr": "3150.00",
+        "color": "Cream",
+        "size": "40x30cm",
+        "stock": 22,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000167",
+        "sku": "PD-087-2",
+        "title": "Mint / 40x30cm",
+        "pricePkr": "3250.00",
+        "color": "Mint",
+        "size": "40x30cm",
+        "stock": 27,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000103",
+    "tenantIndex": 0,
+    "categorySlug": "gift-sets",
+    "name": "Sakura Journaling Dream Gift Box",
+    "slug": "sakura-journaling-dream-gift-box",
+    "imageKey": "sakura-journaling-dream-gift-box",
+    "description": "Sakura Journaling Dream Gift Box crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000168",
+        "sku": "PP-088-1",
+        "title": "Sakura Pink / 7-Piece Set",
+        "pricePkr": "3450.00",
+        "color": "Sakura Pink",
+        "size": "7-Piece Set",
+        "stock": 29,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000104",
+    "tenantIndex": 1,
+    "categorySlug": "gift-sets",
+    "name": "Kawaii Back-to-School Pastel Bundle",
+    "slug": "kawaii-back-to-school-pastel-bundle",
+    "imageKey": "kawaii-back-to-school-pastel-bundle",
+    "description": "Kawaii Back-to-School Pastel Bundle crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": true,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000169",
+        "sku": "KC-089-1",
+        "title": "Pastel Mix / 10-Piece Set",
+        "pricePkr": "2650.00",
+        "color": "Pastel Mix",
+        "size": "10-Piece Set",
+        "stock": 36,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000170",
+        "sku": "KC-089-2",
+        "title": "Mint Mix / 10-Piece Set",
+        "pricePkr": "2750.00",
+        "color": "Mint Mix",
+        "size": "10-Piece Set",
+        "stock": 41,
+        "lowStockThreshold": 5
+      }
+    ]
+  },
+  {
+    "id": "50000000-0000-4000-8000-000000000105",
+    "tenantIndex": 2,
+    "categorySlug": "gift-sets",
+    "name": "Wax Seal & Vintage Letter Kit",
+    "slug": "wax-seal-vintage-letter-kit",
+    "imageKey": "wax-seal-vintage-letter-kit",
+    "description": "Wax Seal & Vintage Letter Kit crafted for stationery lovers in Pakistan. Pastel aesthetic finish and reliable everyday quality.",
+    "status": "published",
+    "isBestseller": false,
+    "variants": [
+      {
+        "id": "60000000-0000-4000-8000-000000000171",
+        "sku": "IB-090-1",
+        "title": "Burgundy / Deluxe Box",
+        "pricePkr": "3950.00",
+        "color": "Burgundy",
+        "size": "Deluxe Box",
+        "stock": 43,
+        "lowStockThreshold": 5
+      },
+      {
+        "id": "60000000-0000-4000-8000-000000000172",
+        "sku": "IB-090-2",
+        "title": "Emerald / Deluxe Box",
+        "pricePkr": "4050.00",
+        "color": "Emerald",
+        "size": "Deluxe Box",
+        "stock": 48,
+        "lowStockThreshold": 5
+      }
+    ]
+  }
+]

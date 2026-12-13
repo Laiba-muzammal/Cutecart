@@ -1,7 +1,10 @@
 User-agent: *
 Allow: /
+Disallow: /seller
 Disallow: /admin
 Disallow: /checkout
 Disallow: /cart
+Disallow: /api/
 
-Sitemap: https://YOUR-DOMAIN/sitemap.xml
+# Replace with the production domain at deploy time (M1)
+Sitemap: http://localhost:5000/sitemap.xml

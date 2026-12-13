@@ -13,11 +13,18 @@ import { createAdminRouter } from './modules/auth/admin.routes.js';
 import { optionalAuth } from './modules/auth/auth.middleware.js';
 import { csrfOriginGuard } from './modules/auth/csrf.middleware.js';
 import { createSearchRouter } from './modules/search/search.routes.js';
+import { createCatalogueRouter } from './modules/catalogue/catalogue.routes.js';
+import { generateSitemapXml } from './modules/catalogue/catalogue.service.js';
+import { createInventoryRouter } from './modules/inventory/inventory.routes.js';
+import { createSellerProductsRouter } from './modules/sellerProducts/sellerProducts.routes.js';
+import { createWishlistRouter } from './modules/wishlist/wishlist.routes.js';
+import { createReviewsRouter } from './modules/reviews/reviews.routes.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const packageJson = JSON.parse(readFileSync(resolve(__dirname, '../package.json'), 'utf8'));
 export function createApp({ appPool } = {}) {
   const app = express();
+  app.set('etag', 'weak');
   app.disable('x-powered-by');
   app.use(helmet());
   app.use(requestLogger);
@@ -60,6 +67,19 @@ export function createApp({ appPool } = {}) {
     }
   });
 
+  app.get('/sitemap.xml', async (_req, res) => {
+    try {
+      const dbPool = appPool || getAppPool();
+      const baseUrl = process.env.FRONTEND_BASE_URL || 'http://localhost:5173';
+      const xml = await generateSitemapXml(dbPool, baseUrl);
+      res.set('Content-Type', 'application/xml; charset=utf-8');
+      res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+      return res.status(200).send(xml);
+    } catch {
+      return res.status(500).type('text/plain').send('Failed to generate sitemap');
+    }
+  });
+
   const authLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
     limit: 10,
@@ -70,7 +90,15 @@ export function createApp({ appPool } = {}) {
   app.use('/api/v1/auth/register', authLimiter);
   app.use('/api/v1/auth', createAuthRouter({ pool: appPool }));
   app.use('/api/v1/admin', createAdminRouter({ pool: appPool }));
+
+  // Mount search before /api/v1 catalogue so /products/search is never treated as /products/:id
   app.use('/api/v1/products/search', createSearchRouter({ pool: appPool }));
+  // Seller routes before the generic /api/v1 catalogue router
+  app.use('/api/v1/seller/products', createSellerProductsRouter({ pool: appPool }));
+  app.use('/api/v1/wishlist', createWishlistRouter({ pool: appPool }));
+  app.use('/api/v1', createReviewsRouter({ pool: appPool }));
+  app.use('/api/v1', createCatalogueRouter({ pool: appPool }));
+  app.use('/api/v1/inventory', createInventoryRouter({ pool: appPool }));
 
   app.use((_req, res) => {
     res.status(404).json({

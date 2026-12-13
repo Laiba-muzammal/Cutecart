@@ -1,63 +1,102 @@
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { ProductCard } from "@/components/ProductCard";
-import { products, categories } from "@/data/products";
-import { useState, useMemo } from "react";
-import { Search, SlidersHorizontal, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { Search, SlidersHorizontal, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
+import { fetchCategories, fetchProducts } from "@/lib/api";
+import { usePageMeta } from "@/lib/usePageMeta";
+
+const PAGE_SIZE = 12;
 
 const Shop = () => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState(null);
-  const [priceRange, setPriceRange] = useState([0, 50]);
-  const [sortBy, setSortBy] = useState("default");
+  usePageMeta({
+    title: "Shop Stationery | CuteCart",
+    description:
+      "Browse 90+ cute stationery products in PKR across independent Pakistani stores.",
+  });
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchInput, setSearchInput] = useState(searchParams.get("q") || "");
+  const [debouncedQuery, setDebouncedQuery] = useState(searchParams.get("q") || "");
+  const selectedCategory = searchParams.get("category") || null;
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [inStockOnly, setInStockOnly] = useState(false);
+  const [sortBy, setSortBy] = useState(searchParams.get("sort") || "featured");
+  const [page, setPage] = useState(1);
   const [showFilters, setShowFilters] = useState(false);
 
-  const filteredProducts = useMemo(() => {
-    let result = [...products];
+  const bestsellerOnly = searchParams.get("filter") === "bestseller";
 
-    // Search filter
-    if (searchQuery) {
-      result = result.filter(
-        (p) =>
-          p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.category.toLowerCase().includes(searchQuery.toLowerCase())
-      );
-    }
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchInput);
+      setPage(1);
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
-    // Category filter
-    if (selectedCategory) {
-      result = result.filter((p) => p.category === selectedCategory);
-    }
+  const categoriesQuery = useQuery({
+    queryKey: ["categories"],
+    queryFn: fetchCategories,
+  });
 
-    // Price filter
-    result = result.filter(
-      (p) => p.price >= priceRange[0] && p.price <= priceRange[1]
-    );
+  const productsQuery = useQuery({
+    queryKey: [
+      "products",
+      {
+        q: debouncedQuery,
+        category: selectedCategory,
+        minPrice,
+        maxPrice,
+        inStock: inStockOnly ? "true" : undefined,
+        bestseller: bestsellerOnly ? "true" : undefined,
+        sort: sortBy,
+        page,
+        pageSize: PAGE_SIZE,
+      },
+    ],
+    queryFn: () =>
+      fetchProducts({
+        q: debouncedQuery || undefined,
+        category: selectedCategory || undefined,
+        minPrice: minPrice || undefined,
+        maxPrice: maxPrice || undefined,
+        inStock: inStockOnly ? "true" : undefined,
+        bestseller: bestsellerOnly ? "true" : undefined,
+        sort: sortBy,
+        page,
+        pageSize: PAGE_SIZE,
+      }),
+    keepPreviousData: true,
+  });
 
-    // Sort
-    switch (sortBy) {
-      case "price-low":
-        result.sort((a, b) => a.price - b.price);
-        break;
-      case "price-high":
-        result.sort((a, b) => b.price - a.price);
-        break;
-      case "name":
-        result.sort((a, b) => a.name.localeCompare(b.name));
-        break;
-    }
+  const categories = categoriesQuery.data?.data || [];
+  const products = productsQuery.data?.data || [];
+  const meta = productsQuery.data?.meta || { page: 1, totalPages: 1, total: 0 };
 
-    return result;
-  }, [searchQuery, selectedCategory, priceRange, sortBy]);
+  const handleCategoryToggle = (slug) => {
+    const next = selectedCategory === slug ? null : slug;
+    setPage(1);
+    const nextParams = new URLSearchParams(searchParams);
+    if (next) nextParams.set("category", next);
+    else nextParams.delete("category");
+    setSearchParams(nextParams, { replace: true });
+  };
 
   const clearFilters = () => {
-    setSearchQuery("");
-    setSelectedCategory(null);
-    setPriceRange([0, 50]);
-    setSortBy("default");
+    setSearchInput("");
+    setDebouncedQuery("");
+    setMinPrice("");
+    setMaxPrice("");
+    setInStockOnly(false);
+    setSortBy("featured");
+    setPage(1);
+    setSearchParams({}, { replace: true });
   };
 
   return (
@@ -66,7 +105,6 @@ const Shop = () => {
 
       <main className="flex-1 py-8 px-4">
         <div className="container mx-auto">
-          {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -76,7 +114,7 @@ const Shop = () => {
               Our <span className="text-gradient">Collection</span> ✨
             </h1>
             <p className="text-muted-foreground">
-              Discover adorable stationery for every occasion
+              Discover adorable stationery across Pakistan (prices in PKR)
             </p>
           </motion.div>
 
@@ -85,9 +123,9 @@ const Shop = () => {
             <div className="relative flex-1">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search products..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search notebooks, gel pens, stickers..."
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
                 className="pl-10 rounded-xl"
               />
             </div>
@@ -101,14 +139,25 @@ const Shop = () => {
                 Filters
               </Button>
               <select
+                aria-label="Sort products"
                 value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
+                onChange={(e) => {
+                  const nextSort = e.target.value;
+                  setSortBy(nextSort);
+                  setPage(1);
+                  const nextParams = new URLSearchParams(searchParams);
+                  if (nextSort && nextSort !== "featured") nextParams.set("sort", nextSort);
+                  else nextParams.delete("sort");
+                  setSearchParams(nextParams, { replace: true });
+                }}
                 className="px-4 py-2 rounded-xl border border-input bg-background text-sm"
               >
-                <option value="default">Sort by</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
-                <option value="name">Name A-Z</option>
+                <option value="featured">Featured</option>
+                <option value="newest">Newest</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="name_asc">Name A-Z</option>
+                <option value="name_desc">Name Z-A</option>
               </select>
             </div>
           </div>
@@ -120,7 +169,7 @@ const Shop = () => {
                 initial={{ opacity: 0, height: 0 }}
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
-                className="mb-8 p-6 rounded-2xl bg-card shadow-card"
+                className="mb-8 p-6 rounded-2xl bg-card shadow-card overflow-hidden"
               >
                 <div className="flex justify-between items-center mb-4">
                   <h3 className="font-semibold">Filters</h3>
@@ -129,21 +178,18 @@ const Shop = () => {
                   </Button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {/* Categories */}
-                  <div>
+                  <div className="md:col-span-2">
                     <p className="text-sm font-medium mb-3">Category</p>
                     <div className="flex flex-wrap gap-2">
                       {categories.map((cat) => (
                         <button
                           key={cat.id}
-                          onClick={() =>
-                            setSelectedCategory(
-                              selectedCategory === cat.name ? null : cat.name
-                            )
-                          }
+                          type="button"
+                          onClick={() => handleCategoryToggle(cat.slug)}
                           className={`px-3 py-1.5 rounded-full text-sm transition-all ${
-                            selectedCategory === cat.name
+                            selectedCategory === cat.slug
                               ? "bg-primary text-primary-foreground"
                               : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
                           }`}
@@ -154,72 +200,119 @@ const Shop = () => {
                     </div>
                   </div>
 
-                  {/* Price Range */}
-                  <div>
-                    <p className="text-sm font-medium mb-3">
-                      Price Range: ${priceRange[0]} - ${priceRange[1]}
-                    </p>
-                    <input
-                      type="range"
-                      min="0"
-                      max="50"
-                      value={priceRange[1]}
-                      onChange={(e) =>
-                        setPriceRange([priceRange[0], parseInt(e.target.value)])
-                      }
-                      className="w-full accent-primary"
-                    />
+                  {/* Price & Stock */}
+                  <div className="space-y-3">
+                    <p className="text-sm font-medium">Price Range (PKR)</p>
+                    <div className="flex items-center gap-2">
+                      <Input
+                        type="number"
+                        min="0"
+                        placeholder="Min PKR"
+                        value={minPrice}
+                        onChange={(e) => {
+                          setMinPrice(e.target.value);
+                          setPage(1);
+                        }}
+                      />
+                      <span className="text-muted-foreground">-</span>
+                      <Input
+                        type="number"
+                        min="0"
+                        placeholder="Max PKR"
+                        value={maxPrice}
+                        onChange={(e) => {
+                          setMaxPrice(e.target.value);
+                          setPage(1);
+                        }}
+                      />
+                    </div>
+                    <label className="flex items-center gap-2 text-sm cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={inStockOnly}
+                        onChange={(e) => {
+                          setInStockOnly(e.target.checked);
+                          setPage(1);
+                        }}
+                        className="rounded"
+                      />
+                      In stock only
+                    </label>
                   </div>
                 </div>
               </motion.div>
             )}
           </AnimatePresence>
 
-          {/* Active Filters */}
-          {(selectedCategory || searchQuery) && (
-            <div className="flex gap-2 mb-6 flex-wrap">
-              {selectedCategory && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary text-sm">
-                  {selectedCategory}
-                  <button onClick={() => setSelectedCategory(null)}>
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
-              )}
-              {searchQuery && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-secondary text-sm">
-                  "{searchQuery}"
-                  <button onClick={() => setSearchQuery("")}>
-                    <X className="h-3 w-3" />
-                  </button>
-                </span>
-              )}
+          {/* Status & Results */}
+          {productsQuery.isLoading ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {Array.from({ length: 8 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="h-80 rounded-2xl bg-secondary/60 animate-pulse"
+                />
+              ))}
             </div>
-          )}
-
-          {/* Results count */}
-          <p className="text-sm text-muted-foreground mb-6">
-            Showing {filteredProducts.length} products
-          </p>
-
-          {/* Products Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {filteredProducts.map((product, index) => (
-              <ProductCard key={product.id} product={product} index={index} />
-            ))}
-          </div>
-
-          {filteredProducts.length === 0 && (
-            <div className="text-center py-16">
-              <p className="text-4xl mb-4">😢</p>
-              <h3 className="text-xl font-semibold mb-2">No products found</h3>
-              <p className="text-muted-foreground">
-                Try adjusting your search or filters
+          ) : productsQuery.isError ? (
+            <div className="text-center py-16 rounded-2xl bg-card p-8 shadow-card">
+              <p className="text-destructive font-semibold mb-2">
+                Could not load products
               </p>
-              <Button variant="outline" onClick={clearFilters} className="mt-4">
+              <p className="text-sm text-muted-foreground mb-4">
+                {productsQuery.error?.message || "Please check if the backend server is running."}
+              </p>
+              <Button onClick={() => productsQuery.refetch()}>Try Again</Button>
+            </div>
+          ) : products.length === 0 ? (
+            <div className="text-center py-16 rounded-2xl bg-card p-8 shadow-card">
+              <p className="text-lg font-semibold mb-2">No stationery found</p>
+              <p className="text-sm text-muted-foreground mb-4">
+                Try adjusting your search or clearing the active filters.
+              </p>
+              <Button variant="outline" onClick={clearFilters}>
                 Clear Filters
               </Button>
             </div>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground mb-4">
+                Showing {products.length} of {meta.total} products
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                {products.map((product, index) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    index={index}
+                    eager={index === 0 && page === 1}
+                  />
+                ))}
+              </div>
+
+              {/* Pagination */}
+              {meta.totalPages > 1 && (
+                <div className="flex items-center justify-center gap-4 mt-10">
+                  <Button
+                    variant="outline"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  >
+                    <ChevronLeft className="h-4 w-4 mr-1" /> Previous
+                  </Button>
+                  <span className="text-sm text-muted-foreground">
+                    Page {meta.page} of {meta.totalPages}
+                  </span>
+                  <Button
+                    variant="outline"
+                    disabled={page >= meta.totalPages}
+                    onClick={() => setPage((p) => Math.min(meta.totalPages, p + 1))}
+                  >
+                    Next <ChevronRight className="h-4 w-4 ml-1" />
+                  </Button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </main>

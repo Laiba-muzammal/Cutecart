@@ -3,15 +3,39 @@ import { Footer } from "@/components/Footer";
 import { HeroSection } from "@/components/HeroSection";
 import { ProductCard } from "@/components/ProductCard";
 import { CategoryCard } from "@/components/CategoryCard";
-import { products, categories } from "@/data/products";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Sparkles, Heart, Truck, RefreshCw } from "lucide-react";
 import { motion } from "framer-motion";
+import { fetchCategories, fetchProducts } from "@/lib/api";
+import { usePageMeta } from "@/lib/usePageMeta";
 
 const Index = () => {
-  const featuredProducts = products.filter((p) => p.isBestseller).slice(0, 4);
-  const newProducts = products.filter((p) => p.isNew).slice(0, 4);
+  usePageMeta({
+    title: "CuteCart — Pastel & Aesthetic Stationery Marketplace",
+    description:
+      "Shop curated notebooks, gel pens, planners, stickers, and desk accessories in PKR from independent Pakistani stores.",
+    image: "/assets/hero-stationery.jpg",
+  });
+  const categoriesQuery = useQuery({
+    queryKey: ["categories"],
+    queryFn: fetchCategories,
+  });
+
+  const bestsellersQuery = useQuery({
+    queryKey: ["products", { bestseller: "true", sort: "featured", pageSize: 4 }],
+    queryFn: () => fetchProducts({ bestseller: "true", sort: "featured", pageSize: 4 }),
+  });
+
+  const newestQuery = useQuery({
+    queryKey: ["products", { sort: "featured", pageSize: 4 }],
+    queryFn: () => fetchProducts({ sort: "featured", pageSize: 4 }),
+  });
+
+  const categories = (categoriesQuery.data?.data || []).slice(0, 6);
+  const featuredProducts = bestsellersQuery.data?.data || [];
+  const newProducts = newestQuery.data?.data || [];
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -178,15 +202,15 @@ const Index = () => {
               
               <Sparkles className="h-10 w-10 text-primary mx-auto mb-4" />
               <h2 className="text-3xl md:text-4xl font-bold mb-4">
-                Create Your <span className="text-gradient">Dream</span> Notebook
+                Curated <span className="text-gradient">Mood Boards</span> ✨
               </h2>
               <p className="text-muted-foreground max-w-lg mx-auto mb-8">
-                Design your own personalized notebook with custom covers, colors,
-                and add your name or favorite quote!
+                Explore matching pastel stationery bundles across notebooks, pens,
+                planners, and desk accessories!
               </p>
               <Button variant="hero" size="xl" asChild>
-                <Link to="/customize">
-                  Start Customizing
+                <Link to="/mood-board">
+                  Explore Mood Boards
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </Link>
               </Button>
