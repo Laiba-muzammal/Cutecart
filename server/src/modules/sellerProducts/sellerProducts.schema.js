@@ -62,6 +62,14 @@ export const updateSellerProductSchema = z
     status: z.enum(['draft', 'published', 'archived']).optional(),
     imageUrl: z.string().trim().max(500).nullable().optional(),
     isBestseller: z.boolean().optional(),
+    variantId: z.string().regex(UUID_REGEX, 'variantId must be a valid UUID').optional(),
+    pricePkr: z
+      .string({ message: 'pricePkr must be a decimal string like "2500.00"' })
+      .regex(MONEY_REGEX, 'pricePkr must be a decimal string like "2500.00"')
+      .refine((v) => Number(v) > 0, {
+        message: 'pricePkr must be greater than 0.00',
+      })
+      .optional(),
   })
   .refine((data) => Object.keys(data).length > 0, {
     message: 'At least one field must be provided to update',

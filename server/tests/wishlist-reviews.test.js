@@ -1,21 +1,33 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
+import { issueAccessToken } from '../src/modules/auth/auth.service.js';
 import { createTestPools, ensureMigratedAndSeeded, closeTestPools } from './helpers/testDb.js';
 
-// Customer A (Ayesha) has a DELIVERED order for product ...0001 (Sakura Notebook), and NO order for ...0004
-const CUSTOMER_A = {
-  'x-user-id': '30000000-0000-4000-8000-000000000007',
-  'x-role': 'customer',
-  'x-tenant-id': '10000000-0000-4000-8000-000000000001',
-};
+const CUSTOMER_A_ID = '30000000-0000-4000-8000-000000000007';
+const CUSTOMER_B_ID = '30000000-0000-4000-8000-000000000008';
 
-// Customer B (Hamza) has a CONFIRMED (not delivered) order for product ...0004 (Bunny Gel Pen Set)
-const CUSTOMER_B = {
-  'x-user-id': '30000000-0000-4000-8000-000000000008',
-  'x-role': 'customer',
-  'x-tenant-id': '10000000-0000-4000-8000-000000000002',
-};
+const CUSTOMER_A_COOKIE = () =>
+  `access_token=${issueAccessToken({
+    id: CUSTOMER_A_ID,
+    email: 'customer.ayesha@cutecart.pk',
+    full_name: 'Ayesha Noor',
+    email_verified: true,
+    role: 'customer',
+    tenant_id: '10000000-0000-4000-8000-000000000001',
+    store_id: null,
+  })}`;
+
+const CUSTOMER_B_COOKIE = () =>
+  `access_token=${issueAccessToken({
+    id: CUSTOMER_B_ID,
+    email: 'customer.hamza@cutecart.pk',
+    full_name: 'Hamza Raza',
+    email_verified: true,
+    role: 'customer',
+    tenant_id: '10000000-0000-4000-8000-000000000002',
+    store_id: null,
+  })}`;
 
 const PRODUCT_A_ID = '50000000-0000-4000-8000-000000000001';
 const PRODUCT_B_ID = '50000000-0000-4000-8000-000000000004';
@@ -33,12 +45,12 @@ describe('T7.3 — Wishlist & Verified-Buyer Reviews API', () => {
 
   afterAll(async () => {
     await pools.migratorPool.query('DELETE FROM wishlist WHERE user_id IN ($1, $2)', [
-      CUSTOMER_A['x-user-id'],
-      CUSTOMER_B['x-user-id'],
+      CUSTOMER_A_ID,
+      CUSTOMER_B_ID,
     ]);
     await pools.migratorPool.query(
       'DELETE FROM reviews WHERE user_id = $1 AND product_id = $2',
-      [CUSTOMER_A['x-user-id'], PRODUCT_B_ID]
+      [CUSTOMER_A_ID, PRODUCT_B_ID]
     );
     await closeTestPools(pools);
   });
@@ -47,32 +59,32 @@ describe('T7.3 — Wishlist & Verified-Buyer Reviews API', () => {
     // Add by variantId for Customer A
     const addRes = await request(app)
       .post('/api/v1/wishlist')
-      .set(CUSTOMER_A)
+      .set('Cookie', [CUSTOMER_A_COOKIE()])
       .send({ variantId: VARIANT_B_ID });
     expect(addRes.status).toBe(201);
     const wishlistItemId = addRes.body.data.id;
     expect(addRes.body.data.productId).toBe(PRODUCT_B_ID);
 
     // Customer A sees it
-    const listA = await request(app).get('/api/v1/wishlist').set(CUSTOMER_A);
+    const listA = await request(app).get('/api/v1/wishlist').set('Cookie', [CUSTOMER_A_COOKIE()]);
     expect(listA.status).toBe(200);
     expect(listA.body.data.some((w) => w.id === wishlistItemId)).toBe(true);
 
     // Customer B does NOT see Customer A's item and gets 404 when trying to delete it
-    const listB = await request(app).get('/api/v1/wishlist').set(CUSTOMER_B);
+    const listB = await request(app).get('/api/v1/wishlist').set('Cookie', [CUSTOMER_B_COOKIE()]);
     expect(listB.status).toBe(200);
     expect(listB.body.data.some((w) => w.id === wishlistItemId)).toBe(false);
 
     const crossDel = await request(app)
       .delete(`/api/v1/wishlist/${wishlistItemId}`)
-      .set(CUSTOMER_B);
+      .set('Cookie', [CUSTOMER_B_COOKIE()]);
     expect(crossDel.status).toBe(404);
     expect(crossDel.body.error.code).toBe('NOT_FOUND');
 
     // Customer A can delete their own item
     const delA = await request(app)
       .delete(`/api/v1/wishlist/${wishlistItemId}`)
-      .set(CUSTOMER_A);
+      .set('Cookie', [CUSTOMER_A_COOKIE()]);
     expect(delA.status).toBe(200);
     expect(delA.body.data.deleted).toBe(true);
   });
@@ -80,14 +92,14 @@ describe('T7.3 — Wishlist & Verified-Buyer Reviews API', () => {
   it('rejects non-buyer reviews (403) and invalid ratings 0 or 6 (400)', async () => {
     const badRatingZero = await request(app)
       .post(`/api/v1/products/${PRODUCT_A_ID}/reviews`)
-      .set(CUSTOMER_B)
+      .set('Cookie', [CUSTOMER_B_COOKIE()])
       .send({ rating: 0, comment: 'Too low' });
     expect(badRatingZero.status).toBe(400);
     expect(badRatingZero.body.error.code).toBe('VALIDATION_ERROR');
 
     const badRatingSix = await request(app)
       .post(`/api/v1/products/${PRODUCT_A_ID}/reviews`)
-      .set(CUSTOMER_B)
+      .set('Cookie', [CUSTOMER_B_COOKIE()])
       .send({ rating: 6, comment: 'Too high' });
     expect(badRatingSix.status).toBe(400);
     expect(badRatingSix.body.error.code).toBe('VALIDATION_ERROR');
@@ -95,7 +107,7 @@ describe('T7.3 — Wishlist & Verified-Buyer Reviews API', () => {
     // Customer B never bought Product A -> 403
     const nonBuyer = await request(app)
       .post(`/api/v1/products/${PRODUCT_A_ID}/reviews`)
-      .set(CUSTOMER_B)
+      .set('Cookie', [CUSTOMER_B_COOKIE()])
       .send({ rating: 5, comment: 'Never bought this' });
     expect(nonBuyer.status).toBe(403);
     expect(nonBuyer.body.error.code).toBe('FORBIDDEN');
@@ -103,7 +115,7 @@ describe('T7.3 — Wishlist & Verified-Buyer Reviews API', () => {
     // Customer B only has a CONFIRMED (not delivered) order for Product B -> 403
     const notDelivered = await request(app)
       .post(`/api/v1/products/${PRODUCT_B_ID}/reviews`)
-      .set(CUSTOMER_B)
+      .set('Cookie', [CUSTOMER_B_COOKIE()])
       .send({ rating: 5, comment: 'Not delivered yet' });
     expect(notDelivered.status).toBe(403);
   });
@@ -120,7 +132,7 @@ describe('T7.3 — Wishlist & Verified-Buyer Reviews API', () => {
          $2, 'CC-TEST-DELIV-99', 'test-idem-review-99', 'delivered',
          850.00, 0.00, 0.00, 0.00, 850.00, 'PKR', '{"city":"Lahore"}'::jsonb
        ) ON CONFLICT (id) DO NOTHING`,
-      [orderId, CUSTOMER_A['x-user-id']]
+      [orderId, CUSTOMER_A_ID]
     );
     await pools.migratorPool.query(
       `INSERT INTO order_items (
@@ -137,7 +149,7 @@ describe('T7.3 — Wishlist & Verified-Buyer Reviews API', () => {
     try {
       const postRes = await request(app)
         .post(`/api/v1/products/${PRODUCT_B_ID}/reviews`)
-        .set(CUSTOMER_A)
+        .set('Cookie', [CUSTOMER_A_COOKIE()])
         .send({
           rating: 5,
           title: '<b>Smooth</b>',
@@ -152,7 +164,7 @@ describe('T7.3 — Wishlist & Verified-Buyer Reviews API', () => {
       // Second review by same user on same product -> 409 CONFLICT
       const dupRes = await request(app)
         .post(`/api/v1/products/${PRODUCT_B_ID}/reviews`)
-        .set(CUSTOMER_A)
+        .set('Cookie', [CUSTOMER_A_COOKIE()])
         .send({ rating: 4, comment: 'Trying again' });
       expect(dupRes.status).toBe(409);
       expect(dupRes.body.error.code).toBe('CONFLICT');

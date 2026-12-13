@@ -1,3 +1,5 @@
+import { getCsrfToken } from "@/context/AuthContext";
+
 export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "/api/v1"
 ).replace(/\/$/, "");
@@ -55,6 +57,7 @@ async function apiGet(path, params) {
   }
 
   const res = await fetch(url.toString(), {
+    credentials: "include",
     headers: { Accept: "application/json" },
   });
   const body = await res.json().catch(() => ({}));
@@ -83,20 +86,16 @@ export function fetchCategories() {
   return apiGet("/categories");
 }
 
-// Temporary dev-customer headers until M3 real auth is merged
-export const DEV_CUSTOMER_HEADERS = {
-  "x-user-id": "30000000-0000-4000-8000-000000000007",
-  "x-role": "customer",
-  "x-tenant-id": "10000000-0000-4000-8000-000000000001",
-};
-
 async function apiRequest(path, { method = "GET", body, headers = {} } = {}) {
   const url = new URL(`${API_BASE_URL}${path}`, window.location.origin);
+  const csrf = method !== "GET" ? getCsrfToken() : "";
   const res = await fetch(url.toString(), {
     method,
+    credentials: "include",
     headers: {
       Accept: "application/json",
       ...(body ? { "Content-Type": "application/json" } : {}),
+      ...(csrf ? { "x-csrf-token": csrf } : {}),
       ...headers,
     },
     body: body ? JSON.stringify(body) : undefined,
@@ -112,21 +111,19 @@ async function apiRequest(path, { method = "GET", body, headers = {} } = {}) {
 }
 
 export function fetchWishlist() {
-  return apiRequest("/wishlist", { headers: DEV_CUSTOMER_HEADERS });
+  return apiRequest("/wishlist");
 }
 
 export function addWishlistItem(payload) {
   return apiRequest("/wishlist", {
     method: "POST",
     body: payload,
-    headers: DEV_CUSTOMER_HEADERS,
   });
 }
 
 export function removeWishlistItem(wishlistId) {
   return apiRequest(`/wishlist/${encodeURIComponent(wishlistId)}`, {
     method: "DELETE",
-    headers: DEV_CUSTOMER_HEADERS,
   });
 }
 
@@ -138,6 +135,13 @@ export function postProductReview(idOrSlug, payload) {
   return apiRequest(`/products/${encodeURIComponent(idOrSlug)}/reviews`, {
     method: "POST",
     body: payload,
-    headers: DEV_CUSTOMER_HEADERS,
   });
+}
+
+export function fetchOrders() {
+  return apiRequest("/orders");
+}
+
+export function fetchOrderById(id) {
+  return apiRequest(`/orders/${encodeURIComponent(id)}`);
 }

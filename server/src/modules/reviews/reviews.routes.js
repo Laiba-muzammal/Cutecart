@@ -1,6 +1,6 @@
 import express from 'express';
 import { getAppPool } from '../../db/pool.js';
-import { devAuth, requireRole } from '../../middleware/devAuth.js';
+import { requireAuth, requireRole } from '../auth/auth.middleware.js';
 import {
   createReviewSchema,
   listReviewsQuerySchema,
@@ -57,7 +57,7 @@ export function createReviewsRouter({ pool } = {}) {
       res.set('Cache-Control', 'no-store');
       next();
     },
-    devAuth,
+    requireAuth,
     requireRole(['customer']),
     async (req, res) => {
       const paramCheck = productIdOrSlugParamSchema.safeParse(req.params);

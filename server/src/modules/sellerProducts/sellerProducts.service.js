@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { withTenantContext } from '../../db/pool.js';
+import { audit } from '../auth/audit.service.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -250,8 +251,10 @@ export async function createSellerProduct(pool, user, input) {
   });
 }
 
-export async function updateSellerProduct(pool, user, productId, patch) {
-  return withTenantContext(pool, user, async (client) => {
+export async function updateSellerProduct(pool, user, productId, patch, req = null) {
+  let priceChangeMeta = null;
+
+  const result = await withTenantContext(pool, user, async (client) => {
     const sets = [];
     const values = [productId, user.tenantId, user.storeId];
     const add = (val) => {
@@ -283,6 +286,33 @@ export async function updateSellerProduct(pool, user, productId, patch) {
     );
 
     if (rows.length === 0) return null;
+
+    if (patch.pricePkr !== undefined) {
+      const targetVariantRes = await client.query(
+        patch.variantId
+          ? `SELECT id, price_pkr FROM variants WHERE id = $1::uuid AND product_id = $2::uuid AND tenant_id = $3::uuid AND store_id = $4::uuid AND deleted_at IS NULL LIMIT 1`
+          : `SELECT id, price_pkr FROM variants WHERE product_id = $1::uuid AND tenant_id = $2::uuid AND store_id = $3::uuid AND deleted_at IS NULL ORDER BY created_at ASC LIMIT 1`,
+        patch.variantId
+          ? [patch.variantId, productId, user.tenantId, user.storeId]
+          : [productId, user.tenantId, user.storeId]
+      );
+      if (targetVariantRes.rows[0]) {
+        const targetVar = targetVariantRes.rows[0];
+        await client.query(
+          `UPDATE variants SET price_pkr = $1::numeric, updated_at = NOW()
+            WHERE id = $2::uuid AND tenant_id = $3::uuid AND store_id = $4::uuid`,
+          [patch.pricePkr, targetVar.id, user.tenantId, user.storeId]
+        );
+        if (String(targetVar.price_pkr) !== String(patch.pricePkr)) {
+          priceChangeMeta = {
+            variantId: targetVar.id,
+            oldPricePkr: String(targetVar.price_pkr),
+            newPricePkr: String(patch.pricePkr),
+          };
+        }
+      }
+    }
+
     const r = rows[0];
     return {
       data: {
@@ -293,11 +323,28 @@ export async function updateSellerProduct(pool, user, productId, patch) {
         status: r.status,
         imageUrl: r.image_url,
         isBestseller: r.is_bestseller,
+        ...(priceChangeMeta ? { price: priceChangeMeta.newPricePkr } : {}),
         updatedAt: new Date(r.updated_at).toISOString(),
       },
       meta: { storeId: user.storeId },
     };
   });
+
+  if (result && priceChangeMeta) {
+    await audit.record(pool, {
+      actorId: user.id || user.userId,
+      role: user.role,
+      action: 'product.price_changed',
+      resourceType: 'product',
+      resourceId: productId,
+      tenantId: user.tenantId,
+      storeId: user.storeId,
+      metadata: priceChangeMeta,
+      req,
+    });
+  }
+
+  return result;
 }
 
 export async function deleteSellerProduct(pool, user, productId) {

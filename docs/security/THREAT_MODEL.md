@@ -1,21 +1,34 @@
 # CuteCart M3 Threat Model
 
-## Assets and trust boundaries
+## 1. Assets and Trust Boundaries
 
-Critical assets are passwords, refresh sessions, personal data, store administration, prices and orders. Browser requests cross into the API through cookie authentication. The API sets a transaction-local tenant context before accessing PostgreSQL, where row-level security provides a second isolation boundary.
+Critical assets in CuteCart include:
+- **Credentials & Tokens**: User passwords (`bcrypt` cost 12), TOTP MFA secrets (AES-256-GCM encrypted at rest), JWT access tokens (15m TTL), rotating refresh tokens (SHA-256 hashed in `user_sessions`), and one-time reset/verification JWTs.
+- **Personal Data (PII)**: User profiles, emails, delivery addresses, order history, wishlist, and sessions.
+- **Multi-Tenant Store & Commerce State**: Store membership roles (`customer`, `staff`, `seller`, `platform_admin`), store active/suspended status, product prices in PKR, inventory stock counts, and immutable `audit_log` records.
 
-## Main threats and controls
+Trust boundaries:
+1. **Browser → Express API**: All authenticated browser mutations require HttpOnly + SameSite cookies, CORS origin allow-list checks, Origin/Referer validation, and double-submit `cutecart_csrf` + `x-csrf-token` validation.
+2. **Express API → PostgreSQL**: Every tenant- or user-scoped operation enters `withTenantContext()`, executing `SET LOCAL` session variables inside a transaction before querying PostgreSQL where Row-Level Security (`FORCE ROW LEVEL SECURITY`) and composite foreign keys enforce isolation.
 
-| Threat | Control |
-| --- | --- |
-| Credential stuffing | Rate limits on login, registration and reset endpoints; bcrypt cost 12 password hashes. |
-| Session theft | HttpOnly, SameSite cookies, short-lived access tokens, rotating server-stored refresh tokens, per-session and all-session sign-out. |
-| Cross-site request forgery | Origin guard on cookie-authenticated mutations and restricted CORS origins. |
-| IDOR/BOLA or cross-tenant access | `requireRole`, `requireTenant`, ownership helpers, tenant context, composite foreign keys and PostgreSQL RLS. |
-| XSS / unsafe browser content | Helmet security headers and React's default escaped rendering. User content must never be passed to `dangerouslySetInnerHTML`. |
-| Privileged account compromise | TOTP MFA for platform administrators, auditable sensitive actions and role checks. |
-| SQL injection | Parameterized queries and Zod request validation. |
+## 2. STRIDE Threat Analysis & Controls
 
-## Deployment requirements
+| Threat | Target / Scenario | Implemented Control |
+| --- | --- | --- |
+| **Spoofing** | Credential stuffing, brute-force login, bot sign-ups | `express-rate-limit` on `/login`, `/register`, `/forgot-password`, `/reset-password`; HMAC-signed single-use SVG CAPTCHA on login & sign-up; `bcrypt` cost 12 hashes; optional TOTP MFA for `platform_admin`. |
+| **Tampering** | Browser price manipulation, XSS in reviews, SQL injection | Server-side Zod validation (`validate.js`, PKR string regex), parameterized PostgreSQL queries everywhere, HTML tag stripping in reviews (`stripHtmlTags`), React auto-escaping (no `dangerouslySetInnerHTML`), atomic inventory SQL checks (`stock_quantity - reserved_quantity >= $1`). |
+| **Repudiation** | Disputed logins, role promotions, price edits, store suspensions | Append-only `audit_log` (`audit.record()`) capturing actor, role, action, resource, tenant, metadata, IP, and `requestId` (`REVOKE UPDATE, DELETE` for runtime role). |
+| **Information Disclosure** | IDOR / BOLA reading another user's order, wishlist, or sessions; cross-tenant leaks | `requireAuth`, `requireRole`, `requireTenant`, `requireStoreContext`, `requireOwnership`, and PostgreSQL `FORCE ROW LEVEL SECURITY`. |
+| **Denial of Service** | Auth flooding, runaway DB queries, oversized image uploads | Rate limiting on auth endpoints, `100kb` JSON body limit (`2mb` on validated image upload), `DB_STATEMENT_TIMEOUT_MS=10000`, `sharp` image re-encoding. |
+| **Elevation of Privilege** | Customer calling `/admin/*` or `/seller/*`; CSRF against admin sessions | Strict `requireRole` middleware (403 `FORBIDDEN`), `csrfOriginGuard` (Origin/Referer + double-submit token), and removal of `devAuth` from production routes. |
 
-Use HTTPS in production, set `NODE_ENV=production`, restrict `CLIENT_ORIGIN`, rotate `JWT_SECRET` and `MFA_ENCRYPTION_KEY`, and connect a real email provider before exposing reset/verification workflows publicly.
+## 3. Deployment & OWASP ZAP Verification Checklist
+
+- Set `NODE_ENV=production` (enables `Secure` flag on cookies and disables dev token previews).
+- Configure strict `CLIENT_ORIGIN` and rotate `JWT_SECRET`, `MFA_ENCRYPTION_KEY`, and `CAPTCHA_SECRET`.
+- Connect a production transactional email provider for password reset and email verification links.
+- Run OWASP ZAP baseline/full scan against the staging deployment:
+  ```bash
+  docker run --rm -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t https://<staging-url>
+  ```
+- Log any findings in `docs/security/VULNERABILITY_LOG.md` and retest until zero Critical/High findings remain open.
