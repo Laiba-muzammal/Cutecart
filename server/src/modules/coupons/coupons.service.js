@@ -26,7 +26,7 @@ export function evaluateCouponRow(coupon, subtotalPaisa, now = new Date()) {
     };
   }
 
-  let discountPaisa = 0;
+  let discountPaisa;
   if (coupon.discount_type === 'percent') {
     const bps = toPaisa(coupon.discount_value); // 10.00% -> 1000
     discountPaisa = Math.round((subtotalPaisa * bps) / 10000);

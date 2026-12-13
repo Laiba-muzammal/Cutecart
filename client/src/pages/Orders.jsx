@@ -35,7 +35,23 @@ export default function Orders() {
   };
 
   useEffect(() => {
-    if (user) loadOrders(1);
+    if (!user) return undefined;
+    let active = true;
+    api('/orders?page=1&pageSize=10')
+      .then((res) => {
+        if (!active) return;
+        setOrders(res.data || []);
+        setMeta(res.meta || { page: 1, totalPages: 1, total: 0 });
+      })
+      .catch(() => {
+        if (active) setOrders([]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [user]);
 
   if (authLoading) return null;
