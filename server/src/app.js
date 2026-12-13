@@ -2,6 +2,10 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import helmet from 'helmet';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, resolve } from 'node:path';
+import { requestLogger } from './middleware/requestLogger.js';
 import { rateLimit } from 'express-rate-limit';
 import { checkDatabaseHealth, getAppPool } from './db/pool.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
@@ -16,17 +20,33 @@ import { createSellerProductsRouter } from './modules/sellerProducts/sellerProdu
 import { createWishlistRouter } from './modules/wishlist/wishlist.routes.js';
 import { createReviewsRouter } from './modules/reviews/reviews.routes.js';
 
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const packageJson = JSON.parse(readFileSync(resolve(__dirname, '../package.json'), 'utf8'));
 export function createApp({ appPool } = {}) {
   const app = express();
   app.set('etag', 'weak');
   app.disable('x-powered-by');
   app.use(helmet());
-  app.use(cors({ origin: (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(','), credentials: true }));
+  app.use(requestLogger);
+  app.use(
+    cors({
+      origin: (process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(','),
+      credentials: true,
+    }),
+  );
   app.use(express.json({ limit: '100kb' }));
   app.use(cookieParser());
   app.use(optionalAuth);
   app.use(csrfOriginGuard);
-
+  app.get('/api/version', (_req, res) => {
+    res.status(200).json({
+      data: {
+        name: packageJson.name,
+        version: packageJson.version,
+      },
+      meta: { timestamp: new Date().toISOString() },
+    });
+  });
   app.get('/api/health', async (_req, res) => {
     try {
       const db = await checkDatabaseHealth(appPool || getAppPool());
@@ -60,7 +80,12 @@ export function createApp({ appPool } = {}) {
     }
   });
 
-  const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
+  const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
   app.use('/api/v1/auth/login', authLimiter);
   app.use('/api/v1/auth/register', authLimiter);
   app.use('/api/v1/auth', createAuthRouter({ pool: appPool }));
@@ -84,10 +109,26 @@ export function createApp({ appPool } = {}) {
     });
   });
 
-  app.use((err, _req, res, _next) => {
-    console.error('[api:error]', err.message);
+  app.use((err, req, res, _next) => {
+    console.error(
+      JSON.stringify({
+        level: 'error',
+        message: 'API request failed',
+        requestId: req.requestId,
+        method: req.method,
+        path: req.originalUrl,
+        statusCode: err.status || 500,
+        error: err.message,
+        timestamp: new Date().toISOString(),
+      }),
+    );
+
     res.status(err.status || 500).json({
-      error: { code: err.code || (err.status ? 'AUTH_ERROR' : 'INTERNAL_SERVER_ERROR'), message: err.status ? err.message : 'Unexpected server error' },
+      error: {
+        code: err.code || (err.status ? 'AUTH_ERROR' : 'INTERNAL_SERVER_ERROR'),
+        message: err.status ? err.message : 'Unexpected server error',
+        requestId: req.requestId,
+      },
     });
   });
 
