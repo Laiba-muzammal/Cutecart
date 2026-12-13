@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
 import { fetchCategories, fetchProducts } from "@/lib/api";
 import { usePageMeta } from "@/lib/usePageMeta";
+import { track } from "@/lib/analytics";
 
 const PAGE_SIZE = 12;
 
@@ -19,6 +20,9 @@ const Shop = () => {
     description:
       "Browse 90+ cute stationery products in PKR across independent Pakistani stores.",
   });
+  useEffect(() => {
+    track("browse", { page: "shop" });
+  }, []);
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchInput, setSearchInput] = useState(searchParams.get("q") || "");
   const [debouncedQuery, setDebouncedQuery] = useState(searchParams.get("q") || "");

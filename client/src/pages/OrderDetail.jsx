@@ -1,0 +1,170 @@
+import { useEffect, useState } from "react";
+import { Link, Navigate, useParams } from "react-router-dom";
+import { Navbar } from "@/components/Navbar";
+import { Footer } from "@/components/Footer";
+import { Button } from "@/components/ui/button";
+import { api, useAuth } from "@/context/AuthContext";
+import { formatPkr } from "@/lib/api";
+import { toast } from "sonner";
+import { ArrowLeft, CheckCircle2, Clock } from "lucide-react";
+
+const CANCELLABLE_STATUSES = ["pending_payment", "confirmed", "processing"];
+
+export default function OrderDetail({ trackingMode = false }) {
+  const { id } = useParams();
+  const { user, isLoading: authLoading } = useAuth();
+  const [order, setOrder] = useState(null);
+  const [error, setError] = useState("");
+  const [cancelling, setCancelling] = useState(false);
+
+  const loadOrder = () => {
+    api(`/orders/${encodeURIComponent(id)}`)
+      .then((res) => setOrder(res.data))
+      .catch((err) => setError(err.message || "Order not found"));
+  };
+
+  useEffect(() => {
+    if (user && id) loadOrder();
+  }, [user, id]);
+
+  const handleCancel = async () => {
+    if (!window.confirm("Cancel this order and restore stock?")) return;
+    setCancelling(true);
+    try {
+      const res = await api(`/orders/${encodeURIComponent(id)}/cancel`, {
+        method: "POST",
+        body: JSON.stringify({ reason: "Cancelled by customer" }),
+      });
+      setOrder(res.data);
+      toast.success("Order cancelled");
+    } catch (err) {
+      toast.error(err.message || "Could not cancel order");
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  if (authLoading) return null;
+  if (!user) return <Navigate to="/login" replace />;
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Navbar />
+      <main className="flex-1 py-10 px-4">
+        <div className="container mx-auto max-w-4xl space-y-6">
+          <Button variant="ghost" size="sm" asChild>
+            <Link to="/orders">
+              <ArrowLeft className="h-4 w-4 mr-1" /> Back to Orders
+            </Link>
+          </Button>
+
+          {error ? (
+            <div className="p-8 rounded-2xl border text-center text-destructive">{error}</div>
+          ) : !order ? (
+            <p className="text-muted-foreground">Loading order...</p>
+          ) : (
+            <>
+              <div className="p-6 rounded-2xl border bg-card flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <h1 className="text-2xl font-bold">
+                    {trackingMode ? "Track Order " : "Order "}
+                    <span className="font-mono">{order.orderNumber}</span>
+                  </h1>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    {order.storeName} · Placed {new Date(order.placedAt).toLocaleString()}
+                  </p>
+                  <span className="inline-block mt-2 px-3 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary capitalize">
+                    {order.status.replace("_", " ")}
+                  </span>
+                </div>
+                <div className="flex gap-2">
+                  {CANCELLABLE_STATUSES.includes(order.status) && (
+                    <Button variant="destructive" size="sm" disabled={cancelling} onClick={handleCancel}>
+                      {cancelling ? "Cancelling..." : "Cancel Order"}
+                    </Button>
+                  )}
+                </div>
+              </div>
+
+              {/* Status Timeline */}
+              <section className="p-6 rounded-2xl border bg-card">
+                <h2 className="text-lg font-semibold mb-4">Tracking & Status History</h2>
+                <ol className="space-y-4">
+                  {(order.statusHistory || []).map((entry, idx) => (
+                    <li key={entry.id} className="flex items-start gap-3">
+                      {idx === order.statusHistory.length - 1 ? (
+                        <CheckCircle2 className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+                      ) : (
+                        <Clock className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" />
+                      )}
+                      <div className="text-sm">
+                        <div className="font-semibold capitalize">{entry.toStatus.replace("_", " ")}</div>
+                        <div className="text-muted-foreground">
+                          {new Date(entry.createdAt).toLocaleString()}
+                          {entry.reason ? ` — ${entry.reason}` : ""}
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+
+              {/* Items & Totals */}
+              <div className="grid md:grid-cols-3 gap-6">
+                <section className="md:col-span-2 p-6 rounded-2xl border bg-card space-y-3">
+                  <h2 className="text-lg font-semibold">Items</h2>
+                  {order.items.map((item) => (
+                    <div key={item.id} className="flex justify-between text-sm py-2 border-b last:border-0">
+                      <div>
+                        <div className="font-medium">{item.productName}</div>
+                        <div className="text-xs text-muted-foreground">
+                          SKU: {item.variantSku} · Qty: {item.quantity} × {formatPkr(item.unitPricePkr)}
+                        </div>
+                      </div>
+                      <span className="font-semibold">{formatPkr(item.lineTotalPkr)}</span>
+                    </div>
+                  ))}
+                </section>
+
+                <section className="p-6 rounded-2xl border bg-card space-y-4 text-sm">
+                  <div>
+                    <h3 className="font-semibold mb-1">Shipping Address</h3>
+                    <p className="text-muted-foreground">
+                      {order.shippingAddress?.recipientName} ({order.shippingAddress?.phone})
+                      <br />
+                      {order.shippingAddress?.line1}
+                      {order.shippingAddress?.line2 ? `, ${order.shippingAddress.line2}` : ""}
+                      <br />
+                      {order.shippingAddress?.city}, {order.shippingAddress?.province}
+                    </p>
+                  </div>
+                  <div className="border-t pt-3 space-y-1">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Subtotal</span>
+                      <span>{formatPkr(order.subtotalPkr)}</span>
+                    </div>
+                    {Number(order.discountPkr) > 0 && (
+                      <div className="flex justify-between text-green-600">
+                        <span>Discount</span>
+                        <span>-{formatPkr(order.discountPkr)}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Shipping</span>
+                      <span>{formatPkr(order.shippingPkr)}</span>
+                    </div>
+                    <div className="flex justify-between font-bold text-base pt-2 border-t">
+                      <span>Total</span>
+                      <span className="text-primary">{formatPkr(order.totalPkr)}</span>
+                    </div>
+                  </div>
+                </section>
+              </div>
+            </>
+          )}
+        </div>
+      </main>
+      <Footer />
+    </div>
+  );
+}

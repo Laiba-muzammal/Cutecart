@@ -52,9 +52,17 @@ export function Navbar() {
           </Link>
           {user ? (
             <>
+              <Link to="/orders" className="hidden sm:block">
+                <Button variant="ghost" size="sm">Orders</Button>
+              </Link>
               <Link to="/account" className="hidden sm:block">
                 <Button variant="ghost" size="sm">Account</Button>
               </Link>
+              {isStoreStaff && (
+                <Link to="/seller/coupons" className="hidden sm:block">
+                  <Button variant="ghost" size="sm">Coupons</Button>
+                </Link>
+              )}
               {isStoreStaff && (
                 <Link to="/seller" className="hidden sm:block">
                   <Button variant="ghost" size="sm">Seller</Button>

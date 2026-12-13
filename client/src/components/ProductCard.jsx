@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Heart, ShoppingCart } from "lucide-react";
 import { useCart } from "@/context/CartContext";
@@ -7,6 +8,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   addWishlistItem,
+  fetchProductById,
   formatPkr,
   NEUTRAL_IMAGE_PLACEHOLDER,
   toCartItem,
@@ -15,7 +17,31 @@ import {
 export function ProductCard({ product, index = 0, eager = false }) {
   const { addToCart, addToWishlist, isInWishlist, isInCart } = useCart();
   const queryClient = useQueryClient();
+  const [isAddingToCart, setIsAddingToCart] = useState(false);
   const normalizedForCart = toCartItem(product);
+  const handleAddToCart = async () => {
+    if (isAddingToCart) return;
+    setIsAddingToCart(true);
+    try {
+      let cartItem = normalizedForCart;
+      if (!cartItem.variantId) {
+        const { data: productDetails } = await fetchProductById(product.slug || product.id);
+        const defaultVariant =
+          productDetails.variants?.find((variant) => variant.inStock) ||
+          productDetails.variants?.[0];
+        if (!defaultVariant?.inStock) {
+          toast.error("This product is out of stock.");
+          return;
+        }
+        cartItem = toCartItem(productDetails, defaultVariant);
+      }
+      await addToCart(cartItem);
+    } catch (error) {
+      toast.error(error.message || "Could not add item to cart");
+    } finally {
+      setIsAddingToCart(false);
+    }
+  };
   const wishlistMutation = useMutation({
     mutationFn: () => addWishlistItem({ productId: product.id }),
     onSuccess: () => {
@@ -104,9 +130,9 @@ export function ProductCard({ product, index = 0, eager = false }) {
           <Button
             variant={inCart ? "secondary" : "cart"}
             size="icon"
-            disabled={product.inStock === false}
+            disabled={product.inStock === false || isAddingToCart}
             aria-label={`Add ${product.name} to cart`}
-            onClick={() => addToCart(normalizedForCart)}
+            onClick={handleAddToCart}
           >
             <ShoppingCart className="h-4 w-4" />
           </Button>

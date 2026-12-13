@@ -20,6 +20,11 @@ import { createSellerProductsRouter } from './modules/sellerProducts/sellerProdu
 import { createWishlistRouter } from './modules/wishlist/wishlist.routes.js';
 import { createReviewsRouter } from './modules/reviews/reviews.routes.js';
 import { createOrdersRouter } from './modules/orders/orders.routes.js';
+import { createCartRouter } from './modules/cart/cart.routes.js';
+import { createCheckoutRouter } from './modules/orders/checkout.routes.js';
+import { createCouponsRouter } from './modules/coupons/coupons.routes.js';
+import { createAccountRouter } from './modules/account/account.routes.js';
+import { createAnalyticsRouter } from './modules/analytics/analytics.routes.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const packageJson = JSON.parse(readFileSync(resolve(__dirname, '../package.json'), 'utf8'));
@@ -128,7 +133,12 @@ export function createApp({ appPool } = {}) {
   app.use('/api/v1/auth/reset-password', authLimiter);
   app.use('/api/v1/auth', createAuthRouter({ pool: appPool }));
   app.use('/api/v1/admin', createAdminRouter({ pool: appPool }));
+  app.use('/api/v1/cart', createCartRouter({ pool: appPool }));
+  app.use('/api/v1/checkout', createCheckoutRouter({ pool: appPool }));
   app.use('/api/v1/orders', createOrdersRouter({ pool: appPool }));
+  app.use('/api/v1/coupons', createCouponsRouter({ pool: appPool }));
+  app.use('/api/v1/account', createAccountRouter({ pool: appPool }));
+  app.use('/api/v1/analytics', createAnalyticsRouter());
 
   // Mount search before /api/v1 catalogue so /products/search is never treated as /products/:id
   app.use('/api/v1/products/search', createSearchRouter({ pool: appPool }));

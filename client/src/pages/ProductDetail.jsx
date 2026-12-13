@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Heart, ShoppingCart, Store, PackageCheck, AlertTriangle, Star } from "lucide-react";
@@ -18,6 +18,7 @@ import {
   postProductReview,
   toCartItem,
 } from "@/lib/api";
+import { track } from "@/lib/analytics";
 import { usePageMeta } from "@/lib/usePageMeta";
 
 const ProductDetail = () => {
@@ -30,6 +31,10 @@ const ProductDetail = () => {
   const [reviewTitle, setReviewTitle] = useState("");
   const [reviewComment, setReviewComment] = useState("");
   const [reviewError, setReviewError] = useState("");
+
+  useEffect(() => {
+    if (id) track("browse", { page: "product", productId: id });
+  }, [id]);
 
   const productQuery = useQuery({
     queryKey: ["product", id],
