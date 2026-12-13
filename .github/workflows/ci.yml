@@ -64,9 +64,14 @@ jobs:
         working-directory: server
         env:
           NODE_ENV: test
+          JWT_SECRET: cutecart-ci-test-jwt-secret-0123456789abcdef0123456789abcdef
+          PAYMENT_WEBHOOK_SECRET: cutecart-ci-test-webhook-secret-0123456789abcdef
           DATABASE_URL: postgresql://cutecart_migrator:cutecart_dev_password@localhost:5432/cutecart
           APP_DATABASE_URL: postgresql://cutecart_app:cutecart_app_dev_password@localhost:5432/cutecart
           READONLY_DATABASE_URL: postgresql://cutecart_readonly:cutecart_readonly_dev_password@localhost:5432/cutecart
+          M5_LOCAL_MIGRATOR_DATABASE_URL: postgresql://cutecart_migrator:cutecart_dev_password@localhost:5432/cutecart
+          M5_LOCAL_APP_DATABASE_URL: postgresql://cutecart_app:cutecart_app_dev_password@localhost:5432/cutecart
+          M5_LOCAL_POSTGRES_PORT: '5432'
           APP_DB_ROLE_PASSWORD: cutecart_app_dev_password
           READONLY_DB_ROLE_PASSWORD: cutecart_readonly_dev_password
           DB_SSL: 'false'
