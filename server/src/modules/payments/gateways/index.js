@@ -3,9 +3,11 @@
  * Set PAYMENT_GATEWAY in .env. Only `fake` exists until the team chooses a sandbox gateway.
  */
 import { createFakeGateway } from './fake.gateway.js';
+import { createStripeGateway } from './stripe.gateway.js';
 
 const FACTORIES = {
   fake: () => createFakeGateway({ webhookSecret: process.env.PAYMENT_WEBHOOK_SECRET || undefined }),
+  stripe: () => createStripeGateway(),
 };
 
 export const REQUIRED_GATEWAY_FUNCTIONS = Object.freeze([

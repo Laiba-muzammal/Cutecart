@@ -146,22 +146,52 @@ export default function OrderDetail({ trackingMode = false }) {
                       )}
                       {order.status === "pending_payment" && (
                         <div className="flex flex-wrap gap-2 pt-2">
-                          <Button
-                            size="sm"
-                            variant="hero"
-                            disabled={startPayment.isPending || simulatePayment.isPending}
-                            onClick={() => handleSandboxOutcome("completed")}
-                          >
-                            Pay Now (Sandbox)
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            disabled={startPayment.isPending || simulatePayment.isPending}
-                            onClick={() => handleSandboxOutcome("failed")}
-                          >
-                            Simulate Failure
-                          </Button>
+                          {order.payment?.provider && order.payment.provider !== "fake" ? (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="hero"
+                                disabled={startPayment.isPending}
+                                onClick={async () => {
+                                  try {
+                                    const started = await startPayment.mutateAsync({
+                                      orderId: order.id,
+                                      method: "gateway",
+                                    });
+                                    if (started?.redirectUrl?.startsWith("http")) {
+                                      window.location.assign(started.redirectUrl);
+                                    }
+                                  } catch (err) {
+                                    toast.error(err.message || "Could not open payment checkout");
+                                  }
+                                }}
+                              >
+                                Continue to {order.payment.provider} Checkout
+                              </Button>
+                              <Button size="sm" variant="outline" onClick={loadOrder}>
+                                Refresh Status
+                              </Button>
+                            </>
+                          ) : (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="hero"
+                                disabled={startPayment.isPending || simulatePayment.isPending}
+                                onClick={() => handleSandboxOutcome("completed")}
+                              >
+                                Pay Now (Sandbox)
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                disabled={startPayment.isPending || simulatePayment.isPending}
+                                onClick={() => handleSandboxOutcome("failed")}
+                              >
+                                Simulate Failure
+                              </Button>
+                            </>
+                          )}
                         </div>
                       )}
                     </section>

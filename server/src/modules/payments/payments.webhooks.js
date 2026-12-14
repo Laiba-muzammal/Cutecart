@@ -201,6 +201,9 @@ export async function handleWebhook(pool, gateway, { rawBody, headers }, logger 
   } catch (err) {
     throw httpError(400, err.code || 'INVALID_WEBHOOK', err.message);
   }
+  if (event?.ignored) {
+    return { outcome: 'ignored_event', payment: null };
+  }
   const { paymentId, tenantId, storeId } = event.metadata || {};
   if (![paymentId, tenantId, storeId].every((v) => UUID.test(String(v || '')))) {
     throw httpError(400, 'INVALID_WEBHOOK', 'Webhook metadata is missing payment or store');
@@ -216,6 +219,7 @@ export async function handleWebhook(pool, gateway, { rawBody, headers }, logger 
       type: event.type,
       eventId: event.eventId,
       amountPkr: event.amountPkr,
+      currency: event.currency,
       reason: event.reason,
     },
     logger,

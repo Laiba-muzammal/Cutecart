@@ -42,6 +42,20 @@ export default function OrderConfirmation() {
     loadOrder(true);
   }, [loadOrder]);
 
+  const handleHostedCheckout = async () => {
+    if (!order) return;
+    try {
+      const started = await startPayment.mutateAsync({ orderId: order.id, method: "gateway" });
+      if (started?.payment?.provider !== "fake" && started?.redirectUrl?.startsWith("http")) {
+        window.location.assign(started.redirectUrl);
+        return;
+      }
+      loadOrder(false);
+    } catch (err) {
+      toast.error(err.message || "Could not open payment checkout");
+    }
+  };
+
   const handleSandboxOutcome = async (outcome) => {
     if (!order) return;
     try {
@@ -113,27 +127,48 @@ export default function OrderConfirmation() {
 
               {isPendingPayment && (
                 <div className="p-4 rounded-xl border bg-secondary/40 space-y-3 text-center">
-                  <p className="text-sm font-medium flex items-center justify-center gap-2">
-                    <CreditCard className="h-4 w-4 text-primary" /> Sandbox Payment Gateway
-                  </p>
-                  <div className="flex flex-wrap gap-2 justify-center">
-                    <Button
-                      size="sm"
-                      variant="hero"
-                      disabled={busy}
-                      onClick={() => handleSandboxOutcome("completed")}
-                    >
-                      {busy ? "Processing..." : "Pay Now (Sandbox Success)"}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => handleSandboxOutcome("failed")}
-                    >
-                      Simulate Failed Payment
-                    </Button>
-                  </div>
+                  {order.payment?.provider && order.payment.provider !== "fake" ? (
+                    <>
+                      <p className="text-sm font-medium flex items-center justify-center gap-2">
+                        <CreditCard className="h-4 w-4 text-primary" /> External Payment Checkout ({order.payment.provider})
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        If you already completed checkout on Stripe, click Refresh Status once the webhook arrives.
+                      </p>
+                      <div className="flex flex-wrap gap-2 justify-center">
+                        <Button size="sm" variant="hero" disabled={busy} onClick={handleHostedCheckout}>
+                          {busy ? "Redirecting..." : "Continue to Payment"}
+                        </Button>
+                        <Button size="sm" variant="outline" disabled={busy} onClick={() => loadOrder(true)}>
+                          Refresh Status
+                        </Button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-sm font-medium flex items-center justify-center gap-2">
+                        <CreditCard className="h-4 w-4 text-primary" /> Sandbox Payment Gateway
+                      </p>
+                      <div className="flex flex-wrap gap-2 justify-center">
+                        <Button
+                          size="sm"
+                          variant="hero"
+                          disabled={busy}
+                          onClick={() => handleSandboxOutcome("completed")}
+                        >
+                          {busy ? "Processing..." : "Pay Now (Sandbox Success)"}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={busy}
+                          onClick={() => handleSandboxOutcome("failed")}
+                        >
+                          Simulate Failed Payment
+                        </Button>
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
 

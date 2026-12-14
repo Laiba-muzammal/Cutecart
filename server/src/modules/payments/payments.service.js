@@ -14,7 +14,7 @@ import { assertTransition, LIVE_PAYMENT_STATUSES } from './payments.states.js';
 import { PAYMENT_EVENTS, publish } from './payments.events.js';
 
 const PAYMENT_COLUMNS = `id, tenant_id, store_id, order_id, provider, method, status, amount_pkr, currency,
-  provider_payment_id, failure_reason, verified_at, created_at, updated_at`;
+  provider_payment_id, failure_reason, metadata, verified_at, created_at, updated_at`;
 
 export function toPaymentDto(row) {
   return {
@@ -91,7 +91,13 @@ export async function createPayment(pool, gateway, ctx, { orderId, method, retur
     return { payment, order };
   });
 
-  if (prepared.existing) return { payment: prepared.existing, redirectUrl: null, created: false };
+  if (prepared.existing) {
+    return {
+      payment: prepared.existing,
+      redirectUrl: prepared.existing.metadata?.redirectUrl || null,
+      created: false,
+    };
+  }
   const { payment } = prepared;
   if (method === 'cod') return { payment, redirectUrl: null, created: true };
 
@@ -111,8 +117,12 @@ export async function createPayment(pool, gateway, ctx, { orderId, method, retur
       storeSystemContext(payment.tenant_id, payment.store_id),
       async (client) => {
         const res = await client.query(
-          `UPDATE payments SET provider_payment_id = $2 WHERE id = $1 RETURNING ${PAYMENT_COLUMNS}`,
-          [payment.id, providerPaymentId],
+          `UPDATE payments
+              SET provider_payment_id = $2,
+                  metadata = metadata || COALESCE($3::jsonb, '{}'::jsonb)
+            WHERE id = $1
+            RETURNING ${PAYMENT_COLUMNS}`,
+          [payment.id, providerPaymentId, redirectUrl ? JSON.stringify({ redirectUrl }) : null],
         );
         return res.rows[0];
       },

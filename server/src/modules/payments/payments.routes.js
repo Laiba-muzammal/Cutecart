@@ -36,7 +36,7 @@ export function createPaymentsRouter({ pool, gateway } = {}) {
     requireRole('customer'),
     asyncRoute(async (req, res) => {
       const body = parseOr400(createPaymentSchema, req.body);
-      const returnUrl = `${(process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',')[0]}/orders/${body.orderId}`;
+      const returnUrl = `${(process.env.FRONTEND_BASE_URL || process.env.CLIENT_ORIGIN || 'http://localhost:5173').split(',')[0].trim()}/orders/${body.orderId}/confirmation`;
       const result = await createPayment(db(), activeGateway, tenantContextFromUser(req.user), {
         ...body,
         returnUrl,

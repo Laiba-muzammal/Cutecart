@@ -136,10 +136,19 @@ export default function Checkout() {
         body: JSON.stringify(payload),
       });
       const order = res.data;
+      let startedPayment = null;
       if (paymentMethod === "gateway" && order.status === "pending_payment") {
-        await startPayment.mutateAsync({ orderId: order.id, method: "gateway" });
+        startedPayment = await startPayment.mutateAsync({ orderId: order.id, method: "gateway" });
       }
       await refreshCart();
+      if (
+        startedPayment?.payment?.provider &&
+        startedPayment.payment.provider !== "fake" &&
+        startedPayment.redirectUrl?.startsWith("http")
+      ) {
+        window.location.assign(startedPayment.redirectUrl);
+        return;
+      }
       toast.success(
         res.meta?.idempotentReplay
           ? `Order ${order.orderNumber} already placed!`
