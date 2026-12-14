@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { useAuth, api } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { formatPkr } from "@/lib/api";
+import { useStartPayment } from "@/lib/m6Api";
 import { track } from "@/lib/analytics";
 import { toast } from "sonner";
 import { ShieldCheck, Tag, Truck, CreditCard } from "lucide-react";
@@ -51,6 +52,7 @@ export default function Checkout() {
   const [couponCode, setCouponCode] = useState("");
   const [couponResult, setCouponResult] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const startPayment = useStartPayment();
   const idempotencyKeyRef = useRef(
     typeof crypto !== "undefined" && crypto.randomUUID
       ? crypto.randomUUID()
@@ -134,11 +136,16 @@ export default function Checkout() {
         body: JSON.stringify(payload),
       });
       const order = res.data;
+      if (paymentMethod === "gateway" && order.status === "pending_payment") {
+        await startPayment.mutateAsync({ orderId: order.id, method: "gateway" });
+      }
       await refreshCart();
       toast.success(
         res.meta?.idempotentReplay
           ? `Order ${order.orderNumber} already placed!`
-          : `Order ${order.orderNumber} placed successfully!`,
+          : order.status === "pending_payment"
+            ? `Order ${order.orderNumber} placed — complete payment to confirm.`
+            : `Order ${order.orderNumber} placed successfully!`,
       );
       navigate(`/orders/${encodeURIComponent(order.id)}/confirmation`);
     } catch (err) {

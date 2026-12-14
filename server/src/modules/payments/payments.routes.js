@@ -8,6 +8,7 @@ import { requireAuth, requireRole } from '../auth/auth.middleware.js';
 import { createGateway } from './gateways/index.js';
 import { asyncRoute, ok, parseOr400, tenantContextFromUser } from './payments.http.js';
 import { createPayment, getPayment, toPaymentDto } from './payments.service.js';
+import { handleWebhook } from './payments.webhooks.js';
 
 const createPaymentSchema = z
   .object({
@@ -15,6 +16,12 @@ const createPaymentSchema = z
     method: z.enum(['gateway', 'cod']),
   })
   .strict(); // rejects an "amount" or any other field sent by the browser
+
+const simulateSchema = z
+  .object({
+    outcome: z.enum(['completed', 'failed']),
+  })
+  .strict();
 
 const idParam = z.object({ id: z.string().uuid() });
 
@@ -52,6 +59,47 @@ export function createPaymentsRouter({ pool, gateway } = {}) {
       return ok(res, toPaymentDto(row));
     }),
   );
+
+  // Dev/sandbox helper: exercises the signed webhook pipeline for the fake gateway in non-production
+  if (activeGateway.name === 'fake' && process.env.NODE_ENV !== 'production') {
+    router.post(
+      '/:id/simulate',
+      requireAuth,
+      requireRole('customer'),
+      asyncRoute(async (req, res) => {
+        const { id } = parseOr400(idParam, req.params);
+        const { outcome } = parseOr400(simulateSchema, req.body);
+        const payment = await getPayment(db(), tenantContextFromUser(req.user), id);
+        if (payment.method !== 'gateway' || !payment.provider_payment_id) {
+          return res.status(409).json({
+            error: {
+              code: 'PAYMENT_NOT_SIMULATABLE',
+              message: 'Only pending gateway payments can be simulated',
+            },
+          });
+        }
+        const webhook = activeGateway.buildWebhook({
+          providerPaymentId: payment.provider_payment_id,
+          type: outcome,
+          amountPkr: String(payment.amount_pkr),
+          metadata: {
+            paymentId: payment.id,
+            tenantId: payment.tenant_id,
+            storeId: payment.store_id,
+          },
+          reason: outcome === 'failed' ? 'Simulated decline in sandbox' : undefined,
+        });
+        const result = await handleWebhook(db(), activeGateway, {
+          rawBody: webhook.rawBody,
+          headers: webhook.headers,
+        });
+        return ok(res, {
+          outcome: result.outcome,
+          payment: toPaymentDto(result.payment),
+        });
+      }),
+    );
+  }
 
   return router;
 }

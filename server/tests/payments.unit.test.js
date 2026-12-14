@@ -12,6 +12,7 @@ import {
 } from '../src/modules/payments/gateways/fake.gateway.js';
 import { createGateway } from '../src/modules/payments/gateways/index.js';
 import { PAYMENT_EVENTS, paymentEvents, publish } from '../src/modules/payments/payments.events.js';
+import { applyGatewayResult } from '../src/modules/payments/payments.webhooks.js';
 
 describe('M6 payment state rules (T6.1)', () => {
   it('matches the payment_status enum in the schema', () => {
@@ -128,7 +129,32 @@ describe('M6 fake payment gateway (T6.1)', () => {
       providerPaymentId,
       type: 'completed',
       amountPkr: '2500.00',
+      currency: 'PKR',
     });
+  });
+
+  it('keeps refunds idempotent when retried with the same idempotencyKey', async () => {
+    const gateway = createFakeGateway();
+    const { providerPaymentId } = await gateway.createPayment({
+      paymentId: 'p-ref',
+      amountPkr: '1000.00',
+    });
+    gateway.setOutcome(providerPaymentId, 'completed');
+
+    const first = await gateway.refund({
+      providerPaymentId,
+      amountPkr: '1000.00',
+      idempotencyKey: 'refund_123',
+    });
+    const replay = await gateway.refund({
+      providerPaymentId,
+      amountPkr: '1000.00',
+      idempotencyKey: 'refund_123',
+    });
+    expect(replay.providerRefundId).toBe(first.providerRefundId);
+    await expect(
+      gateway.refund({ providerPaymentId, amountPkr: '100.00' }),
+    ).rejects.toMatchObject({ code: 'REFUND_TOO_LARGE' });
   });
 
   it('rejects a webhook signed with the wrong secret (forged)', async () => {
@@ -217,5 +243,66 @@ describe('M6 payment events (T6.1)', () => {
   it('refuses an event with missing fields or an unknown name', () => {
     expect(() => publish(PAYMENT_EVENTS.FAILED, { paymentId: 'p' })).toThrow(/missing/);
     expect(() => publish('payment.paid', {})).toThrow(/Unknown payment event/);
+  });
+
+  it('rejects webhook amount and currency mismatches before mutating payment state', async () => {
+    const mockClient = {
+      query: vi.fn(async (sql) => {
+        if (sql.includes('FROM payments WHERE id = $1')) {
+          return {
+            rows: [
+              {
+                id: 'pay-1',
+                order_id: 'ord-1',
+                tenant_id: 'ten-1',
+                store_id: 'sto-1',
+                provider_payment_id: 'fake_pay_1',
+                status: 'pending',
+                amount_pkr: '1500.00',
+                currency: 'PKR',
+              },
+            ],
+          };
+        }
+        return { rows: [] };
+      }),
+      release: vi.fn(),
+    };
+    const mockPool = { connect: vi.fn(async () => mockClient) };
+    const quiet = { error() {}, warn() {} };
+
+    await expect(
+      applyGatewayResult(
+        mockPool,
+        createFakeGateway(),
+        {
+          paymentId: 'pay-1',
+          tenantId: 'ten-1',
+          storeId: 'sto-1',
+          providerPaymentId: 'fake_pay_1',
+          type: 'completed',
+          amountPkr: '999.00',
+          currency: 'PKR',
+        },
+        quiet,
+      ),
+    ).rejects.toMatchObject({ code: 'AMOUNT_MISMATCH', status: 400 });
+
+    await expect(
+      applyGatewayResult(
+        mockPool,
+        createFakeGateway(),
+        {
+          paymentId: 'pay-1',
+          tenantId: 'ten-1',
+          storeId: 'sto-1',
+          providerPaymentId: 'fake_pay_1',
+          type: 'completed',
+          amountPkr: '1500.00',
+          currency: 'USD',
+        },
+        quiet,
+      ),
+    ).rejects.toMatchObject({ code: 'CURRENCY_MISMATCH', status: 400 });
   });
 });

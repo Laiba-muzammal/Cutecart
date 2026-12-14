@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { api } from '@/context/AuthContext';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { RequireRole } from '@/components/shell/RequireRole';
 import { EmptyState, QueryState } from '@/components/shell/StateViews';
 import { STORE_ROLES } from '@/components/shell/navConfig';
-import { useCreateShipment, useMoveShipment, useShipments } from '@/lib/m6Api';
+import { formatPkr, useCreateShipment, useMoveShipment, useShipments } from '@/lib/m6Api';
 
 const NEXT = {
   pending: [{ to: 'packed', label: 'Mark packed' }],
@@ -37,7 +39,12 @@ const label = (s) => (s ? s.replace('_', ' ') : 'All');
 export default function StoreFulfillment() {
   const [status, setStatus] = useState('');
   const [orderId, setOrderId] = useState('');
+  const queryClient = useQueryClient();
   const query = useShipments({ status, pageSize: 50 });
+  const confirmedOrders = useQuery({
+    queryKey: ['store-confirmed-orders'],
+    queryFn: () => api('/orders?status=confirmed&pageSize=25'),
+  });
   const create = useCreateShipment();
   const move = useMoveShipment();
 
@@ -47,6 +54,7 @@ export default function StoreFulfillment() {
       onSuccess: (b) => {
         toast.success(`Shipment created. Tracking ${b.data.trackingNumber}`);
         setOrderId('');
+        queryClient.invalidateQueries({ queryKey: ['store-confirmed-orders'] });
       },
       onError: (err) => toast.error(err.message),
     });
@@ -74,6 +82,24 @@ export default function StoreFulfillment() {
             <h2 id="create-shipment" className="w-full text-lg font-semibold">
               Create a shipment
             </h2>
+            {(confirmedOrders.data?.data?.length || 0) > 0 && (
+              <div className="w-full">
+                <Label htmlFor="ship-order-select">Confirmed orders ready to ship</Label>
+                <select
+                  id="ship-order-select"
+                  value={orderId}
+                  onChange={(e) => setOrderId(e.target.value)}
+                  className="mt-1 h-10 w-full rounded-xl border border-input bg-background px-3 text-sm"
+                >
+                  <option value="">Select a confirmed order…</option>
+                  {confirmedOrders.data.data.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.orderNumber} — {formatPkr(o.totalPkr)} ({new Date(o.placedAt).toLocaleDateString('en-PK')})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div className="min-w-[280px] flex-1">
               <Label htmlFor="ship-order-id">Order ID</Label>
               <Input

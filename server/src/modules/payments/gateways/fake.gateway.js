@@ -48,6 +48,8 @@ export function createFakeGateway({ webhookSecret = 'fake-webhook-secret' } = {}
   const payments = new Map();
   /** providerPaymentId -> forced outcome */
   const outcomes = new Map();
+  /** idempotencyKey -> { providerRefundId, amountPkr, providerPaymentId } */
+  const refundKeys = new Map();
   let nextOutcomeForCreate = null;
 
   function lookup(providerPaymentId) {
@@ -112,6 +114,7 @@ export function createFakeGateway({ webhookSecret = 'fake-webhook-secret' } = {}
         providerPaymentId,
         type,
         amountPkr,
+        currency: event.currency || 'PKR',
         reason: event.reason ?? null,
         metadata: event.metadata || {},
       };
@@ -126,9 +129,15 @@ export function createFakeGateway({ webhookSecret = 'fake-webhook-secret' } = {}
       return record.status;
     },
 
-    /** Refunds all or part of a completed payment (used by T6.5). */
-    async refund({ providerPaymentId, amountPkr } = {}) {
+    /** Refunds all or part of a completed payment (used by T6.5). Idempotent when idempotencyKey is passed. */
+    async refund({ providerPaymentId, amountPkr, idempotencyKey } = {}) {
       assertMoney(amountPkr);
+      if (idempotencyKey && refundKeys.has(idempotencyKey)) {
+        const cached = refundKeys.get(idempotencyKey);
+        if (cached.providerPaymentId === providerPaymentId && cached.amountPkr === amountPkr) {
+          return { providerRefundId: cached.providerRefundId };
+        }
+      }
       const record = lookup(providerPaymentId);
       if (record.status !== 'completed') {
         throw new GatewayError('NOT_REFUNDABLE', 'Only a completed payment can be refunded', 409);
@@ -139,7 +148,11 @@ export function createFakeGateway({ webhookSecret = 'fake-webhook-secret' } = {}
         throw new GatewayError('REFUND_TOO_LARGE', 'Refund is larger than the amount paid', 409);
       }
       record.refundedPkr = (refundedCents / 100).toFixed(2);
-      return { providerRefundId: `fake_ref_${crypto.randomUUID()}` };
+      const providerRefundId = `fake_ref_${crypto.randomUUID()}`;
+      if (idempotencyKey) {
+        refundKeys.set(idempotencyKey, { providerRefundId, providerPaymentId, amountPkr });
+      }
+      return { providerRefundId };
     },
 
     // ---- Test controls (only exist on the fake gateway) ----
@@ -165,6 +178,7 @@ export function createFakeGateway({ webhookSecret = 'fake-webhook-secret' } = {}
       reason,
       secret = webhookSecret,
       amountPkr,
+      currency = 'PKR',
       metadata,
     }) {
       const record = payments.get(providerPaymentId);
@@ -175,6 +189,7 @@ export function createFakeGateway({ webhookSecret = 'fake-webhook-secret' } = {}
         providerPaymentId,
         type,
         amountPkr: amountPkr ?? record?.amountPkr,
+        currency,
         reason,
         metadata: metadata ?? record?.metadata ?? {},
       });

@@ -75,6 +75,16 @@ export async function requestReturn(pool, ctx, { orderId, reason, amountPkr }) {
       );
     }
 
+    const existingOpen = await client.query(
+      `SELECT ${REFUND_COLUMNS} FROM refunds
+        WHERE order_id = $1 AND status = 'requested' AND amount_pkr = $2 AND reason = $3
+        LIMIT 1`,
+      [order.id, fromCents(wanted), reason],
+    );
+    if (existingOpen.rows[0]) {
+      return existingOpen.rows[0];
+    }
+
     const { rows } = await client.query(
       `INSERT INTO refunds (tenant_id, store_id, order_id, payment_id, amount_pkr, status, reason, requested_by)
        VALUES ($1, $2, $3, $4, $5, 'requested', $6, $7) RETURNING ${REFUND_COLUMNS}`,
@@ -150,6 +160,7 @@ export async function approveReturn(pool, gateway, ctx, refundId) {
       ({ providerRefundId } = await gateway.refund({
         providerPaymentId: step1.payment.provider_payment_id,
         amountPkr: step1.refund.amount_pkr,
+        idempotencyKey: `refund_${refundId}`,
       }));
     } catch (err) {
       failure = err;

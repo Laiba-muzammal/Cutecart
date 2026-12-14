@@ -18,7 +18,7 @@ function generateOrderNumber() {
   return `CC-${datePart}-${randPart}`;
 }
 
-function mapOrder(row, items = [], statusHistory = []) {
+function mapOrder(row, items = [], statusHistory = [], payment = null, shipment = null) {
   return {
     id: row.id,
     tenantId: row.tenant_id,
@@ -39,6 +39,28 @@ function mapOrder(row, items = [], statusHistory = []) {
     placedAt: row.placed_at,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
+    payment: payment
+      ? {
+          id: payment.id,
+          method: payment.method,
+          provider: payment.provider,
+          status: payment.status,
+          amountPkr: String(payment.amount_pkr),
+          failureReason: payment.failure_reason ?? null,
+          verifiedAt: payment.verified_at,
+        }
+      : null,
+    shipment: shipment
+      ? {
+          id: shipment.id,
+          carrier: shipment.carrier,
+          trackingNumber: shipment.tracking_number,
+          status: shipment.status,
+          shippedAt: shipment.shipped_at,
+          deliveredAt: shipment.delivered_at,
+          estimatedDeliveryAt: shipment.estimated_delivery_at,
+        }
+      : null,
     items: items.map((item) => ({
       id: item.id,
       productId: item.product_id,
@@ -72,16 +94,39 @@ async function loadOrderGraph(clientOrPool, orderId) {
   );
   if (orderRows.length === 0) return null;
 
-  const { rows: itemRows } = await clientOrPool.query(
-    `SELECT * FROM order_items WHERE order_id = $1 ORDER BY created_at ASC`,
-    [orderId],
-  );
-  const { rows: historyRows } = await clientOrPool.query(
-    `SELECT * FROM order_status_history WHERE order_id = $1 ORDER BY created_at ASC`,
-    [orderId],
-  );
+  const [itemRes, historyRes, paymentRes, shipmentRes] = await Promise.all([
+    clientOrPool.query(`SELECT * FROM order_items WHERE order_id = $1 ORDER BY created_at ASC`, [
+      orderId,
+    ]),
+    clientOrPool.query(
+      `SELECT * FROM order_status_history WHERE order_id = $1 ORDER BY created_at ASC`,
+      [orderId],
+    ),
+    clientOrPool.query(
+      `SELECT id, method, provider, status, amount_pkr, failure_reason, verified_at
+       FROM payments
+       WHERE order_id = $1
+       ORDER BY created_at DESC
+       LIMIT 1`,
+      [orderId],
+    ),
+    clientOrPool.query(
+      `SELECT id, carrier, tracking_number, status, shipped_at, delivered_at, estimated_delivery_at
+       FROM shipments
+       WHERE order_id = $1 AND status <> 'failed'
+       ORDER BY created_at DESC
+       LIMIT 1`,
+      [orderId],
+    ),
+  ]);
 
-  return mapOrder(orderRows[0], itemRows, historyRows);
+  return mapOrder(
+    orderRows[0],
+    itemRes.rows,
+    historyRes.rows,
+    paymentRes.rows[0] || null,
+    shipmentRes.rows[0] || null,
+  );
 }
 
 async function setOrderTenantContext(client, { tenantId, storeId, userId }) {
@@ -391,6 +436,15 @@ export async function checkout(pool, user, payload, idempotencyKey) {
         payload.paymentMethod === 'cod' ? 'Order placed with Cash on Delivery' : 'Order placed awaiting payment',
       ],
     );
+
+    // Record pending COD payment so M6 fulfillment (complete on delivery) and returns work end-to-end
+    if (payload.paymentMethod === 'cod') {
+      await client.query(
+        `INSERT INTO payments (tenant_id, store_id, order_id, provider, method, status, amount_pkr, currency)
+         VALUES ($1, $2, $3, 'cod', 'cod', 'pending', $4, 'PKR')`,
+        [cart.tenant_id, cart.store_id, orderId, formatPaisa(totalPaisa)],
+      );
+    }
 
     // 7. Clear cart for this store
     await client.query(`DELETE FROM cart_items WHERE cart_id = $1`, [cart.id]);

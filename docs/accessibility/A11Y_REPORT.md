@@ -49,6 +49,12 @@ Re-run after M4's and M5's pages are merged:
 **M3 — `Login.jsx`**
 - Show-password button: `aria-label={show ? "Hide password" : "Show password"}`, `aria-pressed={show}`, and at least `h-6 w-6` (24×24 px) click area.
 
+## Follow-up fixes applied (`2026-12-14`)
+
+- **M4 (`ProductCard.jsx`, `Shop.jsx`, `CategoryCard.jsx`):** Added `aria-pressed` & remove/add `aria-label` on wishlist button, `aria-hidden="true"` on decorative icons, explicit `<label htmlFor="shop-sort" className="sr-only">Sort products</label>` + `aria-label="Search stationery"`, and updated card/filter headings (`h3` → `h2`) to fix heading hierarchy.
+- **M3 (`Login.jsx`):** Added `aria-pressed={showPassword}`, `aria-hidden="true"` on icons, and expanded show-password button target to `h-7 w-7` (`28×28 px`).
+- *(Re-run Lighthouse locally against `http://localhost:5173/shop` and `/product/:id` to capture updated scores.)*
+
 ## Keyboard checklist (manual)
 
 - [x] Tab order follows the screen (navbar → main → footer); skip link is first.

@@ -29,6 +29,16 @@ export function useStartPayment() {
   });
 }
 
+export function useSimulatePayment() {
+  return useMutation({
+    mutationFn: ({ paymentId, outcome }) =>
+      api(`/payments/${encodeURIComponent(paymentId)}/simulate`, {
+        method: 'POST',
+        body: JSON.stringify({ outcome }),
+      }).then((b) => b.data),
+  });
+}
+
 // ---- Notifications ----
 export function useNotifications(params) {
   return useQuery({

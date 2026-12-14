@@ -15,12 +15,12 @@ export function CategoryCard({ category, index = 0 }) {
         to={`/shop?category=${encodeURIComponent(categoryParam)}`}
         className="group flex flex-col items-center gap-3 p-6 rounded-2xl bg-card shadow-card hover:shadow-glow transition-all duration-300 hover:-translate-y-1"
       >
-        <span className="text-4xl group-hover:animate-wiggle">
+        <span className="text-4xl group-hover:animate-wiggle" aria-hidden="true">
           {category.icon || "✨"}
         </span>
-        <h3 className="font-semibold text-foreground text-center">
+        <h2 className="font-semibold text-foreground text-center">
           {category.name}
-        </h3>
+        </h2>
         <span className="text-xs text-muted-foreground">{count} items</span>
       </Link>
     </motion.div>

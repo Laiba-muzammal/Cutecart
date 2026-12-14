@@ -57,12 +57,14 @@ export async function startM6Background({
   mailer = createMailer(),
   logger = console,
 } = {}) {
-  // M4's stock.low emitter, if that module is merged; skipped quietly if not.
+  // M4's stock.low and M5's order emitters, if those modules are merged; skipped quietly if not.
   const inventory = await import('../inventory/inventory.service.js').catch(() => null);
+  const orders = await import('../orders/orders.events.js').catch(() => null);
   const listeners = registerNotificationListeners({
     pool,
     mailer,
     inventoryEvents: inventory?.inventoryEvents || null,
+    orderEvents: orders?.orderEvents || null,
     logger,
   });
 

@@ -38,6 +38,7 @@ export async function applyGatewayResult(pool, gateway, result, logger = console
     type,
     eventId = null,
     amountPkr,
+    currency = null,
     reason,
   } = result;
   const ctx = storeSystemContext(tenantId, storeId);
@@ -61,6 +62,12 @@ export async function applyGatewayResult(pool, gateway, result, logger = console
         `[payments] amount mismatch on ${paymentId}: gateway ${amountPkr}, expected ${payment.amount_pkr}`,
       );
       throw httpError(400, 'AMOUNT_MISMATCH', 'Gateway amount does not match the order');
+    }
+    if (currency && String(currency).toUpperCase() !== String(payment.currency).toUpperCase()) {
+      logger.error?.(
+        `[payments] currency mismatch on ${paymentId}: gateway ${currency}, expected ${payment.currency}`,
+      );
+      throw httpError(400, 'CURRENCY_MISMATCH', 'Gateway currency does not match the order');
     }
     // A webhook can arrive before we saved the gateway ID; save it now.
     if (!payment.provider_payment_id && providerPaymentId) {
@@ -139,6 +146,7 @@ async function autoRefund(pool, gateway, ctx, { payment, order, why }, logger) {
     ({ providerRefundId } = await gateway.refund({
       providerPaymentId: payment.provider_payment_id,
       amountPkr: payment.amount_pkr,
+      idempotencyKey: `auto_refund_${payment.id}`,
     }));
   } catch (err) {
     error = err.message;

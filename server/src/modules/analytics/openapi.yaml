@@ -1,0 +1,13 @@
+openapi: 3.0.3
+info:
+  title: CuteCart Analytics API
+  version: 1.0.0
+servers:
+  - url: /api/v1
+paths:
+  /analytics/events:
+    post:
+      summary: Record a storefront funnel event
+      responses:
+        '202': { description: Event accepted }
+        '400': { description: Unsupported event name or invalid payload }

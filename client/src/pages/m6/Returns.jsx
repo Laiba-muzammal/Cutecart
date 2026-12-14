@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Layout } from '@/components/Layout';
 import { Button } from '@/components/ui/button';
@@ -85,7 +86,12 @@ function ReturnsTable({ rows, store, onDecide, busy }) {
 
 /** Customer: ask for a return and see past requests. Route: /returns-centre */
 export function CustomerReturns() {
-  const [form, setForm] = useState({ orderId: '', reason: '', amountPkr: '' });
+  const [searchParams] = useSearchParams();
+  const [form, setForm] = useState({
+    orderId: searchParams.get('orderId') || '',
+    reason: '',
+    amountPkr: '',
+  });
   const query = useReturns({ pageSize: 50 });
   const request = useRequestReturn();
 

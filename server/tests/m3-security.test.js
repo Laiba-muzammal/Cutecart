@@ -477,4 +477,35 @@ describe('M3 Identity, Security, Tenant, Admin & T3.8 Security Suite', () => {
     );
     expect(stockResult.success).toBe(false);
   });
+
+  it('T3.1 & T3.2 — preserves seller and staff roles through real login, /auth/me, and /auth/refresh under cutecart_app RLS', async () => {
+    const captcha = await fetchAndSolveCaptcha(app);
+    const loginRes = await request(app)
+      .post('/api/v1/auth/login')
+      .send({
+        email: SELLER_A.email,
+        password: process.env.SEED_DEFAULT_PASSWORD || 'CuteCart#2026!',
+        ...captcha,
+      })
+      .expect(200);
+
+    expect(loginRes.body.data.user.role).toBe('seller');
+    expect(loginRes.body.data.user.tenantId).toBe(SELLER_A.tenant_id);
+    expect(loginRes.body.data.user.storeId).toBe(SELLER_A.store_id);
+
+    const cookies = loginRes.headers['set-cookie'];
+    const meRes = await request(app).get('/api/v1/auth/me').set('Cookie', cookies).expect(200);
+    expect(meRes.body.data.user.role).toBe('seller');
+    expect(meRes.body.data.user.storeId).toBe(SELLER_A.store_id);
+
+    const csrfCookie = cookies.find((c) => c.startsWith('cutecart_csrf=')).split(';')[0].split('=')[1];
+    const refreshRes = await request(app)
+      .post('/api/v1/auth/refresh')
+      .set('Cookie', cookies)
+      .set('x-csrf-token', csrfCookie)
+      .expect(200);
+    expect(refreshRes.body.data.user.role).toBe('seller');
+    expect(refreshRes.body.data.user.tenantId).toBe(SELLER_A.tenant_id);
+    expect(refreshRes.body.data.user.storeId).toBe(SELLER_A.store_id);
+  });
 });

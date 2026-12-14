@@ -4,8 +4,7 @@
  * Listens to:  payment.completed, payment.failed, refund.completed (M6 payments)
  *              shipment.shipped, shipment.delivered               (M6 fulfillment)
  *              stock.low                                           (M4 inventory, passed in as inventoryEvents)
- * Order events from M5 (order.placed, order.confirmed, order.cancelled) can be added the same way
- * once M5's emitter is merged.
+ *              order.placed, order.confirmed, order.cancelled      (M5 orders, passed in as orderEvents)
  *
  * A failing handler is logged and never crashes the request that published the event.
  */
@@ -52,6 +51,7 @@ export function registerNotificationListeners({
   pool,
   mailer,
   inventoryEvents = null,
+  orderEvents = null,
   logger = console,
 }) {
   const inFlight = new Set();
@@ -125,6 +125,30 @@ export function registerNotificationListeners({
         });
       }
     });
+  }
+
+  if (orderEvents) {
+    const notifyOrder = (template) => async (order) => {
+      if (!order?.userId || !order?.tenantId || !order?.storeId) return;
+      await notify(pool, mailer, {
+        userId: order.userId,
+        tenantId: order.tenantId,
+        storeId: order.storeId,
+        template,
+        payload: {
+          orderId: order.id,
+          orderNumber: order.orderNumber,
+          totalPkr: order.totalPkr,
+        },
+      });
+    };
+    on(orderEvents, 'order.placed', async (order) => {
+      if (order?.status === 'pending_payment') {
+        await notifyOrder('order_placed')(order);
+      }
+    });
+    on(orderEvents, 'order.confirmed', notifyOrder('order_confirmed'));
+    on(orderEvents, 'order.cancelled', notifyOrder('order_cancelled'));
   }
 
   return {

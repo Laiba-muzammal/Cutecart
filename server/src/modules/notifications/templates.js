@@ -54,6 +54,19 @@ export const TEMPLATES = {
       `${p.productName || p.sku || 'A variant'} has ${p.available ?? 'few'} left (alert level ${p.threshold ?? '-'}).`,
       'Restock it from your seller dashboard.',
     ]),
+  order_placed: (p) =>
+    build(`Order ${p.orderNumber} received`, 'Thank you for your order', [
+      `We received order ${p.orderNumber} for PKR ${p.totalPkr}.`,
+      'Complete payment to confirm your order.',
+    ]),
+  order_confirmed: (p) =>
+    build(`Order ${p.orderNumber} confirmed`, 'Your order is confirmed', [
+      `Order ${p.orderNumber} (PKR ${p.totalPkr}) is confirmed and will be packed soon.`,
+    ]),
+  order_cancelled: (p) =>
+    build(`Order ${p.orderNumber} cancelled`, 'Your order has been cancelled', [
+      `Order ${p.orderNumber} has been cancelled and any reserved stock was released.`,
+    ]),
 };
 
 export function renderTemplate(name, payload) {

@@ -119,18 +119,36 @@ async function createSession(pool, userId, req) {
   return token;
 }
 
+/**
+ * Load the highest-privilege active membership for a user inside a transaction-local
+ * RLS user context so `pol_memberships_select` allows reading the row under `cutecart_app`.
+ */
+async function loadActiveMembershipForUser(pool, userId) {
+  const { rows } = await withTenantContext(pool, { userId, role: 'customer' }, (client) =>
+    client.query(
+      `SELECT role, tenant_id, store_id
+         FROM memberships
+        WHERE user_id = $1 AND is_active = TRUE
+        ORDER BY (role = 'platform_admin') DESC, (role = 'seller') DESC, (role = 'staff') DESC, created_at ASC
+        LIMIT 1`,
+      [userId]
+    )
+  );
+  return rows[0] || { role: null, tenant_id: null, store_id: null };
+}
+
 export async function loadUserSessionData(pool, userId) {
   const { rows } = await pool.query(
-    `SELECT u.id, u.email, u.full_name, u.email_verified, u.is_platform_admin, u.mfa_enabled,
-            m.role, m.tenant_id, m.store_id
-       FROM users u
-       LEFT JOIN memberships m ON m.user_id = u.id AND m.is_active = TRUE
-      WHERE u.id = $1 AND u.deleted_at IS NULL
-      ORDER BY (m.role = 'platform_admin') DESC, (m.role = 'seller') DESC, (m.role = 'staff') DESC, m.created_at ASC
+    `SELECT id, email, full_name, email_verified, is_platform_admin, mfa_enabled
+       FROM users
+      WHERE id = $1 AND deleted_at IS NULL
       LIMIT 1`,
     [userId]
   );
-  return rows[0] || null;
+  const user = rows[0];
+  if (!user) return null;
+  const membership = await loadActiveMembershipForUser(pool, user.id);
+  return { ...user, ...membership };
 }
 
 export async function issueFreshSessionForUser(pool, userId, req) {
@@ -167,16 +185,15 @@ export async function register(pool, data, req) {
 
 export async function login(pool, data, req) {
   const { rows } = await pool.query(
-    `SELECT u.id, u.email, u.full_name, u.password_hash, u.email_verified, u.is_platform_admin, u.mfa_enabled, u.totp_secret_encrypted,
-            m.role, m.tenant_id, m.store_id
-       FROM users u
-       LEFT JOIN memberships m ON m.user_id = u.id AND m.is_active = TRUE
-      WHERE LOWER(u.email) = LOWER($1) AND u.deleted_at IS NULL
-      ORDER BY (m.role = 'platform_admin') DESC, (m.role = 'seller') DESC, (m.role = 'staff') DESC, m.created_at ASC
+    `SELECT id, email, full_name, password_hash, email_verified, is_platform_admin, mfa_enabled, totp_secret_encrypted
+       FROM users
+      WHERE LOWER(email) = LOWER($1) AND deleted_at IS NULL
       LIMIT 1`,
     [data.email]
   );
-  const user = rows[0];
+  const baseUser = rows[0];
+  const membership = baseUser ? await loadActiveMembershipForUser(pool, baseUser.id) : null;
+  const user = baseUser ? { ...baseUser, ...membership } : null;
   if (!user || !(await bcrypt.compare(data.password, user.password_hash))) {
     await audit.record(pool, {
       actorId: user?.id || null,
@@ -215,23 +232,22 @@ export async function refreshSession(pool, refreshToken, req) {
     throw error;
   }
   const { rows } = await pool.query(
-    `SELECT s.id AS session_id, u.id, u.email, u.full_name, u.email_verified, u.is_platform_admin, u.mfa_enabled,
-            m.role, m.tenant_id, m.store_id
+    `SELECT s.id AS session_id, u.id, u.email, u.full_name, u.email_verified, u.is_platform_admin, u.mfa_enabled
        FROM user_sessions s
        JOIN users u ON u.id = s.user_id
-       LEFT JOIN memberships m ON m.user_id = u.id AND m.is_active = TRUE
       WHERE s.refresh_token_hash = $1 AND s.revoked_at IS NULL AND s.expires_at > NOW() AND u.deleted_at IS NULL
-      ORDER BY (m.role = 'platform_admin') DESC, (m.role = 'seller') DESC, (m.role = 'staff') DESC, m.created_at ASC
       LIMIT 1`,
     [hashRefreshToken(refreshToken)]
   );
-  const user = rows[0];
-  if (!user) {
+  const baseUser = rows[0];
+  if (!baseUser) {
     const error = new Error('Session has expired or is invalid');
     error.status = 401;
     error.code = 'UNAUTHENTICATED';
     throw error;
   }
+  const membership = await loadActiveMembershipForUser(pool, baseUser.id);
+  const user = { ...baseUser, ...membership };
   await pool.query('UPDATE user_sessions SET revoked_at = NOW() WHERE id = $1', [user.session_id]);
   const newRefreshToken = await createSession(pool, user.id, req);
   return { user: safeUser(user), accessToken: issueAccessToken(user), refreshToken: newRefreshToken };

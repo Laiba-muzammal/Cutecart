@@ -1,7 +1,7 @@
 
 # CuteCart Checkout and Payment Flows
 
-These diagrams describe the proposed checkout and payment workflows for the CuteCart marketplace. They are design documentation and do not claim that these workflows are currently implemented.
+These diagrams describe the checkout and payment workflows implemented across M5 (`orders`, `cart`, `coupons`) and M6 (`payments`, `fulfillment`, `returns`).
 
 ## 5. Customer Checkout Activity Diagram
 

@@ -81,7 +81,8 @@ export function ProductCard({ product, index = 0, eager = false }) {
       {/* Wishlist button */}
       <button
         type="button"
-        aria-label={`Add ${product.name} to wishlist`}
+        aria-label={inWishlist ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
+        aria-pressed={inWishlist}
         onClick={() => wishlistMutation.mutate()}
         className={`absolute top-3 right-3 z-10 p-2 rounded-full transition-all duration-300 ${
           inWishlist
@@ -89,7 +90,7 @@ export function ProductCard({ product, index = 0, eager = false }) {
             : "bg-card/80 backdrop-blur text-foreground hover:bg-primary hover:text-primary-foreground"
         }`}
       >
-        <Heart className={`h-4 w-4 ${inWishlist ? "fill-current" : ""}`} />
+        <Heart className={`h-4 w-4 ${inWishlist ? "fill-current" : ""}`} aria-hidden="true" />
       </button>
 
       {/* Image */}
@@ -117,9 +118,9 @@ export function ProductCard({ product, index = 0, eager = false }) {
         <div>
           <p className="text-xs text-muted-foreground">{categoryName}</p>
           <Link to={productHref}>
-            <h3 className="font-semibold text-foreground hover:text-primary transition-colors line-clamp-1">
+            <h2 className="font-semibold text-foreground hover:text-primary transition-colors line-clamp-1">
               {product.name}
-            </h3>
+            </h2>
           </Link>
         </div>
 
@@ -134,7 +135,7 @@ export function ProductCard({ product, index = 0, eager = false }) {
             aria-label={`Add ${product.name} to cart`}
             onClick={handleAddToCart}
           >
-            <ShoppingCart className="h-4 w-4" />
+            <ShoppingCart className="h-4 w-4" aria-hidden="true" />
           </Button>
         </div>
       </div>
