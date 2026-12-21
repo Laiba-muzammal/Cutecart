@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
 import { createApp } from '../src/app.js';
 import { formatPaisa, toPaisa } from '../src/modules/cart/cart.service.js';
-import { evaluateCouponRow } from '../src/modules/coupons/coupons.service.js';
+import { evaluateCouponRow, normalizeCouponCode, validateCoupon } from '../src/modules/coupons/coupons.service.js';
 import { assertOrderTransition, canTransitionOrderStatus } from '../src/modules/orders/orderStateMachine.js';
 import { calculateShippingPaisa } from '../src/modules/orders/orders.service.js';
 import {
@@ -75,6 +75,28 @@ describe('M5 coupon evaluation (T7.4)', () => {
     expect(evaluateCouponRow({ ...baseCoupon, expires_at: '2020-01-02T00:00:00.000Z' }, 200000).valid).toBe(false);
     expect(evaluateCouponRow(baseCoupon, 50000).valid).toBe(false);
     expect(evaluateCouponRow({ ...baseCoupon, used_count: 5 }, 200000).valid).toBe(false);
+  });
+
+  it('normalizes coupon codes with spaces and mixed case (e.g. "save 10" -> "SAVE10")', async () => {
+    expect(normalizeCouponCode(' save 10 ')).toBe('SAVE10');
+    expect(normalizeCouponCode('SaVe  10')).toBe('SAVE10');
+
+    const pool = {
+      query: vi.fn().mockResolvedValue({
+        rows: [{ ...baseCoupon, id: 'c1', tenant_id: 't1', store_id: 's1', code: 'SAVE10', min_spend_pkr: '0.00' }],
+      }),
+    };
+    const res = await validateCoupon(pool, {
+      storeId: '20000000-0000-4000-8000-000000000001',
+      code: 'save 10',
+      subtotalPkr: '1000.00',
+    });
+    expect(pool.query).toHaveBeenCalledWith(
+      expect.stringContaining('REGEXP_REPLACE'),
+      ['20000000-0000-4000-8000-000000000001', 'SAVE10'],
+    );
+    expect(res.valid).toBe(true);
+    expect(res.discountPkr).toBe('100.00');
   });
 });
 

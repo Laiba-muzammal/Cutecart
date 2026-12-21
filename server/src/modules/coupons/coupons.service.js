@@ -1,6 +1,14 @@
 import { formatPaisa, toPaisa } from '../cart/cart.service.js';
 
 /**
+ * Normalize a coupon code by removing all whitespace and uppercasing.
+ * Allows user input like "save 10" to match "SAVE10".
+ */
+export function normalizeCouponCode(code) {
+  return String(code || '').replace(/\s+/g, '').toUpperCase();
+}
+
+/**
  * Evaluate a coupon row against a subtotal (in paisa).
  * Shared between POST /api/v1/coupons/validate and POST /api/v1/checkout.
  */
@@ -80,17 +88,19 @@ export async function createCoupon(pool, user, payload) {
   }
   const tenantId = storeRows[0].tenant_id;
 
+  const normalizedCode = normalizeCouponCode(payload.code);
+
   const { rows } = await pool.query(
     `INSERT INTO coupons (
        tenant_id, store_id, code, discount_type, discount_value,
        min_spend_pkr, max_uses, starts_at, expires_at, is_active
      )
-     VALUES ($1, $2, UPPER(TRIM($3)), $4, $5, $6, $7, COALESCE($8::timestamptz, NOW()), $9::timestamptz, $10)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, COALESCE($8::timestamptz, NOW()), $9::timestamptz, $10)
      RETURNING *`,
     [
       tenantId,
       storeId,
-      payload.code,
+      normalizedCode,
       payload.discountType,
       formatPaisa(toPaisa(payload.discountValue)),
       formatPaisa(toPaisa(payload.minSpendPkr ?? 0)),
@@ -171,9 +181,10 @@ export async function updateCoupon(pool, user, couponId, patch) {
 }
 
 export async function validateCoupon(pool, { storeId, code, subtotalPkr }) {
+  const normalizedCode = normalizeCouponCode(code);
   const { rows } = await pool.query(
-    `SELECT * FROM coupons WHERE store_id = $1 AND UPPER(code) = UPPER(TRIM($2))`,
-    [storeId, code],
+    `SELECT * FROM coupons WHERE store_id = $1 AND UPPER(REGEXP_REPLACE(code, '\\s+', '', 'g')) = $2`,
+    [storeId, normalizedCode],
   );
 
   if (rows.length === 0) {

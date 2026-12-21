@@ -39,6 +39,15 @@ export async function defaultOrderSeeder(client) {
     [couponAId, storeA.id, storeA.store.id, couponBId, storeB.id, storeB.store.id]
   );
 
+  for (const tenant of TENANTS) {
+    await client.query(
+      `INSERT INTO coupons (tenant_id, store_id, code, discount_type, discount_value, min_spend_pkr, is_active)
+       VALUES ($1, $2, 'SAVE10', 'percent', 10.00, 0.00, TRUE)
+       ON CONFLICT (store_id, UPPER(code)) DO NOTHING`,
+      [tenant.id, tenant.store.id]
+    );
+  }
+
   // 3. Sample Delivered Order in Store A (for Customer A)
   const orderAId = '80000000-0000-4000-8000-000000000001';
   const prodA = STARTER_PRODUCTS[0];

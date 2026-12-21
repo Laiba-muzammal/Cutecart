@@ -89,22 +89,29 @@ export default function Checkout() {
     shippingMethod === "pickup" ? 0 : shippingMethod === "express" ? 500 : subtotalNum >= 3000 ? 0 : 250;
   const estimatedTotal = Math.max(0, subtotalNum - discountNum + estimatedShipping);
 
+  const validateCouponCode = async (rawCode) => {
+    const trimmed = rawCode.trim();
+    if (!activeCart || !trimmed) return null;
+    const res = await api("/coupons/validate", {
+      method: "POST",
+      body: JSON.stringify({
+        storeId: activeCart.storeId,
+        code: trimmed,
+        subtotalPkr: activeCart.subtotalPkr,
+      }),
+    });
+    setCouponResult(res.data);
+    return res.data;
+  };
+
   const applyCoupon = async () => {
     if (!activeCart || !couponCode.trim()) return;
     try {
-      const res = await api("/coupons/validate", {
-        method: "POST",
-        body: JSON.stringify({
-          storeId: activeCart.storeId,
-          code: couponCode.trim(),
-          subtotalPkr: activeCart.subtotalPkr,
-        }),
-      });
-      setCouponResult(res.data);
-      if (res.data.valid) {
-        toast.success(`Coupon applied! Saved ${formatPkr(res.data.discountPkr)}`);
+      const data = await validateCouponCode(couponCode);
+      if (data?.valid) {
+        toast.success(`Coupon applied! Saved ${formatPkr(data.discountPkr)}`);
       } else {
-        toast.error(res.data.reason || "Coupon is not valid");
+        toast.error(data?.reason || "Coupon is not valid");
       }
     } catch (err) {
       toast.error(err.message || "Could not validate coupon");
@@ -115,12 +122,27 @@ export default function Checkout() {
     e.preventDefault();
     if (!activeCart || submitting) return;
 
+    let appliedCouponCode = couponResult?.valid ? couponCode.trim() : undefined;
+    if (!couponResult && couponCode.trim()) {
+      try {
+        const validation = await validateCouponCode(couponCode);
+        if (!validation?.valid) {
+          toast.error(validation?.reason || "Coupon is not valid");
+          return;
+        }
+        appliedCouponCode = couponCode.trim();
+      } catch (err) {
+        toast.error(err.message || "Could not validate coupon");
+        return;
+      }
+    }
+
     const payload = {
       storeId: activeCart.storeId,
       shippingMethod,
       paymentMethod,
       notes: notes.trim() || undefined,
-      couponCode: couponResult?.valid ? couponCode.trim() : undefined,
+      couponCode: appliedCouponCode,
       ...(useNewAddress || !selectedAddressId
         ? { shippingAddress: form }
         : { addressId: selectedAddressId }),
@@ -381,7 +403,10 @@ export default function Checkout() {
                       id="couponCode"
                       placeholder="SAVE10"
                       value={couponCode}
-                      onChange={(e) => setCouponCode(e.target.value)}
+                      onChange={(e) => {
+                        setCouponCode(e.target.value);
+                        if (couponResult) setCouponResult(null);
+                      }}
                     />
                     <Button type="button" variant="outline" onClick={applyCoupon}>
                       Apply

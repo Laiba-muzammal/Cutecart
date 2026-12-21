@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-import { useAuth } from "./AuthContext";
+import { getCsrfToken, useAuth } from "./AuthContext";
 import { NEUTRAL_IMAGE_PLACEHOLDER } from "@/lib/api";
 import { track } from "@/lib/analytics";
 
@@ -8,12 +8,15 @@ const CartContext = createContext(undefined);
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
 
 async function cartApi(path, { method = "GET", body } = {}) {
+  const upperMethod = method.toUpperCase();
+  const csrf = upperMethod !== "GET" && upperMethod !== "HEAD" && upperMethod !== "OPTIONS" ? getCsrfToken() : "";
   const res = await fetch(`${API_BASE_URL}${path}`, {
-    method,
+    method: upperMethod,
     credentials: "include",
     headers: {
       Accept: "application/json",
       ...(body ? { "Content-Type": "application/json" } : {}),
+      ...(csrf ? { "x-csrf-token": csrf } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });

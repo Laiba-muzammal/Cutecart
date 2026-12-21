@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { decrementStockAtomically } from '../../db/inventoryHelpers.js';
 import { withTenantContext } from '../../db/pool.js';
 import { formatPaisa, toPaisa } from '../cart/cart.service.js';
-import { evaluateCouponRow } from '../coupons/coupons.service.js';
+import { evaluateCouponRow, normalizeCouponCode } from '../coupons/coupons.service.js';
 import { orderEvents } from './orders.events.js';
 import { assertOrderTransition } from './orderStateMachine.js';
 
@@ -276,9 +276,10 @@ export async function checkout(pool, user, payload, idempotencyKey) {
     let couponId = null;
     let discountPaisa = 0;
     if (payload.couponCode) {
+      const normalizedCode = normalizeCouponCode(payload.couponCode);
       const { rows: couponRows } = await client.query(
-        `SELECT * FROM coupons WHERE store_id = $1 AND UPPER(code) = UPPER(TRIM($2)) FOR UPDATE`,
-        [cart.store_id, payload.couponCode],
+        `SELECT * FROM coupons WHERE store_id = $1 AND UPPER(REGEXP_REPLACE(code, '\\s+', '', 'g')) = $2 FOR UPDATE`,
+        [cart.store_id, normalizedCode],
       );
       if (couponRows.length === 0) {
         const err = new Error('Coupon code not found for this store');
