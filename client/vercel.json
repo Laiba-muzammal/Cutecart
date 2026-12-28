@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/v1/(.*)",
+      "destination": "https://merry-adventure-production-33200394.up.railway.app/api/v1/$1"
+    },
+    {
+      "source": "/api/health",
+      "destination": "https://merry-adventure-production-33200394.up.railway.app/api/health"
+    }
+  ]
+}
