@@ -1,0 +1,45 @@
+openapi: 3.0.3
+info:
+  title: CuteCart Customer Account API
+  version: 1.0.0
+servers:
+  - url: /api/v1
+paths:
+  /account/profile:
+    get:
+      summary: Get authenticated customer profile
+      responses:
+        '200': { description: Profile details }
+        '401': { description: Unauthenticated }
+    patch:
+      summary: Update authenticated customer profile
+      responses:
+        '200': { description: Updated profile }
+  /account/addresses:
+    get:
+      summary: List saved shipping addresses for current user
+      responses:
+        '200': { description: Addresses list }
+    post:
+      summary: Add a new shipping address
+      responses:
+        '201': { description: Address created }
+  /account/addresses/{id}:
+    patch:
+      summary: Update a saved shipping address
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Address updated }
+    delete:
+      summary: Delete a saved shipping address
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Address deleted }

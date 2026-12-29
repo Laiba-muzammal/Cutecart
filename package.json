@@ -18,6 +18,7 @@
   },
   "homepage": "https://github.com/Laiba-muzammal/Cutecart#readme",
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "prettier": "^3.10.2"

@@ -35,6 +35,7 @@ import {
 } from './auth.service.js';
 import { createCaptchaChallenge, verifyCaptchaChallenge } from './captcha.service.js';
 import { clearCsrfCookie, issueCsrfCookie } from './csrf.middleware.js';
+import { mergeGuestCarts } from '../cart/cart.service.js';
 
 export function cookieOptions() {
   return {
@@ -116,6 +117,11 @@ export function createAuthRouter({ pool } = {}) {
         resourceId: session.user.id,
         req,
       });
+      const guestToken = req.cookies?.cc_guest_token;
+      if (guestToken) {
+        await mergeGuestCarts(db(), { userId: session.user.id, guestToken });
+        res.clearCookie('cc_guest_token', cookieOptions());
+      }
       return sendSession(res, session);
     } catch (error) {
       return next(error);

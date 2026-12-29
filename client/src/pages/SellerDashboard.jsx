@@ -6,10 +6,15 @@ import { Footer } from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { getCsrfToken, useAuth } from "@/context/AuthContext";
+import { api, getCsrfToken, useAuth } from "@/context/AuthContext";
 import { toast } from "sonner";
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "/api/v1").replace(/\/$/, "");
+const NEXT_ORDER_STATUS = {
+  confirmed: "processing",
+  processing: "shipped",
+  shipped: "delivered",
+};
 const NEUTRAL_IMAGE_PLACEHOLDER =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400'%3E%3Crect width='400' height='400' rx='24' fill='%23f3f4f6'/%3E%3Ctext x='200' y='205' text-anchor='middle' font-family='sans-serif' font-size='18' fill='%239ca3af'%3ENo Image%3C/text%3E%3C/svg%3E";
 
@@ -37,6 +42,25 @@ const SellerDashboard = () => {
       if (!res.ok) throw new Error(body?.error?.message || "Failed to load products");
       return body;
     },
+  });
+
+  const sellerOrdersQuery = useQuery({
+    queryKey: ["seller-orders", user?.storeId],
+    enabled: Boolean(user?.storeId),
+    queryFn: () => api("/orders?pageSize=50"),
+  });
+
+  const updateOrderStatusMutation = useMutation({
+    mutationFn: ({ id, status }) =>
+      api(`/orders/${encodeURIComponent(id)}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      }),
+    onSuccess: () => {
+      toast.success("Order status updated.");
+      queryClient.invalidateQueries({ queryKey: ["seller-orders", user?.storeId] });
+    },
+    onError: (err) => toast.error(err.message),
   });
 
   const createMutation = useMutation({
@@ -177,6 +201,9 @@ const SellerDashboard = () => {
               <Button variant="outline" asChild>
                 <Link to="/admin">Store Admin & Team</Link>
               </Button>
+              <Button variant="outline" asChild>
+                <Link to="/seller/coupons">Coupons</Link>
+              </Button>
             </div>
           </div>
 
@@ -307,6 +334,51 @@ const SellerDashboard = () => {
                   </div>
                 )}
               </div>
+
+              <section className="lg:col-span-3 space-y-4">
+                <h2 className="text-lg font-semibold">Store Orders</h2>
+                {sellerOrdersQuery.isLoading ? (
+                  <p className="text-muted-foreground">Loading orders...</p>
+                ) : sellerOrdersQuery.isError ? (
+                  <p className="text-destructive">{sellerOrdersQuery.error?.message}</p>
+                ) : (sellerOrdersQuery.data?.data || []).length === 0 ? (
+                  <p className="text-muted-foreground">No orders found for this store.</p>
+                ) : (
+                  <div className="space-y-3">
+                    {sellerOrdersQuery.data.data.map((order) => {
+                      const nextStatus = NEXT_ORDER_STATUS[order.status];
+                      return (
+                        <div
+                          key={order.id}
+                          className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-card p-4 shadow-card"
+                        >
+                          <div>
+                            <p className="font-semibold">{order.orderNumber}</p>
+                            <p className="text-sm text-muted-foreground">
+                              {order.storeName || "Store"} · {new Date(order.placedAt).toLocaleDateString()}
+                            </p>
+                            <p className="text-sm">
+                              Rs. {order.totalPkr} · <span className="capitalize">{order.status.replace("_", " ")}</span>
+                            </p>
+                          </div>
+                          {nextStatus && (
+                            <Button
+                              type="button"
+                              size="sm"
+                              disabled={updateOrderStatusMutation.isPending}
+                              onClick={() =>
+                                updateOrderStatusMutation.mutate({ id: order.id, status: nextStatus })
+                              }
+                            >
+                              Mark {nextStatus}
+                            </Button>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </section>
             </div>
           )}
         </div>

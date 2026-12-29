@@ -1,0 +1,185 @@
+openapi: 3.0.3
+info:
+  title: CuteCart Auth & Admin API
+  version: 1.0.0
+servers:
+  - url: /api/v1
+paths:
+  /auth/captcha:
+    get:
+      summary: Generate math CAPTCHA challenge
+      responses:
+        '200': { description: CAPTCHA token and SVG }
+  /auth/csrf:
+    get:
+      summary: Issue or return double-submit CSRF cookie
+      responses:
+        '200': { description: CSRF token }
+  /auth/register:
+    post:
+      summary: Register a new customer account
+      responses:
+        '201': { description: Account created with session cookies }
+        '409': { description: Email already exists }
+  /auth/login:
+    post:
+      summary: Authenticate user and issue session cookies
+      responses:
+        '200': { description: Authenticated user }
+        '401': { description: Invalid credentials or MFA required }
+  /auth/refresh:
+    post:
+      summary: Rotate refresh token and issue new access cookie
+      responses:
+        '200': { description: Refreshed user session }
+        '401': { description: Invalid or expired session }
+  /auth/logout:
+    post:
+      summary: Revoke current refresh session and clear cookies
+      responses:
+        '204': { description: Logged out }
+  /auth/logout-all:
+    post:
+      summary: Revoke all active sessions for current user
+      responses:
+        '204': { description: All sessions revoked }
+  /auth/me:
+    get:
+      summary: Get current authenticated user
+      responses:
+        '200': { description: Current user }
+        '401': { description: Unauthenticated }
+  /auth/forgot-password:
+    post:
+      summary: Request a password reset token
+      responses:
+        '200': { description: Reset instructions dispatched }
+  /auth/reset-password:
+    post:
+      summary: Reset password with one-time token
+      responses:
+        '204': { description: Password updated }
+  /auth/email-verification:
+    post:
+      summary: Request email verification token
+      responses:
+        '200': { description: Verification token generated }
+  /auth/verify-email:
+    post:
+      summary: Verify user email with one-time token
+      responses:
+        '204': { description: Email verified }
+  /auth/sessions:
+    get:
+      summary: List active user sessions
+      responses:
+        '200': { description: Active sessions }
+  /auth/sessions/{id}:
+    delete:
+      summary: Revoke one owned session
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204': { description: Session revoked }
+  /auth/mfa/setup:
+    post:
+      summary: Start TOTP MFA setup
+      responses:
+        '200': { description: Secret and otpauth URL }
+  /auth/mfa/enable:
+    post:
+      summary: Verify TOTP code and enable MFA
+      responses:
+        '204': { description: MFA enabled }
+  /auth/mfa/disable:
+    post:
+      summary: Disable MFA with TOTP code
+      responses:
+        '204': { description: MFA disabled }
+  /auth/privacy/export:
+    get:
+      summary: Export personal data for current user
+      responses:
+        '200': { description: JSON personal data export }
+  /auth/privacy/account:
+    delete:
+      summary: Soft-delete and anonymize user account
+      responses:
+        '204': { description: Account deleted }
+  /admin/audit:
+    get:
+      summary: List tenant or platform audit log entries
+      responses:
+        '200': { description: Audit entries }
+  /admin/stores:
+    get:
+      summary: List all stores (platform_admin)
+      responses:
+        '200': { description: Stores list }
+    post:
+      summary: Create a tenant and store (platform_admin)
+      responses:
+        '201': { description: Store created }
+  /admin/stores/{id}/suspend:
+    patch:
+      summary: Suspend a store (platform_admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Store suspended }
+  /admin/stores/{id}/activate:
+    patch:
+      summary: Activate a store (platform_admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Store activated }
+  /admin/store/onboard:
+    post:
+      summary: Onboard a new seller store for authenticated user
+      responses:
+        '201': { description: Store onboarded }
+  /admin/store/dashboard:
+    get:
+      summary: Get store dashboard metrics and members
+      responses:
+        '200': { description: Store dashboard }
+  /admin/store/settings:
+    patch:
+      summary: Update store profile/settings
+      responses:
+        '200': { description: Updated store }
+  /admin/store/invitations:
+    post:
+      summary: Invite staff or seller member to store
+      responses:
+        '201': { description: Membership granted }
+  /admin/store/members/{userId}/role:
+    patch:
+      summary: Change store member role
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Role updated }
+  /admin/store/members/{userId}:
+    delete:
+      summary: Remove a store member
+      parameters:
+        - in: path
+          name: userId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Member removed }

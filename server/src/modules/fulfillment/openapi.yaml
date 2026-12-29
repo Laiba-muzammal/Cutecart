@@ -1,0 +1,229 @@
+openapi: 3.1.0
+info:
+  title: CuteCart Fulfillment API (M6 — T6.4)
+  version: 1.0.0
+servers:
+- url: /api/v1
+paths:
+  /shipments:
+    get:
+      summary: List shipments for the staff screen
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Shipments
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Shipment'
+                  meta:
+                    type: object
+        '400': &id001
+          $ref: '#/components/responses/Error'
+        '401': *id001
+        '403': *id001
+      parameters:
+      - name: status
+        in: query
+        schema:
+          $ref: '#/components/schemas/Shipment/properties/status'
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+    post:
+      summary: Create a shipment for a confirmed order (books a tracking number)
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Shipment'
+                  meta:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - orderId
+              additionalProperties: false
+              properties:
+                orderId:
+                  type: string
+                  format: uuid
+  /shipments/{id}/status:
+    patch:
+      summary: Move a shipment to its next status
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Shipment'
+                  meta:
+                    type: object
+        '400': *id001
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+      description: pending→packed→shipped→in_transit→delivered; shipped/in_transit→failed. Delivered completes a
+        COD payment.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - status
+              additionalProperties: false
+              properties:
+                status:
+                  type: string
+                  enum:
+                  - packed
+                  - shipped
+                  - in_transit
+                  - delivered
+                  - failed
+  /shipments/order/{orderId}:
+    get:
+      summary: Track the shipment of one order (owner or store staff)
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Shipment
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Shipment'
+                  meta:
+                    type: object
+        '401': *id001
+        '403': *id001
+        '404': *id001
+      parameters:
+      - name: orderId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: access_token
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                required:
+                - code
+                - message
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+  schemas:
+    Money:
+      type: string
+      pattern: ^\d+\.\d{2}$
+      example: '2500.00'
+    Shipment:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        orderId:
+          type: string
+          format: uuid
+        carrier:
+          type: string
+        trackingNumber:
+          type:
+          - string
+          - 'null'
+        trackingUrl:
+          type:
+          - string
+          - 'null'
+        status:
+          type: string
+          enum:
+          - pending
+          - packed
+          - shipped
+          - in_transit
+          - delivered
+          - failed
+          - returned
+        shippedAt: &id002
+          type:
+          - string
+          - 'null'
+          format: date-time
+        deliveredAt: *id002
+        estimatedDeliveryAt: *id002
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time

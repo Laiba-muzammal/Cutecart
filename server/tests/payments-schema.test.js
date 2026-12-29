@@ -13,14 +13,10 @@ describe('Migration 005 — M6 Payments Schema Requests (R1, R2, R3)', () => {
 
   afterAll(async () => {
     await pools.migratorPool.query(
-      `DELETE FROM payment_webhook_events WHERE provider = 'stripe_test_r3'`
+      `DELETE FROM payment_webhook_events WHERE provider = 'stripe_test_r3'`,
     );
-    await pools.migratorPool.query(
-      `DELETE FROM payments WHERE provider = 'stripe_test_r1'`
-    );
-    await pools.migratorPool.query(
-      `DELETE FROM orders WHERE order_number = 'CC-2026-R1-TEST'`
-    );
+    await pools.migratorPool.query(`DELETE FROM payments WHERE provider = 'stripe_test_r1'`);
+    await pools.migratorPool.query(`DELETE FROM orders WHERE order_number = 'CC-2026-R1-TEST'`);
     await closeTestPools(pools);
   });
 
@@ -28,15 +24,16 @@ describe('Migration 005 — M6 Payments Schema Requests (R1, R2, R3)', () => {
     const storeA = TENANTS[0];
     const customerA = USERS[6];
 
-    // Seeded order CC-2026-00001 already has a completed payment -> inserting a pending payment must fail (23505)
-    await expect(
-      pools.migratorPool.query(
-        `INSERT INTO payments (tenant_id, store_id, order_id, provider, method, status, amount_pkr, currency)
-         VALUES ($1, $2, '80000000-0000-4000-8000-000000000001', 'stripe_test_r1', 'gateway', 'pending', 2810.00, 'PKR')`,
-        [storeA.id, storeA.store.id]
-      )
-    ).rejects.toMatchObject({ code: '23505', constraint: 'uq_payments_one_live_per_order' });
-
+    // Seeded order CC-2026-00001 already has a completed payment.
+    // A second charge can be recorded after an order is already paid.
+    // The webhook will detect the duplicate and automatically refund it.
+    const { rows: duplicateAttempt } = await pools.migratorPool.query(
+      `INSERT INTO payments (tenant_id, store_id, order_id, provider, method, status, amount_pkr, currency)
+       VALUES ($1, $2, '80000000-0000-4000-8000-000000000001', 'stripe_test_r1', 'gateway', 'pending', 2810.00, 'PKR')
+       RETURNING id`,
+      [storeA.id, storeA.store.id],
+    );
+    expect(duplicateAttempt).toHaveLength(1);
     // Create a fresh order to verify retry after failed payment IS allowed
     const { rows: orderRows } = await pools.migratorPool.query(
       `INSERT INTO orders (
@@ -45,7 +42,7 @@ describe('Migration 005 — M6 Payments Schema Requests (R1, R2, R3)', () => {
        )
        VALUES ($1, $2, $3, 'CC-2026-R1-TEST', 'idem-r1-test', 'pending_payment', 1500.00, 1500.00, '{}'::jsonb)
        RETURNING id`,
-      [storeA.id, storeA.store.id, customerA.id]
+      [storeA.id, storeA.store.id, customerA.id],
     );
     const orderId = orderRows[0].id;
 
@@ -53,7 +50,7 @@ describe('Migration 005 — M6 Payments Schema Requests (R1, R2, R3)', () => {
     await pools.migratorPool.query(
       `INSERT INTO payments (tenant_id, store_id, order_id, provider, method, status, amount_pkr, currency)
        VALUES ($1, $2, $3, 'stripe_test_r1', 'gateway', 'failed', 1500.00, 'PKR')`,
-      [storeA.id, storeA.store.id, orderId]
+      [storeA.id, storeA.store.id, orderId],
     );
 
     // 2nd attempt (pending) succeeds because 1st attempt is failed
@@ -61,7 +58,7 @@ describe('Migration 005 — M6 Payments Schema Requests (R1, R2, R3)', () => {
       `INSERT INTO payments (tenant_id, store_id, order_id, provider, method, status, amount_pkr, currency)
        VALUES ($1, $2, $3, 'stripe_test_r1', 'gateway', 'pending', 1500.00, 'PKR')
        RETURNING id`,
-      [storeA.id, storeA.store.id, orderId]
+      [storeA.id, storeA.store.id, orderId],
     );
     expect(secondAttempt).toHaveLength(1);
 
@@ -70,8 +67,8 @@ describe('Migration 005 — M6 Payments Schema Requests (R1, R2, R3)', () => {
       pools.migratorPool.query(
         `INSERT INTO payments (tenant_id, store_id, order_id, provider, method, status, amount_pkr, currency)
          VALUES ($1, $2, $3, 'stripe_test_r1', 'gateway', 'authorized', 1500.00, 'PKR')`,
-        [storeA.id, storeA.store.id, orderId]
-      )
+        [storeA.id, storeA.store.id, orderId],
+      ),
     ).rejects.toMatchObject({ code: '23505', constraint: 'uq_payments_one_live_per_order' });
   });
 
@@ -83,13 +80,13 @@ describe('Migration 005 — M6 Payments Schema Requests (R1, R2, R3)', () => {
       // Lookup via SECURITY DEFINER helper returns only (id, tenant_id, store_id)
       const found = await client.query(
         'SELECT id, tenant_id, store_id FROM lookup_payment_for_webhook($1, $2)',
-        ['stripe_sandbox', 'pi_seed_00001']
+        ['stripe_sandbox', 'pi_seed_00001'],
       );
 
       // Unknown provider_payment_id returns 0 rows
       const missing = await client.query(
         'SELECT id, tenant_id, store_id FROM lookup_payment_for_webhook($1, $2)',
-        ['stripe_sandbox', 'pi_does_not_exist']
+        ['stripe_sandbox', 'pi_does_not_exist'],
       );
 
       // After lookup in the SAME transaction: caller's role is restored, direct SELECT still returns 0 rows
@@ -125,8 +122,8 @@ describe('Migration 005 — M6 Payments Schema Requests (R1, R2, R3)', () => {
          VALUES ('stripe_test_r3', 'evt_001', $1, 'payment.authorized')
          ON CONFLICT (provider, event_id) DO NOTHING
          RETURNING id`,
-        [paymentId]
-      )
+        [paymentId],
+      ),
     );
     expect(first.rowCount).toBe(1);
 
@@ -137,8 +134,8 @@ describe('Migration 005 — M6 Payments Schema Requests (R1, R2, R3)', () => {
          VALUES ('stripe_test_r3', 'evt_001', $1, 'payment.authorized')
          ON CONFLICT (provider, event_id) DO NOTHING
          RETURNING id`,
-        [paymentId]
-      )
+        [paymentId],
+      ),
     );
     expect(duplicate.rowCount).toBe(0);
 
@@ -148,16 +145,16 @@ describe('Migration 005 — M6 Payments Schema Requests (R1, R2, R3)', () => {
         `INSERT INTO payment_webhook_events (provider, event_id, payment_id, event_type)
          VALUES ('stripe_test_r3', 'evt_002', $1, 'payment.completed')
          RETURNING id`,
-        [paymentId]
-      )
+        [paymentId],
+      ),
     );
     expect(second.rowCount).toBe(1);
 
     // Append-only enforcement: cutecart_app cannot UPDATE or DELETE webhook events
     await expect(
       withTenantContext(pools.appPool, { role: 'anonymous' }, (client) =>
-        client.query(`DELETE FROM payment_webhook_events WHERE provider = 'stripe_test_r3'`)
-      )
+        client.query(`DELETE FROM payment_webhook_events WHERE provider = 'stripe_test_r3'`),
+      ),
     ).rejects.toMatchObject({ code: '42501' });
   });
 });

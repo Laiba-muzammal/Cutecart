@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Heart, ShoppingCart, Store, PackageCheck, AlertTriangle, Star } from "lucide-react";
@@ -18,6 +18,7 @@ import {
   postProductReview,
   toCartItem,
 } from "@/lib/api";
+import { track } from "@/lib/analytics";
 import { usePageMeta } from "@/lib/usePageMeta";
 
 const ProductDetail = () => {
@@ -30,6 +31,10 @@ const ProductDetail = () => {
   const [reviewTitle, setReviewTitle] = useState("");
   const [reviewComment, setReviewComment] = useState("");
   const [reviewError, setReviewError] = useState("");
+
+  useEffect(() => {
+    if (id) track("browse", { page: "product", productId: id });
+  }, [id]);
 
   const productQuery = useQuery({
     queryKey: ["product", id],
@@ -192,7 +197,7 @@ const ProductDetail = () => {
               {/* Details */}
               <div className="space-y-6">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground mb-2">
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-foreground mb-2">
                     <Link
                       to={`/shop?category=${encodeURIComponent(product.category?.slug || "")}`}
                       className="px-2.5 py-1 rounded-full bg-secondary hover:bg-secondary/80"
@@ -201,7 +206,7 @@ const ProductDetail = () => {
                     </Link>
                     {product.store && (
                       <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-secondary/60">
-                        <Store className="h-3 w-3" /> {product.store.name}
+                        <Store className="h-3 w-3" aria-hidden="true" /> {product.store.name}
                         {product.store.city ? ` • ${product.store.city}` : ""}
                       </span>
                     )}
@@ -225,7 +230,7 @@ const ProductDetail = () => {
                   {isAvailable ? (
                     <span
                       className={`inline-flex items-center gap-1.5 font-medium ${
-                        activeVariant?.isLowStock ? "text-amber-600" : "text-emerald-600"
+                        activeVariant?.isLowStock ? "text-amber-700" : "text-emerald-700"
                       }`}
                     >
                       <PackageCheck className="h-4 w-4" />
@@ -267,7 +272,7 @@ const ProductDetail = () => {
                           }}
                           className={`px-3.5 py-2 rounded-xl text-sm border transition-all ${
                             v.id === activeVariant?.id
-                              ? "border-primary bg-primary/10 text-primary font-semibold"
+                              ? "border-primary bg-primary text-primary-foreground font-semibold"
                               : "border-input bg-background hover:bg-secondary/50"
                           } ${!v.inStock ? "opacity-50" : ""}`}
                         >

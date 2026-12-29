@@ -12,6 +12,11 @@ import Shop from "./pages/Shop";
 import ProductDetail from "./pages/ProductDetail";
 import Categories from "./pages/Categories";
 import Cart from "./pages/Cart";
+import Checkout from "./pages/Checkout";
+import Orders from "./pages/Orders";
+import OrderDetail from "./pages/OrderDetail";
+import OrderConfirmation from "./pages/OrderConfirmation";
+import SellerCoupons from "./pages/SellerCoupons";
 import Wishlist from "./pages/Wishlist";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
@@ -26,6 +31,12 @@ import StoreOnboarding from "./pages/StoreOnboarding";
 import Legal from "./pages/Legal";
 import AdminConsole from "./pages/AdminConsole";
 import { CookieConsent } from "./components/CookieConsent";
+// M6: UX shell (error boundary) and M6 pages
+import { RouteErrorBoundary } from "./components/shell/RouteErrorBoundary";
+import Notifications from "./pages/m6/Notifications";
+import StoreFulfillment from "./pages/m6/StoreFulfillment";
+import StoreReports from "./pages/m6/StoreReports";
+import { CustomerReturns, StoreReturns } from "./pages/m6/Returns";
 
 const queryClient = new QueryClient();
 
@@ -37,12 +48,61 @@ const App = () => (
           <Toaster position="top-center" richColors />
           <BrowserRouter>
             <CookieConsent />
+            <RouteErrorBoundary>
             <Routes>
               <Route path="/" element={<Index />} />
               <Route path="/shop" element={<Shop />} />
               <Route path="/product/:id" element={<ProductDetail />} />
               <Route path="/categories" element={<Categories />} />
               <Route path="/cart" element={<Cart />} />
+              <Route
+                path="/checkout"
+                element={
+                  <ProtectedRoute>
+                    <Checkout />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/orders"
+                element={
+                  <ProtectedRoute>
+                    <Orders />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/orders/:id"
+                element={
+                  <ProtectedRoute>
+                    <OrderDetail />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/orders/:id/confirmation"
+                element={
+                  <ProtectedRoute>
+                    <OrderConfirmation />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/orders/:id/tracking"
+                element={
+                  <ProtectedRoute>
+                    <OrderDetail trackingMode />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/seller/coupons"
+                element={
+                  <ProtectedRoute roles={["seller", "staff", "platform_admin"]}>
+                    <SellerCoupons />
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="/wishlist"
                 element={
@@ -110,8 +170,49 @@ const App = () => (
               <Route path="/contact" element={<Legal page="contact" />} />
               <Route path="/mood-board" element={<MoodBoard />} />
               <Route path="/moodboard" element={<MoodBoard />} />
+              <Route
+                path="/notifications"
+                element={
+                  <ProtectedRoute>
+                    <Notifications />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/returns-centre"
+                element={
+                  <ProtectedRoute>
+                    <CustomerReturns />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/store/fulfillment"
+                element={
+                  <ProtectedRoute roles={["seller", "staff", "platform_admin"]}>
+                    <StoreFulfillment />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/store/returns"
+                element={
+                  <ProtectedRoute roles={["seller", "staff", "platform_admin"]}>
+                    <StoreReturns />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/store/reports"
+                element={
+                  <ProtectedRoute roles={["seller", "staff", "platform_admin"]}>
+                    <StoreReports />
+                  </ProtectedRoute>
+                }
+              />
               <Route path="*" element={<NotFound />} />
             </Routes>
+            </RouteErrorBoundary>
           </BrowserRouter>
         </CartProvider>
       </AuthProvider>

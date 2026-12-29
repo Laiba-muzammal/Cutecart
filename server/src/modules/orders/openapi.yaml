@@ -1,0 +1,145 @@
+openapi: 3.0.3
+info:
+  title: CuteCart M5 API (Cart, Checkout, Orders, Coupons, Account, Analytics)
+  version: 1.0.0
+paths:
+  /api/v1/cart:
+    get:
+      summary: Get current user or guest carts grouped by store
+      responses:
+        '200':
+          description: Carts with live PKR prices
+    delete:
+      summary: Clear user or guest cart(s)
+      responses:
+        '200':
+          description: Cleared cart state
+  /api/v1/cart/items:
+    post:
+      summary: Add item to store cart
+      responses:
+        '201':
+          description: Updated carts
+        '409':
+          description: Insufficient stock or unavailable product
+  /api/v1/cart/items/{itemId}:
+    patch:
+      summary: Update cart item quantity
+      responses:
+        '200':
+          description: Updated carts
+    delete:
+      summary: Remove cart item
+      responses:
+        '200':
+          description: Updated carts
+  /api/v1/cart/merge:
+    post:
+      summary: Merge guest cart into authenticated user cart
+      responses:
+        '200':
+          description: Merged carts
+  /api/v1/checkout:
+    post:
+      summary: Place an order atomically with Idempotency-Key
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Order created
+        '200':
+          description: Idempotent replay of existing order
+        '409':
+          description: Insufficient stock
+  /api/v1/orders:
+    get:
+      summary: List orders for current customer or store
+      responses:
+        '200':
+          description: Paginated orders
+  /api/v1/orders/{id}:
+    get:
+      summary: Get order detail by ID (ownership checked)
+      responses:
+        '200':
+          description: Order detail
+        '404':
+          description: Order not found
+  /api/v1/orders/{id}/history:
+    get:
+      summary: Get order status history
+      responses:
+        '200':
+          description: Status history list
+  /api/v1/orders/{id}/cancel:
+    post:
+      summary: Cancel order and restore inventory
+      responses:
+        '200':
+          description: Cancelled order
+  /api/v1/orders/{id}/status:
+    patch:
+      summary: Advance order status (seller/staff/admin)
+      responses:
+        '200':
+          description: Updated order
+  /api/v1/coupons:
+    get:
+      summary: List store coupons
+      responses:
+        '200':
+          description: Paginated coupons
+    post:
+      summary: Create store coupon
+      responses:
+        '201':
+          description: Created coupon
+  /api/v1/coupons/validate:
+    post:
+      summary: Validate a coupon code for a store and subtotal
+      responses:
+        '200':
+          description: Validation result with PKR discount
+  /api/v1/account/profile:
+    get:
+      summary: Get authenticated user profile
+      responses:
+        '200':
+          description: User profile
+    patch:
+      summary: Update authenticated user profile
+      responses:
+        '200':
+          description: Updated profile
+  /api/v1/account/addresses:
+    get:
+      summary: List saved addresses
+      responses:
+        '200':
+          description: Address list
+    post:
+      summary: Add new address
+      responses:
+        '201':
+          description: Created address
+  /api/v1/account/addresses/{id}:
+    patch:
+      summary: Update saved address
+      responses:
+        '200':
+          description: Updated address
+    delete:
+      summary: Delete saved address
+      responses:
+        '200':
+          description: Deleted address
+  /api/v1/analytics/events:
+    post:
+      summary: Record analytics event (browse, add_to_cart, begin_checkout, purchase)
+      responses:
+        '202':
+          description: Accepted

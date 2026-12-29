@@ -1,0 +1,213 @@
+openapi: 3.1.0
+info:
+  title: CuteCart Returns and Refunds API (M6 — T6.5)
+  version: 1.0.0
+servers:
+- url: /api/v1
+paths:
+  /returns:
+    post:
+      summary: Customer requests a return for a delivered order
+      security:
+      - cookieAuth: []
+      responses:
+        '201':
+          description: Requested
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Refund'
+                  meta:
+                    type: object
+        '400': &id001
+          $ref: '#/components/responses/Error'
+        '401': *id001
+        '403': *id001
+        '404': *id001
+        '409': *id001
+      description: amountPkr is optional; default is everything still refundable.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - orderId
+              - reason
+              additionalProperties: false
+              properties:
+                orderId:
+                  type: string
+                  format: uuid
+                reason:
+                  type: string
+                  minLength: 3
+                  maxLength: 500
+                amountPkr:
+                  $ref: '#/components/schemas/Money'
+    get:
+      summary: List return requests (own for customers, store for staff)
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Refunds
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Refund'
+                  meta:
+                    type: object
+        '400': *id001
+        '401': *id001
+      parameters:
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - requested
+          - approved
+          - rejected
+          - completed
+          - failed
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      - name: pageSize
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+  /returns/{id}/approve:
+    post:
+      summary: Staff approve; money goes back through the payment module
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Refund completed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Refund'
+                  meta:
+                    type: object
+        '401': *id001
+        '403': *id001
+        '409': *id001
+        '502': *id001
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+  /returns/{id}/reject:
+    post:
+      summary: Staff reject a requested return
+      security:
+      - cookieAuth: []
+      responses:
+        '200':
+          description: Rejected
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Refund'
+                  meta:
+                    type: object
+        '401': *id001
+        '403': *id001
+        '409': *id001
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: access_token
+  responses:
+    Error:
+      description: Error
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              error:
+                type: object
+                required:
+                - code
+                - message
+                properties:
+                  code:
+                    type: string
+                  message:
+                    type: string
+  schemas:
+    Money:
+      type: string
+      pattern: ^\d+\.\d{2}$
+      example: '2500.00'
+    Refund:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        orderId:
+          type: string
+          format: uuid
+        paymentId:
+          type: string
+          format: uuid
+        amountPkr:
+          $ref: '#/components/schemas/Money'
+        currency:
+          type: string
+          enum:
+          - PKR
+        status:
+          type: string
+          enum:
+          - requested
+          - approved
+          - rejected
+          - completed
+          - failed
+        reason:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time

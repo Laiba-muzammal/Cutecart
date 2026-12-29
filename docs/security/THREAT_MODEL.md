@@ -22,7 +22,12 @@ Trust boundaries:
 | **Denial of Service** | Auth flooding, runaway DB queries, oversized image uploads | Rate limiting on auth endpoints, `100kb` JSON body limit (`2mb` on validated image upload), `DB_STATEMENT_TIMEOUT_MS=10000`, `sharp` image re-encoding. |
 | **Elevation of Privilege** | Customer calling `/admin/*` or `/seller/*`; CSRF against admin sessions | Strict `requireRole` middleware (403 `FORBIDDEN`), `csrfOriginGuard` (Origin/Referer + double-submit token), and removal of `devAuth` from production routes. |
 
-## 3. Deployment & OWASP ZAP Verification Checklist
+## 3. Frontend Secret Exposure & PCI DSS Scope
+
+- **`VITE_` Secret Rule:** Vite inlines every `VITE_*` environment variable into the public browser bundle. Only public client configuration (`VITE_API_BASE_URL`, `VITE_API_PROXY_TARGET`) may use `VITE_`. Server secrets (`JWT_SECRET`, `DATABASE_URL`, `PAYMENT_WEBHOOK_SECRET`, gateway private keys, `MFA_ENCRYPTION_KEY`) must live strictly in server environment variables.
+- **PCI DSS Scope:** CuteCart never collects, processes, transmits, or stores raw cardholder data (PAN, expiry, CVV). Online card payments must stay delegated to the payment gateway's hosted checkout or tokenization adapter; CuteCart persists only `provider_payment_id` and verified webhook outcomes.
+
+## 4. Deployment & OWASP ZAP Verification Checklist
 
 - Set `NODE_ENV=production` (enables `Secure` flag on cookies and disables dev token previews).
 - Configure strict `CLIENT_ORIGIN` and rotate `JWT_SECRET`, `MFA_ENCRYPTION_KEY`, and `CAPTCHA_SECRET`.

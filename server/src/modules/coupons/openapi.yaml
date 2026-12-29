@@ -1,0 +1,32 @@
+openapi: 3.0.3
+info:
+  title: CuteCart Coupons API
+  version: 1.0.0
+servers:
+  - url: /api/v1
+paths:
+  /coupons/validate:
+    post:
+      summary: Validate a coupon code against a store subtotal
+      responses:
+        '200': { description: Validation result and PKR discount }
+        '400': { description: Validation error }
+  /coupons:
+    get:
+      summary: List store coupons (seller/staff/platform_admin)
+      responses:
+        '200': { description: Coupons list }
+    post:
+      summary: Create a new store coupon (seller/platform_admin)
+      responses:
+        '201': { description: Created coupon }
+  /coupons/{id}:
+    patch:
+      summary: Update or toggle a store coupon
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Updated coupon }

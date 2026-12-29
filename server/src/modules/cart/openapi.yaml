@@ -1,0 +1,52 @@
+openapi: 3.0.3
+info:
+  title: CuteCart Cart API
+  version: 1.0.0
+servers:
+  - url: /api/v1
+paths:
+  /cart:
+    get:
+      summary: Get all active per-store carts for current customer or guest
+      responses:
+        '200': { description: Carts list and PKR summary }
+    delete:
+      summary: Clear all carts or one store cart
+      parameters:
+        - in: query
+          name: storeId
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Updated cart summary }
+  /cart/items:
+    post:
+      summary: Add a variant to the store cart (or increment quantity)
+      responses:
+        '201': { description: Updated carts }
+        '400': { description: Validation error }
+        '409': { description: Insufficient stock or unavailable variant }
+  /cart/items/{itemId}:
+    patch:
+      summary: Update quantity of a cart item
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Updated carts }
+    delete:
+      summary: Remove a cart item
+      parameters:
+        - in: path
+          name: itemId
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Updated carts }
+  /cart/merge:
+    post:
+      summary: Merge guest cookie cart into authenticated user cart
+      responses:
+        '200': { description: Merged carts }
+        '401': { description: Unauthenticated }

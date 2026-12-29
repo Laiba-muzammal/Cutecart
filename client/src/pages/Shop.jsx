@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { motion, AnimatePresence } from "framer-motion";
 import { fetchCategories, fetchProducts } from "@/lib/api";
 import { usePageMeta } from "@/lib/usePageMeta";
+import { track } from "@/lib/analytics";
 
 const PAGE_SIZE = 12;
 
@@ -19,6 +20,9 @@ const Shop = () => {
     description:
       "Browse 90+ cute stationery products in PKR across independent Pakistani stores.",
   });
+  useEffect(() => {
+    track("browse", { page: "shop" });
+  }, []);
   const [searchParams, setSearchParams] = useSearchParams();
   const [searchInput, setSearchInput] = useState(searchParams.get("q") || "");
   const [debouncedQuery, setDebouncedQuery] = useState(searchParams.get("q") || "");
@@ -121,8 +125,9 @@ const Shop = () => {
           {/* Search and Filters Bar */}
           <div className="flex flex-col md:flex-row gap-4 mb-8">
             <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden="true" />
               <Input
+                aria-label="Search stationery"
                 placeholder="Search notebooks, gel pens, stickers..."
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
@@ -135,10 +140,14 @@ const Shop = () => {
                 onClick={() => setShowFilters(!showFilters)}
                 className="gap-2"
               >
-                <SlidersHorizontal className="h-4 w-4" />
+                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
                 Filters
               </Button>
+              <label htmlFor="shop-sort" className="sr-only">
+                Sort products
+              </label>
               <select
+                id="shop-sort"
                 aria-label="Sort products"
                 value={sortBy}
                 onChange={(e) => {
@@ -172,7 +181,7 @@ const Shop = () => {
                 className="mb-8 p-6 rounded-2xl bg-card shadow-card overflow-hidden"
               >
                 <div className="flex justify-between items-center mb-4">
-                  <h3 className="font-semibold">Filters</h3>
+                  <h2 className="font-semibold">Filters</h2>
                   <Button variant="ghost" size="sm" onClick={clearFilters}>
                     Clear All
                   </Button>

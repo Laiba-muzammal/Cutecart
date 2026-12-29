@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { HeroSection } from "@/components/HeroSection";
@@ -9,9 +10,14 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Sparkles, Heart, Truck, RefreshCw } from "lucide-react";
 import { motion } from "framer-motion";
 import { fetchCategories, fetchProducts } from "@/lib/api";
+import { track } from "@/lib/analytics";
 import { usePageMeta } from "@/lib/usePageMeta";
 
 const Index = () => {
+  useEffect(() => {
+    track("browse", { page: "home" });
+  }, []);
+
   usePageMeta({
     title: "CuteCart — Pastel & Aesthetic Stationery Marketplace",
     description:
