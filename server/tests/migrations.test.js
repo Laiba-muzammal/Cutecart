@@ -50,18 +50,18 @@ describe('T2.2 & T2.6 — Migrations Up and Down', () => {
     // Verify all domain tables are removed after full down migration
     const afterDown = await pool.query(
       `SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename = ANY($1::text[])`,
-      [EXPECTED_TABLES]
+      [EXPECTED_TABLES],
     );
     expect(afterDown.rows).toHaveLength(0);
 
     // Re-apply all migrations up
     const applied = await migrateUp(pool, { logger: null });
-    expect(applied).toHaveLength(5);
+    expect(applied).toHaveLength(6);
 
     // Verify all 22 core tables + 2 operational support tables exist
     const afterUp = await pool.query(
       `SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename = ANY($1::text[])`,
-      [EXPECTED_TABLES]
+      [EXPECTED_TABLES],
     );
     const createdNames = afterUp.rows.map((r) => r.tablename).sort();
     expect(createdNames).toEqual([...EXPECTED_TABLES].sort());
