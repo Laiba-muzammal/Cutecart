@@ -41,7 +41,7 @@ export function cookieOptions() {
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
-    sameSite: 'lax',
+    sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
     path: '/',
   };
 }
@@ -248,7 +248,7 @@ export function createAuthRouter({ pool } = {}) {
       } catch (error) {
         return next(error);
       }
-    }
+    },
   );
 
   router.post('/mfa/setup', optionalAuth, requireAuth, async (req, res, next) => {
@@ -264,49 +264,61 @@ export function createAuthRouter({ pool } = {}) {
     }
   });
 
-  router.post('/mfa/enable', optionalAuth, requireAuth, validateBody(mfaCodeSchema), async (req, res, next) => {
-    if (req.user.role !== 'platform_admin') {
-      return res.status(403).json({
-        error: { code: 'FORBIDDEN', message: 'MFA is required for platform administrators only' },
-      });
-    }
-    try {
-      await confirmMfaSetup(db(), req.user.id, req.body.code);
-      await audit.record(db(), {
-        actorId: req.user.id,
-        role: req.user.role,
-        action: 'auth.mfa_enabled',
-        resourceType: 'user',
-        resourceId: req.user.id,
-        req,
-      });
-      return res.status(204).send();
-    } catch (error) {
-      return next(error);
-    }
-  });
+  router.post(
+    '/mfa/enable',
+    optionalAuth,
+    requireAuth,
+    validateBody(mfaCodeSchema),
+    async (req, res, next) => {
+      if (req.user.role !== 'platform_admin') {
+        return res.status(403).json({
+          error: { code: 'FORBIDDEN', message: 'MFA is required for platform administrators only' },
+        });
+      }
+      try {
+        await confirmMfaSetup(db(), req.user.id, req.body.code);
+        await audit.record(db(), {
+          actorId: req.user.id,
+          role: req.user.role,
+          action: 'auth.mfa_enabled',
+          resourceType: 'user',
+          resourceId: req.user.id,
+          req,
+        });
+        return res.status(204).send();
+      } catch (error) {
+        return next(error);
+      }
+    },
+  );
 
-  router.post('/mfa/disable', optionalAuth, requireAuth, validateBody(mfaCodeSchema), async (req, res, next) => {
-    if (req.user.role !== 'platform_admin') {
-      return res.status(403).json({
-        error: { code: 'FORBIDDEN', message: 'MFA is required for platform administrators only' },
-      });
-    }
-    try {
-      await disableMfa(db(), req.user.id, req.body.code);
-      await audit.record(db(), {
-        actorId: req.user.id,
-        role: req.user.role,
-        action: 'auth.mfa_disabled',
-        resourceType: 'user',
-        resourceId: req.user.id,
-        req,
-      });
-      return res.status(204).send();
-    } catch (error) {
-      return next(error);
-    }
-  });
+  router.post(
+    '/mfa/disable',
+    optionalAuth,
+    requireAuth,
+    validateBody(mfaCodeSchema),
+    async (req, res, next) => {
+      if (req.user.role !== 'platform_admin') {
+        return res.status(403).json({
+          error: { code: 'FORBIDDEN', message: 'MFA is required for platform administrators only' },
+        });
+      }
+      try {
+        await disableMfa(db(), req.user.id, req.body.code);
+        await audit.record(db(), {
+          actorId: req.user.id,
+          role: req.user.role,
+          action: 'auth.mfa_disabled',
+          resourceType: 'user',
+          resourceId: req.user.id,
+          req,
+        });
+        return res.status(204).send();
+      } catch (error) {
+        return next(error);
+      }
+    },
+  );
 
   router.get('/privacy/export', optionalAuth, requireAuth, async (req, res, next) => {
     try {
@@ -340,7 +352,9 @@ export function createAuthRouter({ pool } = {}) {
         req,
       });
       await deleteAccount(db(), req.user.id);
-      res.clearCookie('access_token', cookieOptions()).clearCookie('refresh_token', cookieOptions());
+      res
+        .clearCookie('access_token', cookieOptions())
+        .clearCookie('refresh_token', cookieOptions());
       clearCsrfCookie(res);
       return res.status(204).send();
     } catch (error) {
@@ -361,7 +375,9 @@ export function createAuthRouter({ pool } = {}) {
         resourceId: req.user.id,
         req,
       });
-      res.clearCookie('access_token', cookieOptions()).clearCookie('refresh_token', cookieOptions());
+      res
+        .clearCookie('access_token', cookieOptions())
+        .clearCookie('refresh_token', cookieOptions());
       clearCsrfCookie(res);
       return res.status(204).send();
     } catch (error) {
