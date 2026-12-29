@@ -7,6 +7,10 @@
     {
       "source": "/api/health",
       "destination": "https://merry-adventure-production-33200394.up.railway.app/api/health"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
     }
   ]
 }
