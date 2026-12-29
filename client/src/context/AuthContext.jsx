@@ -1,37 +1,72 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { toast } from "sonner";
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { toast } from 'sonner';
 
 const AuthContext = createContext(undefined);
-const API_URL = import.meta.env.VITE_API_URL || "/api/v1";
-const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+const API_URL = (
+  import.meta.env.VITE_API_BASE_URL ||
+  import.meta.env.VITE_API_URL ||
+  '/api/v1'
+).replace(/\/$/, '');
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
-export function getCsrfToken() {
-  const match = document.cookie.match(/(?:^|;\s*)cutecart_csrf=([^;]+)/);
-  return match ? decodeURIComponent(match[1]) : "";
+let csrfToken = '';
+let csrfTokenPromise = null;
+
+export async function getCsrfToken() {
+  if (csrfToken) return csrfToken;
+
+  if (!csrfTokenPromise) {
+    csrfTokenPromise = fetch(`${API_URL}/auth/csrf`, {
+      method: 'GET',
+      credentials: 'include',
+      headers: { Accept: 'application/json' },
+      cache: 'no-store',
+    })
+      .then(async (response) => {
+        const body = await response.json().catch(() => ({}));
+
+        if (!response.ok || !body.data?.csrfToken) {
+          throw new Error('Unable to obtain CSRF token');
+        }
+
+        csrfToken = body.data.csrfToken;
+        return csrfToken;
+      })
+      .finally(() => {
+        csrfTokenPromise = null;
+      });
+  }
+
+  return csrfTokenPromise;
+}
+
+export function clearCsrfToken() {
+  csrfToken = '';
+  csrfTokenPromise = null;
 }
 
 export function getDefaultRouteForRole(role) {
-  if (role === "platform_admin") return "/admin";
-  if (role === "seller" || role === "staff") return "/seller";
-  return "/account";
+  if (role === 'platform_admin') return '/admin';
+  if (role === 'seller' || role === 'staff') return '/seller';
+  return '/account';
 }
 
 export async function api(path, options = {}) {
-  const method = (options.method || "GET").toUpperCase();
+  const method = (options.method || 'GET').toUpperCase();
   const headers = {
-    ...(options.body ? { "Content-Type": "application/json" } : {}),
+    ...(options.body ? { 'Content-Type': 'application/json' } : {}),
     ...(options.headers || {}),
   };
 
   if (!SAFE_METHODS.has(method)) {
-    const csrf = getCsrfToken();
-    if (csrf && !headers["x-csrf-token"]) {
-      headers["x-csrf-token"] = csrf;
+    const csrf = await getCsrfToken();
+    if (!headers['x-csrf-token']) {
+      headers['x-csrf-token'] = csrf;
     }
   }
 
   const response = await fetch(`${API_URL}${path}`, {
-    credentials: "include",
+    credentials: 'include',
     ...options,
     method,
     headers,
@@ -40,9 +75,9 @@ export async function api(path, options = {}) {
   if (response.status === 204) return null;
   const body = await response.json().catch(() => ({}));
   if (!response.ok) {
-    const err = new Error(body.error?.message || "Something went wrong. Please try again.");
+    const err = new Error(body.error?.message || 'Something went wrong. Please try again.');
     err.status = response.status;
-    err.code = body.error?.code || "API_ERROR";
+    err.code = body.error?.code || 'API_ERROR';
     throw err;
   }
   return body;
@@ -54,12 +89,12 @@ export function AuthProvider({ children }) {
 
   const refreshUser = useCallback(async () => {
     try {
-      const body = await api("/auth/me");
+      const body = await api('/auth/me');
       setUser(body.data.user);
       return body.data.user;
     } catch {
       try {
-        const body = await api("/auth/refresh", { method: "POST" });
+        const body = await api('/auth/refresh', { method: 'POST' });
         setUser(body.data.user);
         return body.data.user;
       } catch {
@@ -75,10 +110,10 @@ export function AuthProvider({ children }) {
 
   const login = async (email, password, extra = {}) => {
     const { mfaCode, captchaToken, captchaAnswer } =
-      typeof extra === "string" ? { mfaCode: extra } : extra || {};
+      typeof extra === 'string' ? { mfaCode: extra } : extra || {};
     try {
-      const body = await api("/auth/login", {
-        method: "POST",
+      const body = await api('/auth/login', {
+        method: 'POST',
         body: JSON.stringify({
           email,
           password,
@@ -88,7 +123,7 @@ export function AuthProvider({ children }) {
         }),
       });
       setUser(body.data.user);
-      toast.success("Welcome back! 💖");
+      toast.success('Welcome back! 💖');
       return { ok: true, user: body.data.user };
     } catch (error) {
       toast.error(error.message);
@@ -99,8 +134,8 @@ export function AuthProvider({ children }) {
   const signup = async (fullName, email, password, extra = {}) => {
     const { captchaToken, captchaAnswer } = extra || {};
     try {
-      const body = await api("/auth/register", {
-        method: "POST",
+      const body = await api('/auth/register', {
+        method: 'POST',
         body: JSON.stringify({
           fullName,
           email,
@@ -110,7 +145,7 @@ export function AuthProvider({ children }) {
         }),
       });
       setUser(body.data.user);
-      toast.success("Account created! Welcome to CuteCart! 🎀");
+      toast.success('Account created! Welcome to CuteCart! 🎀');
       return { ok: true, user: body.data.user };
     } catch (error) {
       toast.error(error.message);
@@ -120,10 +155,11 @@ export function AuthProvider({ children }) {
 
   const logout = async () => {
     try {
-      await api("/auth/logout", { method: "POST" });
+      await api('/auth/logout', { method: 'POST' });
     } finally {
+      clearCsrfToken();
       setUser(null);
-      toast.info("Logged out successfully");
+      toast.info('Logged out successfully');
     }
   };
 
@@ -147,6 +183,6 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
-  if (!context) throw new Error("useAuth must be used within an AuthProvider");
+  if (!context) throw new Error('useAuth must be used within an AuthProvider');
   return context;
 }
