@@ -19,7 +19,7 @@ function mapAddress(row) {
 
 export async function getProfile(pool, userId) {
   const { rows } = await pool.query(
-    `SELECT id, email, full_name, phone, is_active, created_at FROM users WHERE id = $1`,
+    `SELECT id, email, full_name, phone, (deleted_at IS NULL) AS is_active, created_at FROM users WHERE id = $1`,
     [userId],
   );
   if (rows.length === 0) return null;
@@ -54,7 +54,7 @@ export async function updateProfile(pool, userId, { fullName, phone }) {
   params.push(userId);
   const { rows } = await pool.query(
     `UPDATE users SET ${fields.join(', ')}, updated_at = NOW() WHERE id = $${params.length}
-     RETURNING id, email, full_name, phone, is_active, created_at`,
+     RETURNING id, email, full_name, phone, (deleted_at IS NULL) AS is_active, created_at`,
     params,
   );
   if (rows.length === 0) return null;
@@ -144,7 +144,10 @@ export async function updateAddress(pool, userId, addressId, patch) {
     }
 
     if (fields.length === 0) {
-      const { rows } = await client.query(`SELECT * FROM addresses WHERE id = $1 AND user_id = $2`, [addressId, userId]);
+      const { rows } = await client.query(
+        `SELECT * FROM addresses WHERE id = $1 AND user_id = $2`,
+        [addressId, userId],
+      );
       return mapAddress(rows[0]);
     }
 
