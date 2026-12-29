@@ -22,41 +22,53 @@ export function createAdminRouter({ pool } = {}) {
   });
 
   // Audit log read API (T3.6)
-  router.get('/audit', requireAuth, requireRole('seller', 'platform_admin'), requireTenant, async (req, res, next) => {
-    try {
-      const actionFilter = typeof req.query.action === 'string' && req.query.action.trim() ? req.query.action.trim() : null;
-      const logs = await withTenantContext(db(), req.user, async (client) => {
-        const clauses = [];
-        const values = [];
-        if (req.user.role !== 'platform_admin') {
-          values.push(req.user.tenantId);
-          clauses.push(`tenant_id = $${values.length}`);
-        }
-        if (actionFilter) {
-          values.push(`${actionFilter}%`);
-          clauses.push(`action LIKE $${values.length}`);
-        }
-        const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
-        return (
-          await client.query(
-            `SELECT id, tenant_id, store_id, actor_id, action, resource_type, resource_id, metadata, ip_address, created_at
+  router.get(
+    '/audit',
+    requireAuth,
+    requireRole('seller', 'platform_admin'),
+    requireTenant,
+    async (req, res, next) => {
+      try {
+        const actionFilter =
+          typeof req.query.action === 'string' && req.query.action.trim()
+            ? req.query.action.trim()
+            : null;
+        const logs = await withTenantContext(db(), req.user, async (client) => {
+          const clauses = [];
+          const values = [];
+          if (req.user.role !== 'platform_admin') {
+            values.push(req.user.tenantId);
+            clauses.push(`tenant_id = $${values.length}`);
+          }
+          if (actionFilter) {
+            values.push(`${actionFilter}%`);
+            clauses.push(`action LIKE $${values.length}`);
+          }
+          const where = clauses.length ? `WHERE ${clauses.join(' AND ')}` : '';
+          return (
+            await client.query(
+              `SELECT id, tenant_id, store_id, actor_id, action, resource_type, resource_id, metadata, ip_address, created_at
                FROM audit_log ${where}
               ORDER BY created_at DESC
               LIMIT 100`,
-            values
-          )
-        ).rows;
-      });
-      return res.json({ data: { logs } });
-    } catch (error) {
-      return next(error);
-    }
-  });
+              values,
+            )
+          ).rows;
+        });
+        return res.json({ data: { logs } });
+      } catch (error) {
+        return next(error);
+      }
+    },
+  );
 
   // Platform admin: list stores (T3.5)
   router.get('/stores', requireAuth, requireRole('platform_admin'), async (req, res, next) => {
     try {
-      const status = typeof req.query.status === 'string' && req.query.status.trim() ? req.query.status.trim() : null;
+      const status =
+        typeof req.query.status === 'string' && req.query.status.trim()
+          ? req.query.status.trim()
+          : null;
       const q = typeof req.query.q === 'string' && req.query.q.trim() ? req.query.q.trim() : null;
 
       const stores = await withTenantContext(db(), req.user, async (client) => {
@@ -68,7 +80,9 @@ export function createAdminRouter({ pool } = {}) {
         }
         if (q) {
           values.push(`%${q}%`);
-          clauses.push(`(s.name ILIKE $${values.length} OR s.slug ILIKE $${values.length} OR COALESCE(s.city, '') ILIKE $${values.length})`);
+          clauses.push(
+            `(s.name ILIKE $${values.length} OR s.slug ILIKE $${values.length} OR COALESCE(s.city, '') ILIKE $${values.length})`,
+          );
         }
         return (
           await client.query(
@@ -78,7 +92,7 @@ export function createAdminRouter({ pool } = {}) {
                JOIN tenants t ON t.id = s.tenant_id
               WHERE ${clauses.join(' AND ')}
               ORDER BY s.created_at DESC`,
-            values
+            values,
           )
         ).rows;
       });
@@ -89,41 +103,55 @@ export function createAdminRouter({ pool } = {}) {
   });
 
   // Platform admin: create store + tenant (T3.5)
-  router.post('/stores', requireAuth, requireRole('platform_admin'), validateBody(storeSchema), async (req, res, next) => {
-    try {
-      const store = await withTenantContext(db(), req.user, async (client) => {
-        const tenant = await client.query(
-          `INSERT INTO tenants (name, slug, contact_email) VALUES ($1, $2, $3) RETURNING id, name`,
-          [req.body.name, req.body.slug, req.body.contactEmail]
-        );
-        return (
-          await client.query(
-            `INSERT INTO stores (tenant_id, name, slug, city, description)
+  router.post(
+    '/stores',
+    requireAuth,
+    requireRole('platform_admin'),
+    validateBody(storeSchema),
+    async (req, res, next) => {
+      try {
+        const store = await withTenantContext(db(), req.user, async (client) => {
+          const tenant = await client.query(
+            `INSERT INTO tenants (name, slug, contact_email) VALUES ($1, $2, $3) RETURNING id, name`,
+            [req.body.name, req.body.slug, req.body.contactEmail],
+          );
+          return (
+            await client.query(
+              `INSERT INTO stores (tenant_id, name, slug, city, description)
              VALUES ($1, $2, $3, $4, $5)
              RETURNING id, tenant_id, name, slug, status, city, description`,
-            [tenant.rows[0].id, req.body.name, req.body.slug, req.body.city, req.body.description || null]
-          )
-        ).rows[0];
-      });
-      await audit.record(db(), {
-        actorId: req.user.id,
-        role: req.user.role,
-        action: 'admin.store_created',
-        resourceType: 'store',
-        resourceId: store.id,
-        tenantId: store.tenant_id,
-        storeId: store.id,
-        metadata: { name: store.name, slug: store.slug },
-        req,
-      });
-      return res.status(201).json({ data: { store } });
-    } catch (error) {
-      if (error.code === '23505') {
-        return res.status(409).json({ error: { code: 'CONFLICT', message: 'Store slug already exists' } });
+              [
+                tenant.rows[0].id,
+                req.body.name,
+                req.body.slug,
+                req.body.city,
+                req.body.description || null,
+              ],
+            )
+          ).rows[0];
+        });
+        await audit.record(db(), {
+          actorId: req.user.id,
+          role: req.user.role,
+          action: 'admin.store_created',
+          resourceType: 'store',
+          resourceId: store.id,
+          tenantId: store.tenant_id,
+          storeId: store.id,
+          metadata: { name: store.name, slug: store.slug },
+          req,
+        });
+        return res.status(201).json({ data: { store } });
+      } catch (error) {
+        if (error.code === '23505') {
+          return res
+            .status(409)
+            .json({ error: { code: 'CONFLICT', message: 'Store slug already exists' } });
+        }
+        return next(error);
       }
-      return next(error);
-    }
-  });
+    },
+  );
 
   // Platform admin: suspend store (T3.5)
   router.patch(
@@ -133,13 +161,19 @@ export function createAdminRouter({ pool } = {}) {
     validateParams(idParamSchema),
     async (req, res, next) => {
       try {
-        const store = await withTenantContext(db(), req.user, async (client) => (
-          await client.query(
-            `UPDATE stores SET status = 'suspended' WHERE id = $1 AND deleted_at IS NULL RETURNING id, tenant_id, name, status`,
-            [req.validatedParams.id]
-          )
-        ).rows[0]);
-        if (!store) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Store not found' } });
+        const store = await withTenantContext(
+          db(),
+          req.user,
+          async (client) =>
+            (
+              await client.query(
+                `UPDATE stores SET status = 'suspended' WHERE id = $1 AND deleted_at IS NULL RETURNING id, tenant_id, name, status`,
+                [req.validatedParams.id],
+              )
+            ).rows[0],
+        );
+        if (!store)
+          return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Store not found' } });
         await audit.record(db(), {
           actorId: req.user.id,
           role: req.user.role,
@@ -154,7 +188,7 @@ export function createAdminRouter({ pool } = {}) {
       } catch (error) {
         return next(error);
       }
-    }
+    },
   );
 
   // Platform admin: reactivate suspended store (T3.5)
@@ -165,13 +199,19 @@ export function createAdminRouter({ pool } = {}) {
     validateParams(idParamSchema),
     async (req, res, next) => {
       try {
-        const store = await withTenantContext(db(), req.user, async (client) => (
-          await client.query(
-            `UPDATE stores SET status = 'active' WHERE id = $1 AND deleted_at IS NULL RETURNING id, tenant_id, name, status`,
-            [req.validatedParams.id]
-          )
-        ).rows[0]);
-        if (!store) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Store not found' } });
+        const store = await withTenantContext(
+          db(),
+          req.user,
+          async (client) =>
+            (
+              await client.query(
+                `UPDATE stores SET status = 'active' WHERE id = $1 AND deleted_at IS NULL RETURNING id, tenant_id, name, status`,
+                [req.validatedParams.id],
+              )
+            ).rows[0],
+        );
+        if (!store)
+          return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Store not found' } });
         await audit.record(db(), {
           actorId: req.user.id,
           role: req.user.role,
@@ -186,7 +226,7 @@ export function createAdminRouter({ pool } = {}) {
       } catch (error) {
         return next(error);
       }
-    }
+    },
   );
 
   // Store onboarding: customer creates their own store and becomes its seller (T3.5)
@@ -197,26 +237,36 @@ export function createAdminRouter({ pool } = {}) {
       });
     }
     try {
-      const store = await withTenantContext(db(), { role: 'platform_admin', userId: req.user.id }, async (client) => {
-        const tenant = await client.query(
-          `INSERT INTO tenants (name, slug, contact_email) VALUES ($1, $2, $3) RETURNING id, name`,
-          [req.body.name, req.body.slug, req.body.contactEmail]
-        );
-        const createdStore = (
-          await client.query(
-            `INSERT INTO stores (tenant_id, name, slug, city, description)
+      const store = await withTenantContext(
+        db(),
+        { role: 'platform_admin', userId: req.user.id },
+        async (client) => {
+          const tenant = await client.query(
+            `INSERT INTO tenants (name, slug, contact_email) VALUES ($1, $2, $3) RETURNING id, name`,
+            [req.body.name, req.body.slug, req.body.contactEmail],
+          );
+          const createdStore = (
+            await client.query(
+              `INSERT INTO stores (tenant_id, name, slug, city, description)
              VALUES ($1, $2, $3, $4, $5)
              RETURNING id, tenant_id, name, slug, status, city, description`,
-            [tenant.rows[0].id, req.body.name, req.body.slug, req.body.city, req.body.description || null]
-          )
-        ).rows[0];
-        await client.query(
-          `INSERT INTO memberships (tenant_id, store_id, user_id, role, is_active)
+              [
+                tenant.rows[0].id,
+                req.body.name,
+                req.body.slug,
+                req.body.city,
+                req.body.description || null,
+              ],
+            )
+          ).rows[0];
+          await client.query(
+            `INSERT INTO memberships (tenant_id, store_id, user_id, role, is_active)
            VALUES ($1, $2, $3, 'seller'::user_role, TRUE)`,
-          [createdStore.tenant_id, createdStore.id, req.user.id]
-        );
-        return createdStore;
-      });
+            [createdStore.tenant_id, createdStore.id, req.user.id],
+          );
+          return createdStore;
+        },
+      );
 
       await audit.record(db(), {
         actorId: req.user.id,
@@ -234,21 +284,23 @@ export function createAdminRouter({ pool } = {}) {
       res.cookie('access_token', session.accessToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
         path: '/',
         maxAge: 15 * 60 * 1000,
       });
       res.cookie('refresh_token', session.refreshToken, {
         httpOnly: true,
         secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
         path: '/',
         maxAge: Number(process.env.REFRESH_TOKEN_DAYS || 7) * 24 * 60 * 60 * 1000,
       });
       return res.status(201).json({ data: { store, user: session.user } });
     } catch (error) {
       if (error.code === '23505') {
-        return res.status(409).json({ error: { code: 'CONFLICT', message: 'Store slug already exists' } });
+        return res
+          .status(409)
+          .json({ error: { code: 'CONFLICT', message: 'Store slug already exists' } });
       }
       return next(error);
     }
@@ -267,7 +319,7 @@ export function createAdminRouter({ pool } = {}) {
           const [store, members] = await Promise.all([
             client.query(
               'SELECT id, tenant_id, name, slug, status, city, description, settings FROM stores WHERE id = $1 AND tenant_id = $2',
-              [req.user.storeId, req.user.tenantId]
+              [req.user.storeId, req.user.tenantId],
             ),
             client.query(
               `SELECT u.id, u.full_name, u.email, m.role, m.is_active, m.created_at
@@ -275,7 +327,7 @@ export function createAdminRouter({ pool } = {}) {
                  JOIN users u ON u.id = m.user_id
                 WHERE m.store_id = $1 AND m.tenant_id = $2
                 ORDER BY m.created_at ASC`,
-              [req.user.storeId, req.user.tenantId]
+              [req.user.storeId, req.user.tenantId],
             ),
           ]);
           return { store: store.rows[0] || null, members: members.rows };
@@ -284,7 +336,7 @@ export function createAdminRouter({ pool } = {}) {
       } catch (error) {
         return next(error);
       }
-    }
+    },
   );
 
   // Store admin: update store settings (T3.5)
@@ -300,7 +352,7 @@ export function createAdminRouter({ pool } = {}) {
         const updated = await withTenantContext(db(), req.user, async (client) => {
           const current = await client.query(
             'SELECT name, city, description, settings FROM stores WHERE id = $1 AND tenant_id = $2',
-            [req.user.storeId, req.user.tenantId]
+            [req.user.storeId, req.user.tenantId],
           );
           if (!current.rows[0]) return null;
           const prev = current.rows[0];
@@ -324,12 +376,13 @@ export function createAdminRouter({ pool } = {}) {
                 req.body.city ?? null,
                 req.body.description ?? null,
                 JSON.stringify(nextSettings || {}),
-              ]
+              ],
             )
           ).rows[0];
         });
 
-        if (!updated) return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Store not found' } });
+        if (!updated)
+          return res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Store not found' } });
 
         await audit.record(db(), {
           actorId: req.user.id,
@@ -346,7 +399,7 @@ export function createAdminRouter({ pool } = {}) {
       } catch (error) {
         return next(error);
       }
-    }
+    },
   );
 
   // Store admin: invite staff or seller (T3.5)
@@ -362,14 +415,16 @@ export function createAdminRouter({ pool } = {}) {
         const member = await withTenantContext(db(), req.user, async (client) => {
           const user = await client.query(
             'SELECT id, email, full_name FROM users WHERE LOWER(email) = LOWER($1) AND deleted_at IS NULL',
-            [req.body.email]
+            [req.body.email],
           );
           if (!user.rows[0]) {
-            throw Object.assign(new Error('User must create an account before being invited'), { status: 404 });
+            throw Object.assign(new Error('User must create an account before being invited'), {
+              status: 404,
+            });
           }
           const existing = await client.query(
             `SELECT id FROM memberships WHERE tenant_id = $1 AND store_id = $2 AND user_id = $3 LIMIT 1`,
-            [req.user.tenantId, req.user.storeId, user.rows[0].id]
+            [req.user.tenantId, req.user.storeId, user.rows[0].id],
           );
           let membership;
           if (existing.rows[0]) {
@@ -378,7 +433,7 @@ export function createAdminRouter({ pool } = {}) {
                 `UPDATE memberships SET role = $2::user_role, is_active = TRUE, invited_by = $3
                   WHERE id = $1
                   RETURNING id, user_id, role, is_active`,
-                [existing.rows[0].id, req.body.role, req.user.id]
+                [existing.rows[0].id, req.body.role, req.user.id],
               )
             ).rows[0];
           } else {
@@ -387,7 +442,7 @@ export function createAdminRouter({ pool } = {}) {
                 `INSERT INTO memberships (tenant_id, store_id, user_id, role, invited_by, is_active)
                  VALUES ($1, $2, $3, $4::user_role, $5, TRUE)
                  RETURNING id, user_id, role, is_active`,
-                [req.user.tenantId, req.user.storeId, user.rows[0].id, req.body.role, req.user.id]
+                [req.user.tenantId, req.user.storeId, user.rows[0].id, req.body.role, req.user.id],
               )
             ).rows[0];
           }
@@ -409,7 +464,7 @@ export function createAdminRouter({ pool } = {}) {
       } catch (error) {
         return next(error);
       }
-    }
+    },
   );
 
   // Store admin: change member role / active state (T3.5 & T3.6)
@@ -430,7 +485,7 @@ export function createAdminRouter({ pool } = {}) {
                FROM memberships
               WHERE tenant_id = $1 AND store_id = $2 AND user_id = $3
               LIMIT 1`,
-            [req.user.tenantId, req.user.storeId, targetUserId]
+            [req.user.tenantId, req.user.storeId, targetUserId],
           );
           if (!target.rows[0]) {
             throw Object.assign(new Error('Store member not found'), { status: 404 });
@@ -443,10 +498,12 @@ export function createAdminRouter({ pool } = {}) {
               `SELECT COUNT(*)::int AS count
                  FROM memberships
                 WHERE tenant_id = $1 AND store_id = $2 AND role = 'seller' AND is_active = TRUE`,
-              [req.user.tenantId, req.user.storeId]
+              [req.user.tenantId, req.user.storeId],
             );
             if (sellers.rows[0].count <= 1) {
-              throw Object.assign(new Error('Store must keep at least one active seller admin'), { status: 400 });
+              throw Object.assign(new Error('Store must keep at least one active seller admin'), {
+                status: 400,
+              });
             }
           }
 
@@ -456,7 +513,7 @@ export function createAdminRouter({ pool } = {}) {
                   SET role = $4::user_role, is_active = $5
                 WHERE tenant_id = $1 AND store_id = $2 AND user_id = $3
                 RETURNING id, user_id, role, is_active`,
-              [req.user.tenantId, req.user.storeId, targetUserId, req.body.role, nextActive]
+              [req.user.tenantId, req.user.storeId, targetUserId, req.body.role, nextActive],
             )
           ).rows[0];
           return { previousRole: prev.role, member: updated };
@@ -482,7 +539,7 @@ export function createAdminRouter({ pool } = {}) {
       } catch (error) {
         return next(error);
       }
-    }
+    },
   );
 
   // Store admin: remove/deactivate member (T3.5)
@@ -499,7 +556,7 @@ export function createAdminRouter({ pool } = {}) {
         const membership = await withTenantContext(db(), req.user, async (client) => {
           const target = await client.query(
             `SELECT id, role FROM memberships WHERE tenant_id = $1 AND store_id = $2 AND user_id = $3 AND is_active = TRUE LIMIT 1`,
-            [req.user.tenantId, req.user.storeId, targetUserId]
+            [req.user.tenantId, req.user.storeId, targetUserId],
           );
           if (!target.rows[0]) {
             throw Object.assign(new Error('Active store member not found'), { status: 404 });
@@ -509,16 +566,18 @@ export function createAdminRouter({ pool } = {}) {
               `SELECT COUNT(*)::int AS count
                  FROM memberships
                 WHERE tenant_id = $1 AND store_id = $2 AND role = 'seller' AND is_active = TRUE`,
-              [req.user.tenantId, req.user.storeId]
+              [req.user.tenantId, req.user.storeId],
             );
             if (sellers.rows[0].count <= 1) {
-              throw Object.assign(new Error('Cannot remove the last active seller admin'), { status: 400 });
+              throw Object.assign(new Error('Cannot remove the last active seller admin'), {
+                status: 400,
+              });
             }
           }
           return (
             await client.query(
               `UPDATE memberships SET is_active = FALSE WHERE id = $1 RETURNING id, user_id, role, is_active`,
-              [target.rows[0].id]
+              [target.rows[0].id],
             )
           ).rows[0];
         });
@@ -538,7 +597,7 @@ export function createAdminRouter({ pool } = {}) {
       } catch (error) {
         return next(error);
       }
-    }
+    },
   );
 
   return router;
