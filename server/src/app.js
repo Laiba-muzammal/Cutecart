@@ -29,7 +29,7 @@ import { mountM6Routes, mountM6Webhooks } from './modules/m6/index.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const packageJson = JSON.parse(readFileSync(resolve(__dirname, '../package.json'), 'utf8'));
-export function createApp({ appPool } = {}) {
+export function createApp({ appPool, mailer } = {}) {
   const app = express();
   app.set('etag', 'weak');
   app.disable('x-powered-by');
@@ -49,7 +49,7 @@ export function createApp({ appPool } = {}) {
       hsts: { maxAge: 31536000, includeSubDomains: true },
       noSniff: true,
       referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
-    })
+    }),
   );
   app.use(requestLogger);
   const allowedOrigins = (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
@@ -68,7 +68,7 @@ export function createApp({ appPool } = {}) {
         return callback(err);
       },
       credentials: true,
-    })
+    }),
   );
   mountM6Webhooks(app, { pool: appPool }); // M6: payment webhooks need the raw body, so before express.json
   app.use(express.json({ limit: '100kb' }));
@@ -133,7 +133,7 @@ export function createApp({ appPool } = {}) {
   app.use('/api/v1/auth/register', authLimiter);
   app.use('/api/v1/auth/forgot-password', authLimiter);
   app.use('/api/v1/auth/reset-password', authLimiter);
-  app.use('/api/v1/auth', createAuthRouter({ pool: appPool }));
+  app.use('/api/v1/auth', createAuthRouter({ pool: appPool, mailer }));
   app.use('/api/v1/admin', createAdminRouter({ pool: appPool }));
   app.use('/api/v1/cart', createCartRouter({ pool: appPool }));
   app.use('/api/v1/checkout', createCheckoutRouter({ pool: appPool }));

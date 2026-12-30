@@ -1,9 +1,8 @@
 /**
  * Email senders (T7.1).
- * - mailpit: local development. Uses Mailpit's HTTP send API, so no SMTP package is needed.
- *   Run Mailpit and set MAILPIT_URL=http://localhost:8025. Open the same URL to read the emails.
- * - log: default when MAILPIT_URL is not set. Prints a one-line summary (never the full body).
- * A real provider (for staging/production) can be added here with the same send() shape.
+ * - mailpit: local development.
+ * - resend: production email delivery through Resend's HTTP API.
+ * - log: development fallback only.
  */
 
 export function createMailpitMailer({
@@ -25,8 +24,42 @@ export function createMailpitMailer({
           HTML: html,
         }),
       });
+
       if (!res.ok) throw new Error(`Mailpit responded ${res.status}`);
       return { accepted: true };
+    },
+  };
+}
+
+export function createResendMailer({ apiKey, from, fetchImpl = fetch }) {
+  if (!apiKey) throw new Error('RESEND_API_KEY is required');
+  if (!from) throw new Error('RESEND_FROM is required');
+
+  return {
+    name: 'resend',
+    async send({ to, subject, text, html }) {
+      const res = await fetchImpl('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from,
+          to: [to],
+          subject,
+          text,
+          html,
+        }),
+      });
+
+      if (!res.ok) {
+        const details = (await res.text()).slice(0, 500);
+        throw new Error(`Resend responded ${res.status}: ${details}`);
+      }
+
+      const result = await res.json();
+      return { accepted: true, id: result.id };
     },
   };
 }
@@ -42,6 +75,25 @@ export function createLogMailer({ logger = console } = {}) {
 }
 
 export function createMailer(env = process.env) {
-  if (env.MAILPIT_URL) return createMailpitMailer({ baseUrl: env.MAILPIT_URL });
+  if (env.MAILPIT_URL) {
+    return createMailpitMailer({ baseUrl: env.MAILPIT_URL });
+  }
+
+  if (env.RESEND_API_KEY) {
+    return createResendMailer({
+      apiKey: env.RESEND_API_KEY,
+      from: env.RESEND_FROM,
+    });
+  }
+
+  if (env.NODE_ENV === 'production') {
+    return {
+      name: 'unconfigured',
+      async send() {
+        throw new Error('Production email provider is not configured');
+      },
+    };
+  }
+
   return createLogMailer();
 }

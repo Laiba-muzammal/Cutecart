@@ -49,7 +49,27 @@ export async function notify(
   }
   return rows;
 }
+/**
+ * Queue an authentication email without creating an in-app notification.
+ * Uses platform context because auth emails are not tied to a store.
+ */
+export async function sendAuthEmail(pool, mailer, { userId, template, payload }) {
+  const rendered = renderTemplate(template, payload);
 
+  const row = await withTenantContext(pool, WORKER_CONTEXT, async (client) => {
+    const { rows } = await client.query(
+      `INSERT INTO notifications
+         (tenant_id, store_id, user_id, channel, template, subject, payload, status)
+       VALUES (NULL, NULL, $1, 'email'::notification_channel, $2, $3, $4, 'pending')
+       RETURNING *`,
+      [userId, template, rendered.subject, JSON.stringify(payload || {})],
+    );
+    return rows[0];
+  });
+
+  await attemptEmail(pool, mailer, row, WORKER_CONTEXT);
+  return row;
+}
 /** One delivery attempt. Never throws: failures are recorded on the row. */
 async function attemptEmail(pool, mailer, row, ctx) {
   const user = await pool.query(
