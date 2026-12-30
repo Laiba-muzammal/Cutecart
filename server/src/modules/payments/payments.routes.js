@@ -60,8 +60,9 @@ export function createPaymentsRouter({ pool, gateway } = {}) {
     }),
   );
 
-  // Dev/sandbox helper: exercises the signed webhook pipeline for the fake gateway in non-production
-  if (activeGateway.name === 'fake' && process.env.NODE_ENV !== 'production') {
+  // Demo-only helper: allows authenticated customers to simulate fake gateway payments.
+  // Never enable this on a site that accepts real customer payments.
+  if (activeGateway.name === 'fake' && process.env.PAYMENT_SIMULATION_ENABLED === 'true') {
     router.post(
       '/:id/simulate',
       requireAuth,

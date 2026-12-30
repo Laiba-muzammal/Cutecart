@@ -2,6 +2,7 @@ import express from 'express';
 import { getAppPool } from '../../db/pool.js';
 import { validateBody, validateParams } from '../../middleware/validate.js';
 import { optionalAuth, requireAuth } from './auth.middleware.js';
+import { sendAuthEmail } from '../notifications/notifications.service.js';
 import {
   emailSchema,
   idParamSchema,
@@ -60,7 +61,7 @@ export function sendSession(res, session, status = 200) {
   return res.status(status).json({ data: { user: session.user } });
 }
 
-export function createAuthRouter({ pool } = {}) {
+export function createAuthRouter({ pool, mailer } = {}) {
   const router = express.Router();
   const db = () => pool || getAppPool();
 
@@ -140,6 +141,19 @@ export function createAuthRouter({ pool } = {}) {
     try {
       const user = await getUserByEmail(db(), req.body.email);
       const resetToken = user ? createPasswordResetToken(user.id) : null;
+
+      if (user && resetToken) {
+        const frontendUrl = process.env.FRONTEND_URL || 'https://cutecart-sigma.vercel.app';
+
+        await sendAuthEmail(db(), mailer, {
+          userId: user.id,
+          template: 'password_reset',
+          payload: {
+            actionUrl: `${frontendUrl.replace(/\/$/, '')}/reset-password?token=${encodeURIComponent(resetToken)}`,
+          },
+        });
+      }
+
       if (user) {
         await audit.record(db(), {
           actorId: user.id,
@@ -149,6 +163,7 @@ export function createAuthRouter({ pool } = {}) {
           req,
         });
       }
+
       const data = { message: 'If that account exists, a password-reset link has been sent.' };
       if (process.env.NODE_ENV !== 'production' && resetToken) {
         data.devResetToken = resetToken;
@@ -204,6 +219,16 @@ export function createAuthRouter({ pool } = {}) {
   router.post('/email-verification', optionalAuth, requireAuth, async (req, res, next) => {
     try {
       const token = createEmailVerificationToken(req.user.id);
+      const frontendUrl = process.env.FRONTEND_URL || 'https://cutecart-sigma.vercel.app';
+
+      await sendAuthEmail(db(), mailer, {
+        userId: req.user.id,
+        template: 'email_verification',
+        payload: {
+          actionUrl: `${frontendUrl.replace(/\/$/, '')}/verify-email?token=${encodeURIComponent(token)}`,
+        },
+      });
+
       const data = { message: 'Verification email queued.' };
       if (process.env.NODE_ENV !== 'production') data.devVerificationToken = token;
       return res.json({ data });

@@ -25,8 +25,41 @@ function build(subject, heading, paragraphs) {
     html: layout(heading, paragraphs),
   };
 }
+function buildActionEmail(subject, heading, message, actionUrl, actionLabel) {
+  const safeUrl = escapeHtml(actionUrl);
+  const safeLabel = escapeHtml(actionLabel);
+
+  return {
+    subject,
+    text: `${heading}\n\n${message}\n\n${actionLabel}: ${actionUrl}\n\nIf you did not request this, you can ignore this email.`,
+    html:
+      `<div style="font-family:Arial,sans-serif;max-width:560px;margin:auto;color:#333">` +
+      `<h2 style="color:#d6336c">${escapeHtml(heading)}</h2>` +
+      `<p>${escapeHtml(message)}</p>` +
+      `<p><a href="${safeUrl}" style="display:inline-block;background:#d6336c;color:white;padding:12px 20px;text-decoration:none;border-radius:6px">${safeLabel}</a></p>` +
+      `<p>If you did not request this, you can ignore this email.</p>` +
+      `<p style="font-size:12px;color:#888">CuteCart, stationery from independent stores.</p></div>`,
+  };
+}
 
 export const TEMPLATES = {
+  password_reset: (p) =>
+    buildActionEmail(
+      'Reset your CuteCart password',
+      'Password reset requested',
+      'Use the link below to reset your CuteCart password. This link expires in 30 minutes.',
+      p.actionUrl,
+      'Reset password',
+    ),
+
+  email_verification: (p) =>
+    buildActionEmail(
+      'Verify your CuteCart email',
+      'Verify your email address',
+      'Please verify your email address using the link below. This link expires in 24 hours.',
+      p.actionUrl,
+      'Verify email',
+    ),
   payment_completed: (p) =>
     build(`Payment received for order ${p.orderNumber}`, 'Thank you, your payment is confirmed', [
       `We received PKR ${p.amountPkr} for order ${p.orderNumber}.`,

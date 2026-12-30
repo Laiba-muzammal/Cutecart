@@ -1,20 +1,20 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link, Navigate, useParams } from "react-router-dom";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { Button } from "@/components/ui/button";
-import { api, useAuth } from "@/context/AuthContext";
-import { formatPkr } from "@/lib/api";
-import { invoiceUrl, useSimulatePayment, useStartPayment } from "@/lib/m6Api";
-import { track } from "@/lib/analytics";
-import { toast } from "sonner";
-import { CheckCircle2, Clock, FileText, Package, ArrowRight, CreditCard } from "lucide-react";
+import { useCallback, useEffect, useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { Navbar } from '@/components/Navbar';
+import { Footer } from '@/components/Footer';
+import { Button } from '@/components/ui/button';
+import { api, useAuth } from '@/context/AuthContext';
+import { formatPkr } from '@/lib/api';
+import { invoiceUrl, useSimulatePayment, useStartPayment } from '@/lib/m6Api';
+import { track } from '@/lib/analytics';
+import { toast } from 'sonner';
+import { CheckCircle2, Clock, FileText, Package, ArrowRight, CreditCard } from 'lucide-react';
 
 export default function OrderConfirmation() {
   const { id } = useParams();
   const { user, isLoading: authLoading } = useAuth();
   const [order, setOrder] = useState(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState('');
   const startPayment = useStartPayment();
   const simulatePayment = useSimulatePayment();
 
@@ -24,8 +24,8 @@ export default function OrderConfirmation() {
       api(`/orders/${encodeURIComponent(id)}`)
         .then((res) => {
           setOrder(res.data);
-          if (trackPurchase && res.data.status !== "pending_payment") {
-            track("purchase", {
+          if (trackPurchase && res.data.status !== 'pending_payment') {
+            track('purchase', {
               orderId: res.data.id,
               orderNumber: res.data.orderNumber,
               totalPkr: res.data.totalPkr,
@@ -33,7 +33,7 @@ export default function OrderConfirmation() {
             });
           }
         })
-        .catch((err) => setError(err.message || "Could not load order"));
+        .catch((err) => setError(err.message || 'Could not load order'));
     },
     [user, id],
   );
@@ -45,14 +45,14 @@ export default function OrderConfirmation() {
   const handleHostedCheckout = async () => {
     if (!order) return;
     try {
-      const started = await startPayment.mutateAsync({ orderId: order.id, method: "gateway" });
-      if (started?.payment?.provider !== "fake" && started?.redirectUrl?.startsWith("http")) {
+      const started = await startPayment.mutateAsync({ orderId: order.id, method: 'gateway' });
+      if (started?.payment?.provider !== 'fake' && started?.redirectUrl?.startsWith('http')) {
         window.location.assign(started.redirectUrl);
         return;
       }
       loadOrder(false);
     } catch (err) {
-      toast.error(err.message || "Could not open payment checkout");
+      toast.error(err.message || 'Could not open payment checkout');
     }
   };
 
@@ -60,26 +60,26 @@ export default function OrderConfirmation() {
     if (!order) return;
     try {
       let paymentId = order.payment?.id;
-      if (!paymentId || order.payment?.status === "failed") {
-        const started = await startPayment.mutateAsync({ orderId: order.id, method: "gateway" });
+      if (!paymentId || order.payment?.status === 'failed') {
+        const started = await startPayment.mutateAsync({ orderId: order.id, method: 'gateway' });
         paymentId = started.payment.id;
       }
       await simulatePayment.mutateAsync({ paymentId, outcome });
       toast.success(
-        outcome === "completed"
-          ? "Payment verified! Order is now confirmed."
-          : "Payment failed. Order remains awaiting payment.",
+        outcome === 'completed'
+          ? 'Payment verified! Order is now confirmed.'
+          : 'Payment failed. Order remains awaiting payment.',
       );
-      loadOrder(outcome === "completed");
+      loadOrder(outcome === 'completed');
     } catch (err) {
-      toast.error(err.message || "Could not process sandbox payment");
+      toast.error(err.message || 'Could not process sandbox payment');
     }
   };
 
   if (authLoading) return null;
   if (!user) return <Navigate to="/login" replace />;
 
-  const isPendingPayment = order?.status === "pending_payment";
+  const isPendingPayment = order?.status === 'pending_payment';
   const busy = startPayment.isPending || simulatePayment.isPending;
 
   return (
@@ -105,41 +105,55 @@ export default function OrderConfirmation() {
                   <CheckCircle2 className="h-14 w-14 text-green-600 mx-auto" />
                 )}
                 <h1 className="text-3xl font-bold">
-                  {isPendingPayment ? "Payment Pending" : "Order Confirmed!"}
+                  {isPendingPayment ? 'Payment Pending' : 'Order Confirmed!'}
                 </h1>
                 <p className="text-muted-foreground">
                   {isPendingPayment
-                    ? "Complete your payment to confirm order "
-                    : "Thank you for shopping with CuteCart. Order "}
-                  <span className="font-mono font-semibold text-foreground">{order.orderNumber}</span>
+                    ? 'Complete your payment to confirm order '
+                    : 'Thank you for shopping with CuteCart. Order '}
+                  <span className="font-mono font-semibold text-foreground">
+                    {order.orderNumber}
+                  </span>
                 </p>
                 <span className="inline-block px-3 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary uppercase">
-                  {order.status.replace("_", " ")}
+                  {order.status.replace('_', ' ')}
                 </span>
                 {order.payment && (
                   <p className="text-xs text-muted-foreground">
-                    Payment ({order.payment.method.toUpperCase()}):{" "}
+                    Payment ({order.payment.method.toUpperCase()}):{' '}
                     <span className="font-semibold capitalize">{order.payment.status}</span>
-                    {order.payment.failureReason ? ` — ${order.payment.failureReason}` : ""}
+                    {order.payment.failureReason ? ` — ${order.payment.failureReason}` : ''}
                   </p>
                 )}
               </div>
 
               {isPendingPayment && (
                 <div className="p-4 rounded-xl border bg-secondary/40 space-y-3 text-center">
-                  {order.payment?.provider && order.payment.provider !== "fake" ? (
+                  {order.payment?.provider && order.payment.provider !== 'fake' ? (
                     <>
                       <p className="text-sm font-medium flex items-center justify-center gap-2">
-                        <CreditCard className="h-4 w-4 text-primary" /> External Payment Checkout ({order.payment.provider})
+                        <CreditCard className="h-4 w-4 text-primary" /> External Payment Checkout (
+                        {order.payment.provider})
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        If you already completed checkout on Stripe, click Refresh Status once the webhook arrives.
+                        If you already completed checkout on Stripe, click Refresh Status once the
+                        webhook arrives.
                       </p>
                       <div className="flex flex-wrap gap-2 justify-center">
-                        <Button size="sm" variant="hero" disabled={busy} onClick={handleHostedCheckout}>
-                          {busy ? "Redirecting..." : "Continue to Payment"}
+                        <Button
+                          size="sm"
+                          variant="hero"
+                          disabled={busy}
+                          onClick={handleHostedCheckout}
+                        >
+                          {busy ? 'Redirecting...' : 'Continue to Payment'}
                         </Button>
-                        <Button size="sm" variant="outline" disabled={busy} onClick={() => loadOrder(true)}>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={busy}
+                          onClick={() => loadOrder(true)}
+                        >
                           Refresh Status
                         </Button>
                       </div>
@@ -149,20 +163,23 @@ export default function OrderConfirmation() {
                       <p className="text-sm font-medium flex items-center justify-center gap-2">
                         <CreditCard className="h-4 w-4 text-primary" /> Sandbox Payment Gateway
                       </p>
+                      <p className="text-xs font-semibold text-amber-700 bg-amber-50 rounded-lg p-3">
+                        Demo Payment — No Real Money Is Charged.
+                      </p>
                       <div className="flex flex-wrap gap-2 justify-center">
                         <Button
                           size="sm"
                           variant="hero"
                           disabled={busy}
-                          onClick={() => handleSandboxOutcome("completed")}
+                          onClick={() => handleSandboxOutcome('completed')}
                         >
-                          {busy ? "Processing..." : "Pay Now (Sandbox Success)"}
+                          {busy ? 'Processing...' : 'Pay Now (Sandbox Success)'}
                         </Button>
                         <Button
                           size="sm"
                           variant="outline"
                           disabled={busy}
-                          onClick={() => handleSandboxOutcome("failed")}
+                          onClick={() => handleSandboxOutcome('failed')}
                         >
                           Simulate Failed Payment
                         </Button>
@@ -210,7 +227,7 @@ export default function OrderConfirmation() {
                     <Package className="h-4 w-4 mr-2" /> Track Order
                   </Link>
                 </Button>
-                {order.status !== "cancelled" && (
+                {order.status !== 'cancelled' && (
                   <Button variant="outline" asChild>
                     <a href={invoiceUrl(order.id)} target="_blank" rel="noreferrer">
                       <FileText className="h-4 w-4 mr-2" /> Invoice (PDF)
