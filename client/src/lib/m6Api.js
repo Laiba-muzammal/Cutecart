@@ -16,8 +16,7 @@ const qs = (params) => {
 export const formatPkr = (value) =>
   `PKR ${Number(value || 0).toLocaleString('en-PK', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
-export const invoiceUrl = (orderId) =>
-  `${import.meta.env.VITE_API_URL || '/api/v1'}/invoices/${orderId}`;
+export const invoiceUrl = (orderId) => `/api/v1/invoices/${orderId}`;
 
 // ---- Payments ----
 export function useStartPayment() {
