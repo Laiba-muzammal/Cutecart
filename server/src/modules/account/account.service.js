@@ -1,5 +1,4 @@
-import { withTransaction } from '../../db/pool.js';
-
+import { withTenantContext } from '../../db/pool.js';
 function mapAddress(row) {
   return {
     id: row.id,
@@ -69,18 +68,20 @@ export async function updateProfile(pool, userId, { fullName, phone }) {
   };
 }
 
-export async function listAddresses(pool, userId) {
-  const { rows } = await pool.query(
-    `SELECT * FROM addresses WHERE user_id = $1 ORDER BY is_default DESC, created_at DESC`,
-    [userId],
-  );
-  return rows.map(mapAddress);
+export async function listAddresses(pool, user) {
+  return withTenantContext(pool, user, async (client) => {
+    const { rows } = await client.query(
+      `SELECT * FROM addresses WHERE user_id = $1 ORDER BY is_default DESC, created_at DESC`,
+      [user.id],
+    );
+    return rows.map(mapAddress);
+  });
 }
 
-export async function createAddress(pool, userId, payload) {
-  return withTransaction(pool, async (client) => {
+export async function createAddress(pool, user, payload) {
+  return withTenantContext(pool, user, async (client) => {
     if (payload.isDefault) {
-      await client.query(`UPDATE addresses SET is_default = FALSE WHERE user_id = $1`, [userId]);
+      await client.query(`UPDATE addresses SET is_default = FALSE WHERE user_id = $1`, [user.id]);
     }
 
     const { rows } = await client.query(
@@ -91,7 +92,7 @@ export async function createAddress(pool, userId, payload) {
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, UPPER($10), $11)
        RETURNING *`,
       [
-        userId,
+        user.id,
         payload.label || 'Home',
         payload.recipientName,
         payload.phone,
@@ -109,16 +110,17 @@ export async function createAddress(pool, userId, payload) {
   });
 }
 
-export async function updateAddress(pool, userId, addressId, patch) {
-  return withTransaction(pool, async (client) => {
+export async function updateAddress(pool, user, addressId, patch) {
+  return withTenantContext(pool, user, async (client) => {
     const { rows: existing } = await client.query(
-      `SELECT id FROM addresses WHERE id = $1 AND user_id = $2`,
-      [addressId, userId],
+      `SELECT * FROM addresses WHERE id = $1 AND user_id = $2`,
+      [addressId, user.id],
     );
+
     if (existing.length === 0) return null;
 
-    if (patch.isDefault) {
-      await client.query(`UPDATE addresses SET is_default = FALSE WHERE user_id = $1`, [userId]);
+    if (patch.isDefault === true) {
+      await client.query(`UPDATE addresses SET is_default = FALSE WHERE user_id = $1`, [user.id]);
     }
 
     const colMap = {
@@ -134,39 +136,33 @@ export async function updateAddress(pool, userId, addressId, patch) {
       isDefault: 'is_default',
     };
 
-    const fields = [];
-    const params = [];
-    for (const [key, col] of Object.entries(colMap)) {
-      if (patch[key] !== undefined) {
-        params.push(key === 'country' ? String(patch[key]).toUpperCase() : patch[key]);
-        fields.push(`${col} = $${params.length}`);
-      }
-    }
+    const fields = Object.entries(patch).filter(([key]) => colMap[key]);
 
-    if (fields.length === 0) {
-      const { rows } = await client.query(
-        `SELECT * FROM addresses WHERE id = $1 AND user_id = $2`,
-        [addressId, userId],
-      );
-      return mapAddress(rows[0]);
-    }
+    if (fields.length === 0) return mapAddress(existing[0]);
 
-    params.push(addressId, userId);
-    const { rows } = await client.query(
-      `UPDATE addresses SET ${fields.join(', ')}, updated_at = NOW()
-       WHERE id = $${params.length - 1} AND user_id = $${params.length}
-       RETURNING *`,
-      params,
+    const values = fields.map(([key, value]) =>
+      key === 'country' ? String(value).toUpperCase() : value,
     );
 
-    return rows[0] ? mapAddress(rows[0]) : null;
+    const assignments = fields.map(([key], index) => `${colMap[key]} = $${index + 1}`);
+
+    const { rows } = await client.query(
+      `UPDATE addresses SET ${assignments.join(', ')}, updated_at = NOW()
+       WHERE id = $${values.length + 1} AND user_id = $${values.length + 2}
+       RETURNING *`,
+      [...values, addressId, user.id],
+    );
+
+    return rows.length ? mapAddress(rows[0]) : null;
   });
 }
 
-export async function deleteAddress(pool, userId, addressId) {
-  const { rows } = await pool.query(
-    `DELETE FROM addresses WHERE id = $1 AND user_id = $2 RETURNING id`,
-    [addressId, userId],
-  );
-  return rows.length > 0;
+export async function deleteAddress(pool, user, addressId) {
+  return withTenantContext(pool, user, async (client) => {
+    const { rows } = await client.query(
+      `DELETE FROM addresses WHERE id = $1 AND user_id = $2 RETURNING id`,
+      [addressId, user.id],
+    );
+    return rows.length > 0;
+  });
 }
