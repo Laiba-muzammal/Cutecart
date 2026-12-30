@@ -1,6 +1,6 @@
 import { getCsrfToken } from '@/context/AuthContext';
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
+const API_BASE_URL = '/api/v1';
 
 /**
  * Lightweight analytics helper (T7.10).

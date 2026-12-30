@@ -13,7 +13,7 @@ import { NEUTRAL_IMAGE_PLACEHOLDER } from '@/lib/api';
 import { track } from '@/lib/analytics';
 
 const CartContext = createContext(undefined);
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
+const API_BASE_URL = '/api/v1';
 
 async function cartApi(path, { method = 'GET', body } = {}) {
   const csrf = method.toUpperCase() !== 'GET' ? await getCsrfToken() : '';

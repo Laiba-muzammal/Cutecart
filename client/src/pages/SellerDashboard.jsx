@@ -9,7 +9,7 @@ import { Label } from '@/components/ui/label';
 import { api, getCsrfToken, useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
 
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/$/, '');
+const API_BASE_URL = '/api/v1';
 const NEXT_ORDER_STATUS = {
   confirmed: 'processing',
   processing: 'shipped',
